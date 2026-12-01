@@ -1,0 +1,114 @@
+/*-- scss:defaults --*/
+
+// Tab colours
+$tab-background: #f5f5f5;
+$tab-text: #333333;
+$tab-border: #cccccc;
+
+$tab-active-background: #007bff;
+$tab-active-text: #ffffff;
+
+$tab-hover-background: #e0e0e0;
+
+// Tab spacing
+$tab-gap: 6px;
+$tab-padding: 10px 6px;
+$tab-radius: 5px;
+
+
+/*-- scss:rules --*/
+
+// =====================================
+// GENERAL TABSET STYLING
+// =====================================
+
+.tabs-12,
+.tabs-25 {
+
+  // Tab navigation container
+  .nav-tabs {
+    display: grid !important;
+    gap: $tab-gap;
+    border-bottom: none;
+    padding: 0;
+    margin-bottom: 15px;
+  }
+
+  // Individual tab containers
+  .nav-item {
+    width: 100%;
+    min-width: 0;
+  }
+
+  // Individual tab buttons
+  .nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    height: 100%;
+
+    padding: $tab-padding;
+    text-align: center;
+
+    background-color: $tab-background;
+    color: $tab-text;
+
+    border: 1px solid $tab-border;
+    border-radius: $tab-radius;
+
+    white-space: normal;
+    overflow-wrap: anywhere;
+
+    // Hover effect
+    &:hover {
+      background-color: $tab-hover-background;
+      color: $tab-text;
+    }
+
+    // Active tab
+    &.active {
+      background-color: $tab-active-background;
+      color: $tab-active-text;
+      border-color: $tab-active-background;
+
+      &:hover {
+        background-color: darken(
+          $tab-active-background, 10%
+        );
+        color: $tab-active-text;
+      }
+    }
+  }
+}
+
+
+// =====================================
+// 12 TABS: 6 COLUMNS, 2 ROWS
+// =====================================
+
+.tabs-12 {
+
+  .nav-tabs {
+    grid-template-columns: repeat(
+      6, minmax(0, 1fr)
+    );
+  }
+
+}
+
+
+// =====================================
+// 25 TABS: 5 COLUMNS, 5 ROWS
+// =====================================
+
+.tabs-25 {
+
+  .nav-tabs {
+    grid-template-columns: repeat(
+      5, minmax(0, 1fr)
+    );
+  }
+
+}

@@ -31,20 +31,27 @@
 Stuff to explain:
 
 `.Rprofile` stuff
-- The project uses renv
+- The project uses `renv`
 - Some libraries are loaded in the `.Rprofile`
-- Some other options are set in the `.Rprofile`
-- The `get_input` function in `.Rprofile` loads the input from `Inputs/` (not tracked with git), and will download it if it's not saved locally.
+- Some other options and preferences are set in the `.Rprofile`
+- The `get_input` function in `.Rprofile` loads the input from `Inputs/` (not tracked with git), and will download it if it's not saved locally. Need to explain how to set session cookies for this function.
 
 
 Quarto stuff
+- index.qmd is the home page
+- options set in _quarto.yml?
+
 
 Workflow/folders/year pages
+- For a new year of puzzles: add a folder, add a page, add a link in the navbar, etc.
 
 Rendering
+- Can be rendered with "Render Website" in the Build tab, can run the `quarto::quarto_render()` command in the console, or can run `quarto render` in the terminal.
+- Rendered to `docs/`
+
 
 Publishing
-
+- Will eventually be published with GitHub pages on my personal site.
 
 
 
