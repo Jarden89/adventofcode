@@ -1,6 +1,15 @@
-<h1 align="center"> 🎄 Jarden's Advent Of Code R Solutions ⭐ </h1>
+<h1 align="center"> 🎄 Advent Of Code R Solutions ⭐ </h1>
 
-<!-- colours: red/orange/lightgreen/green/gold/blue -->
+<!-- badges are generated with https://shields.io/ -->
+
+<!-- badge colours:
+                 red:  <25%  / <13  /  <6
+             organge:   25%+ /  13+ /   6+
+          lightgreen:   50%+ /  25+ /  12+
+               green:   75%+ /  38+ /  18+
+                gold:  100%  /  50  /  24
+                blue:    ?%  / unknown number of stars available
+-->
 
 <!-- ![2015](https://img.shields.io/badge/2015%20%E2%AD%90%EF%B8%8F-0%2F50-red) -->
 <!-- ![2016](https://img.shields.io/badge/2016%20%E2%AD%90%EF%B8%8F-0%2F50-red) -->
@@ -13,15 +22,15 @@
 <!-- ![2023](https://img.shields.io/badge/2023%20%E2%AD%90%EF%B8%8F-0%2F50-red) -->
 <!-- ![2024](https://img.shields.io/badge/2024%20%E2%AD%90%EF%B8%8F-0%2F50-red) -->
 <!-- ![2025](https://img.shields.io/badge/2025%20%E2%AD%90%EF%B8%8F-24%2F24-gold) -->
-![2026](https://img.shields.io/badge/2026%20%E2%AD%90%EF%B8%8F-0%2F%3F-blue)
+![2026](https://img.shields.io/badge/2026%20%E2%AD%90%EF%B8%8F-0%2F24-red)
 
 ---
 
-### Setup
+## Setup
 
-You need to use `usethis::edit_r_environ()` and set an `AdventOfCode_SESSION_COOKIE` and an `AdventOfCode_USER_AGENT`.
+The `.Rprofile` contains some preferences for options, loads some packages, and contains the `get_input` function to load/download the puzzle inputs.
 
-They should look something like:
+In order for the `get_input` function to be able to download the inputs you need to set an `AdventOfCode_SESSION_COOKIE` and an `AdventOfCode_USER_AGENT` in your `.Renviron`. This can be done by running `usethis::edit_r_environ()`. Your `.Renviron` should look something like:
 
 `AdventOfCode_SESSION_COOKIE="<some_long_string>"`
 
