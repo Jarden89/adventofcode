@@ -1,0 +1,31 @@
+---
+title: "2026"
+---
+
+My 2026 solutions.
+
+
+
+::: {.panel-tabset}
+
+## Test A
+
+Section 1
+
+<details>
+  <summary>Details</summary>
+  Something small enough to escape casual notice.
+</details>
+
+
+
+
+## Test B
+
+Section 2
+
+
+:::
+
+
+
