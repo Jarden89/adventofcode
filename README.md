@@ -26,12 +26,35 @@
 
 ---
 
-## Setup
+### Project Structure
 
-The `.Rprofile` contains some preferences for options, loads some packages, and contains the `get_input` function to load/download the puzzle inputs.
+Stuff to explain:
+
+`.Rprofile` stuff
+- The project uses renv
+- Some libraries are loaded in the `.Rprofile`
+- Some other options are set in the `.Rprofile`
+- The `get_input` function in `.Rprofile` loads the input from `Inputs/` (not tracked with git), and will download it if it's not saved locally.
+
+
+Quarto stuff
+
+Workflow/folders/year pages
+
+Rendering
+
+Publishing
+
+
+
+
+### Delete?
+
+The `.Rprofile` contains some of my preferences for options, loads some packages, and contains the `get_input` function to load/download the puzzle inputs.
 
 In order for the `get_input` function to be able to download the inputs you need to set an `AdventOfCode_SESSION_COOKIE` and an `AdventOfCode_USER_AGENT` in your `.Renviron`. This can be done by running `usethis::edit_r_environ()`. Your `.Renviron` should look something like:
 
-`AdventOfCode_SESSION_COOKIE="<some_long_string>"`
-
-`AdventOfCode_USER_AGENT="<link_to_github_project> by <your_email>"`
+```
+AdventOfCode_SESSION_COOKIE="<some_long_string>"
+AdventOfCode_USER_AGENT="<link_to_github_project> by <your_email>"
+```
