@@ -2,6 +2,6 @@
 title: "Advent of Code"
 ---
 
-This is a Quarto website.
+This website is published with GitHub pages. The source code, as well as some loose instructions on how to do something similar, is [available here](https://github.com/Jarden89/adventofcode).
 
-To learn more about Quarto websites visit <https://quarto.org/docs/websites>.
+This site is inspired by (and based upon) [Emil Hvitfeldt's amazing site](https://emilhvitfeldt.github.io/rstats-adventofcode/). I am grateful that he is running so that I may walk.

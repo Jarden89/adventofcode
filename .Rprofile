@@ -60,7 +60,7 @@ get_input <- function(year = NULL, day = NULL, cookie = Sys.getenv("AdventOfCode
   yearstr <- sprintf(fmt = "%04d", year)
   
   # Format file name and path.
-  input_name <- paste0(yearstr, "_day", daystr, "_input.txt")
+  input_name <- paste0(yearstr, "_", daystr, "_input.txt")
   input_path <- here::here("Inputs", yearstr, input_name)
   
   
@@ -110,4 +110,14 @@ get_input <- function(year = NULL, day = NULL, cookie = Sys.getenv("AdventOfCode
   input <- readLines(input_path, warn = FALSE)
   
   return(input)
+}
+
+
+# A small function to format the units output for microbenchmark results. This
+# will be updated as needed.
+fmt_microbenchmark_unit <- function(unit) {
+  dplyr::case_when(
+    unit == "milliseconds" ~ "ms",
+    .default = unit
+  )
 }
