@@ -3,7 +3,7 @@
 If you've not attempted this puzzle yet, do so [here](https://adventofcode.com/2026/day/1).
 
 ```{r}
-here::i_am("2026/2026_01.qmd")
+here::i_am("2026/_2026_01.qmd")
 get_input(2026, 1)
 
 test_bench <- microbenchmark::microbenchmark(
@@ -13,15 +13,12 @@ test_bench <- microbenchmark::microbenchmark(
 ) |>
   summary()
 
-part1_soln_time <- test_bench$mean[1] |> round(3)
-part2_soln_time <- test_bench$mean[2] |> round(3)
 soln_time_unit <- attr(test_bench, "unit") |> fmt_microbenchmark_unit()
+soln_strings <- fmt_microbenchmark_strings(test_bench)
 ```
 
 
-::: {.callout-note .no-style appearance="minimal" collapse="true"}
-
-## Click to see solutions
+::: {.callout-note .no-style appearance=minimal collapse=true title="Click to see solutions"}
 
 ### Part 1
 
@@ -33,7 +30,11 @@ soln_time_unit <- attr(test_bench, "unit") |> fmt_microbenchmark_unit()
 
 ```{r}
 #| output: asis
-cat(paste0(part1_soln_time, " ", soln_time_unit, " elapsed"))
+p1 <- paste0(soln_strings[1], " ", soln_time_unit)
+if (soln_time_unit != "s") {
+  p1 <- paste0(p1, " (~", soln_strings[2], " s)")
+}
+cat(p1)
 ```
 
 ### Part 2
@@ -46,17 +47,19 @@ cat(paste0(part1_soln_time, " ", soln_time_unit, " elapsed"))
 
 ```{r}
 #| output: asis
-cat(paste0(part2_soln_time, " ", soln_time_unit, " elapsed"))
+p2 <- paste0(soln_strings[3], " ", soln_time_unit)
+if (soln_time_unit != "s") {
+  p2 <- paste0(p2, " (~", soln_strings[4], " s)")
+}
+cat(p2)
 ```
 
 :::
 
 
-::: {.callout-note .no-style appearance="minimal" collapse="true"}
+::: {.callout-note .no-style appearance=minimal collapse=true title="Click to see discussion"}
 
-## Click to see discussion
-
-#### Part 1 Tinkering
+### Part 1 Tinkering
 
 The first thing I'm wondering is how many containers there are, and how many unique IDs we have.
 
@@ -264,7 +267,7 @@ Okay yep - it's definitely the difference in the `table` call for a character ve
 
 Anyway, we now have a favoured solution - on to part 2 finally!
 
-#### Part 2 Tinkering
+### Part 2 Tinkering
 
 Okay we just need to change one line I guess. Merry Christmas, see you tomorrow!
 

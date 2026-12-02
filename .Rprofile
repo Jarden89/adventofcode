@@ -113,11 +113,44 @@ get_input <- function(year = NULL, day = NULL, cookie = Sys.getenv("AdventOfCode
 }
 
 
-# A small function to format the units output for microbenchmark results. This
-# will be updated as needed.
+
+
+# A small function to format the units output for microbenchmark results.
 fmt_microbenchmark_unit <- function(unit) {
   dplyr::case_when(
+    unit == "nanoseconds" ~ "ns",
+    unit == "microseconds" ~ "\U00B5s",
     unit == "milliseconds" ~ "ms",
+    unit == "seconds" ~ "s",
     .default = unit
   )
 }
+
+# A small function to format the time strings for microbenchmark results.
+fmt_microbenchmark_strings <- function(benchmark) {
+  unit <- attr(benchmark, "unit")
+  
+  p1_soln <- benchmark$mean[1] |> sprintf(fmt = "%.3g")
+  p1_soln_sec <- dplyr::case_when(
+    unit == "nanoseconds" ~ benchmark$mean[1]/1000000000,
+    unit == "microseconds" ~ benchmark$mean[1]/1000000,
+    unit == "milliseconds" ~ benchmark$mean[1]/1000,
+    unit == "seconds" ~ benchmark$mean[1],
+    .default = benchmark$mean[1]
+  ) |> sprintf(fmt = "%.1g")
+
+  p2_soln <- benchmark$mean[2] |> sprintf(fmt = "%.3g")
+  p2_soln_sec <- dplyr::case_when(
+    unit == "nanoseconds" ~ benchmark$mean[2]/1000000000,
+    unit == "microseconds" ~ benchmark$mean[2]/1000000,
+    unit == "milliseconds" ~ benchmark$mean[2]/1000,
+    unit == "seconds" ~ benchmark$mean[2],
+    .default = benchmark$mean[2]
+  ) |> sprintf(fmt = "%.1g")
+  
+  return(c(p1_soln, p1_soln_sec, p2_soln, p2_soln_sec))
+}
+
+
+
+

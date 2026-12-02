@@ -1,6 +1,7 @@
 ---
 title: "2026"
 execute:
+  freeze: false
   eval: true
   echo: false
   output: false
@@ -12,14 +13,14 @@ execute:
 
 # Day 1
 
-{{< include 2026/2026_01.qmd >}}
+{{< include 2026/_2026_01.qmd >}}
 
 
 
 
 # Day 2
 
-Day 2 placeholder.
+{{< include 2026/_2026_02.qmd >}}
 
 
 

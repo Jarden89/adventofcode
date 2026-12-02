@@ -1,0 +1,509 @@
+## Fulminating Farmland
+
+If you've not attempted this puzzle yet, do so [here](https://adventofcode.com/2026/day/2).
+
+```{r}
+here::i_am("2026/_2026_02.qmd")
+get_input(2026, 2)
+
+test_bench <- microbenchmark::microbenchmark(
+  part1 = source(here::here("2026", "day02_p1.R")),
+  part2 = source(here::here("2026", "day02_p2.R")),
+  times = 1000
+) |>
+  summary()
+
+soln_time_unit <- attr(test_bench, "unit") |> fmt_microbenchmark_unit()
+soln_strings <- fmt_microbenchmark_strings(test_bench)
+```
+
+
+::: {.callout-note .no-style appearance=minimal collapse=true title="Click to see solutions"}
+
+### Part 1
+
+```{r}
+#| file: !expr here::here("2026", "day02_p1.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| output: asis
+p1 <- paste0(soln_strings[1], " ", soln_time_unit)
+if (soln_time_unit != "s") {
+  p1 <- paste0(p1, " (~", soln_strings[2], " s)")
+}
+cat(p1)
+```
+
+### Part 2
+
+```{r}
+#| file: !expr here::here("2026", "day02_p2.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| output: asis
+p2 <- paste0(soln_strings[3], " ", soln_time_unit)
+if (soln_time_unit != "s") {
+  p2 <- paste0(p2, " (~", soln_strings[4], " s)")
+}
+cat(p2)
+```
+
+:::
+
+
+
+
+::: {.callout-note .no-style appearance=minimal collapse=true title="Click to see discussion"}
+
+### Part 1 Tinkering
+
+This smells like a modular arithmetic problem to me. We've got six positions that we might need to go to, and want to calculate the distance between each of the pairs. I reckon we can solve this by just subtracting two vectors and taking a modulus somewhere.
+
+Let's first check what kind of scope we're dealing with.
+
+```{r}
+#| echo: true
+#| output: true
+here::here("Inputs", "2026", "2026_02_input.txt") |>
+  readLines() |>
+  nchar()
+```
+
+1,070 doesn't seem too bad. Let's have a look at some math before getting stuck in.
+
+If we look at the sample of `obbvb` - this can be encoded into a vector of **positions** that we want to travel to where `r` is $1$, `o` is $2$, `y` is $3$, and so on. In this example, the sequence of positions we want to get to is:
+
+$$
+\mathbf{p} =
+\begin{bmatrix}
+2 \\
+5 \\
+5 \\
+6 \\
+5
+\end{bmatrix}
+$$
+
+We also need a vector of the values that we **start** at, which is going to be $1$ (as the puzzle description says we start at `r`), followed by the first $n-1$ numbers in the $\mathbf{p}$ vector.
+
+$$
+\mathbf{s} =
+\begin{bmatrix}
+1 \\
+2 \\
+5 \\
+5 \\
+6
+\end{bmatrix}
+$$
+
+
+The equation we're trying to solve is:
+
+
+$$
+\begin{bmatrix}
+1 \\
+2 \\
+5 \\
+5 \\
+6
+\end{bmatrix}
++
+\begin{bmatrix}
+x_{1} \\
+x_{2} \\
+x_{3} \\
+x_{4} \\
+x_{5}
+\end{bmatrix}
+\pmod{6}
+=
+\begin{bmatrix}
+2 \\
+5 \\
+5 \\
+6 \\
+5
+\end{bmatrix}
+$$
+
+where the values $x_{1}$ to $x_{5}$ are the distances that are travelled at each step.
+
+I'm sure the use of modular notation here is driving someone crazy but you get the idea - we have five equations to solve.
+
+$$
+\begin{align}
+1 + x_{1} \mod{6} &= 2 \\
+2 + x_{2} \mod{6} &= 5 \\
+5 + x_{3} \mod{6} &= 5 \\
+5 + x_{4} \mod{6} &= 6 \\
+6 + x_{5} \mod{6} &= 5
+\end{align}
+$$
+
+Solving for $x_{n}$ gives us:
+
+$$
+\begin{align}
+x_{1} &= 2 - 1 \mod{6} = 1 \\
+x_{2} &= 5 - 2 \mod{6} = 3 \\
+x_{3} &= 5 - 5 \mod{6} = 0 \\
+x_{4} &= 6 - 5 \mod{6} = 1 \\
+x_{5} &= 5 - 6 \mod{6} = 5
+\end{align}
+$$
+
+In simplified terms, $\mathbf{x_{n}} = \mathbf{p} - \mathbf{s} \pmod{6}$. There is a slight problem - that the $0$ solutions we get should actually count as a $6$ (these are equivalent of going from `r` to `r`, or `o` to `o`). In our code, we can just count the number of times that $0$ appears in our vector of solutions, multiply this by six, and add it to a sum of the other values. We can write a function in R to do all this:
+
+```{r}
+#| echo: true
+#| output: true
+count_dist_travelled <- function(input) {
+  key <- c("r" = 1, "o" = 2, "y" = 3, "g" = 4, "b" = 5, "v" = 6)
+  
+  pos <- key[input |> strsplit(split = "") |> unlist()]
+  start <- c(1, head(pos, -1))
+  res <- (pos - start) %% 6
+  
+  sum(res) + 6 * sum(res == 0)
+}
+```
+
+We can check that this works on all of the sample inputs:
+
+```{r}
+#| echo: true
+#| output: true
+count_dist_travelled("obbvb")  # expect: 16
+count_dist_travelled("roygbv") # expect: 11
+count_dist_travelled("vbgyor") # expect: 30
+count_dist_travelled("vvvvvv") # expect: 35
+```
+
+Nice! These all work, which gives us our first solution:
+
+```{r}
+#| file: !expr here::here("2026", "day02_p1_a.R")
+#| eval: false
+#| echo: true
+```
+
+I think the following is slightly cleaner though, and we may as well benchmark the two.
+
+```{r}
+#| file: !expr here::here("2026", "day02_p1_b.R")
+#| eval: false
+#| echo: true
+```
+
+I think the next step is to tackle the speed of parsing the input - how fast we can get to our `pos` vector.
+
+This is very promising, but I am concerned about the speed of using a key and doing `strsplit |> unlist`. I seem to remember from one of the previous years problems that if your goal is to encode ASCII characters in to numbers - like we're doing here - there's a faster way in R.
+
+```{r}
+#| echo: true
+#| output: true
+
+lookup <- integer(256)
+lookup[charToRaw("roygbv") |> as.integer()] <- 1:6
+pos <- lookup[charToRaw("obbvb") |> as.integer()]
+pos
+```
+
+
+
+:::: {.callout-note .no-style appearance=minimal collapse=true title="How does this work, and why is it faster?"}
+
+#### How does this work?
+
+What we're trying to do here is create a `lookup` vector that we can get a corresponding index of - say `lookup[5]` to get the number corresponding to the character `y` - and we want this value in the vector to be, in this case, `3`. The way we create this `lookup` vector is by making use of `charToRaw`.
+
+`charToRaw` can take a string and will return the hexadecimal byte representation of each character in the string, of which there are [256 different possible values](https://www.ascii-code.com/). You can see what these values are at the link, or you can find out what each number is with the following code:
+
+```{r}
+#| echo: true
+#| output: true
+as.raw(33L) |> rawToChar()
+```
+
+You can also go the other way:
+
+```{r}
+#| echo: true
+#| output: true
+charToRaw("!") |> as.integer()
+```
+
+When we apply `charToRaw` to our values, we get the following hexadecimal values.
+
+```{r}
+#| echo: true
+#| output: true
+charToRaw("roygbv")
+```
+
+We can convert these to integers.
+
+```{r}
+#| echo: true
+#| output: true
+charToRaw("roygbv") |> as.integer()
+```
+
+
+These are the indexes that we want to put the values 1 to 6 at in our `lookup` vector. That is, I want `lookup[114]` (`r`) to return `1`, `lookup[111]` (`o`) to return `2`, and so on.
+
+To achieve this, we create an empty string that is long enough to have any index we might need (this is going to be 256 seeing as there are 256 possible values for ASCII characters) then set the values at these indexes to be the values `1` through `6`.
+
+```{r}
+#| echo: true
+#| output: true
+lookup <- integer(256)
+lookup[charToRaw("roygbv") |> as.integer()] <- 1:6
+lookup
+```
+
+Now, when we encode our input strings we get a vector of the indexes in `lookup` that we need to query.
+
+```{r}
+#| echo: true
+#| output: true
+charToRaw("obbvb") |> as.integer()
+```
+
+And when we query `lookup` vector we get the position values that we had earlier with our `key`.
+
+```{r}
+#| echo: true
+#| output: true
+lookup[charToRaw("obbvb") |> as.integer()]
+```
+
+The only other optimisation that we could try is by making `lookup` be a slightly smaller vector by checking what our max index is going to be first. I don't like doing this, as I think it counts as pre-processing the data, and should count towards the total time it takes to get a solution. Nevertheless, we can check if this saves any time. We can see above that our maximum index is `121` (for `y`), so we'll use that as our vector length.
+
+```{r}
+#| echo: true
+#| output: true
+
+encode_v1 <- function(input) {
+  lookup <- integer(256)
+  lookup[charToRaw("roybgv") |> as.integer()] <- 1:6
+  
+  pos <- lookup[charToRaw(input) |> as.integer()]
+}
+
+encode_v2 <- function(input) {
+  lookup <- integer(121)
+  lookup[charToRaw("roybgv") |> as.integer()] <- 1:6
+  
+  pos <- lookup[charToRaw(input) |> as.integer()]
+}
+
+microbenchmark::microbenchmark(
+  without_preprocessing = encode_v1(readLines(here::here("Inputs", "2026", "2026_02_input.txt"))),
+  with_preprocessing = encode_v2(readLines(here::here("Inputs", "2026", "2026_02_input.txt"))),
+  times = 100
+)
+```
+
+When I render this site it's a coin flip as to which is faster, so we'll just keep the `lookup` length at `256`.
+
+
+
+
+#### Why is it faster?
+
+There are two main reasons why this is faster than using a `key` in combination with `strsplit |> unlist`.
+
+1. Using `strsplit` creates a lot of new strings. R is a bit slower at doing this as for each new string it will check if that string already exists in memory. In comparison, `charToRaw` converts the existing string to it's hexadecimal bytes. This doesn't require checking if these values are already in a table in memory somewhere.
+
+1. Using a `key` to lookup values in a vector based on their names is a also a bit slower than simply looking up the value at a specific index.
+
+::::
+
+
+
+
+We can check how much faster this is.
+
+```{r}
+#| echo: true
+#| output: true
+
+get_pos_v1 <- function(input) {
+  lookup <- integer(256)
+  lookup[charToRaw("roygbv") |> as.integer()] <- 1:6
+  
+  pos <- lookup[charToRaw(input) |> as.integer()]
+  return(pos)
+}
+
+
+get_pos_v2 <- function(input) {
+  lookup <- integer(256L)
+  lookup[charToRaw("roygbv") |> as.integer()] <- 1L:6L
+  
+  pos <- lookup[charToRaw(input) |> as.integer()]
+  return(pos)
+}
+
+
+get_pos_v3 <- function(input) {
+  key <- c("r" = 1, "o" = 2, "y" = 3, "g" = 4, "b" = 5, "v" = 6)
+  
+  pos <- key[input |> strsplit(split = "") |> unlist()]
+  return(pos)
+}
+
+input <- here::here("Inputs", "2026", "2026_02_input.txt") |>
+  readLines()
+
+microbenchmark::microbenchmark(
+  lookup = get_pos_v1(input),
+  lookup_int = get_pos_v2(input),
+  keys = get_pos_v3(input),
+  times = 1000
+)
+```
+
+If we ignore the units then this method is a lot faster!
+
+This gives us a new solution to benchmark, as well as one that produces and uses integer values - because why not.
+
+```{r}
+#| file: !expr here::here("2026", "day02_p1_c.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| file: !expr here::here("2026", "day02_p1_d.R")
+#| eval: false
+#| echo: true
+```
+
+Four solutions feels like a reasonable time to start benchmarking.
+
+```{r}
+#| echo: true
+#| output: true
+
+microbenchmark::microbenchmark(
+  solution_a = source(here::here("2026", "day02_p1_a.R")),
+  solution_b = source(here::here("2026", "day02_p1_b.R")),
+  solution_c = source(here::here("2026", "day02_p1_c.R")),
+  solution_d = source(here::here("2026", "day02_p1_d.R")),
+  times = 100
+)
+```
+
+Solution d seems to be the fastest. The last thing I want to try is to see if there's any way to improve calculating the `res` vector. Maybe if we just do some indexing rather than calling `diff`?
+
+```{r}
+#| file: !expr here::here("2026", "day02_p1_e.R")
+#| eval: false
+#| echo: true
+```
+
+Let's see if this is any improvement.
+
+```{r}
+#| echo: true
+#| output: true
+
+microbenchmark::microbenchmark(
+  solution_d = source(here::here("2026", "day02_p1_d.R")),
+  solution_e = source(here::here("2026", "day02_p1_e.R")),
+  times = 1000
+)
+```
+
+This also seems to be a bit of a coin flip...
+
+I'll try one more.
+
+```{r}
+#| file: !expr here::here("2026", "day02_p1_f.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| echo: true
+#| output: true
+
+microbenchmark::microbenchmark(
+  solution_d = source(here::here("2026", "day02_p1_d.R")),
+  solution_f = source(here::here("2026", "day02_p1_f.R")),
+  times = 1000
+)
+```
+
+Not surprising that this is slower, but I thought avoiding negatives for the modulus might improve things. Last one now - lets see if wrapping the code in a function is helping.
+
+```{r}
+#| file: !expr here::here("2026", "day02_p1_g.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| echo: true
+#| output: true
+
+microbenchmark::microbenchmark(
+  solution_d = source(here::here("2026", "day02_p1_d.R")),
+  solution_g = source(here::here("2026", "day02_p1_g.R")),
+  times = 100
+)
+```
+
+Again, this seems to be a coin flip. That's probably enough testing for part 1. I'll probably use the non-functionised version as my solution as it looks a bit cleaner.
+
+
+
+
+### Part 2 Tinkering
+
+It took me a minute to realise what we want to do here, but the solution will be to go to all of the `r` first, then all of the other nodes in reverse.
+
+A slight modification to our part 1 solution solves this.
+
+```{r}
+#| file: !expr here::here("2026", "day02_p2_a.R")
+#| eval: false
+#| echo: true
+```
+
+This is probably fast enough for now.
+
+
+
+
+### Other Tinkering
+
+Is `scan` still slower than `readLines` for this type of input?
+
+```{r}
+#| echo: true
+#| output: true
+
+input_path <- here::here("Inputs", "2026", "2026_02_input.txt")
+
+microbenchmark::microbenchmark(
+  scan = scan(input_path, what = character(), quiet = TRUE),
+  readLines = readLines(input_path),
+  times = 100
+)
+```
+
+Yep!
+
+:::

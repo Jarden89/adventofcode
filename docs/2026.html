@@ -67,10 +67,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="site_libs/quarto-nav/quarto-nav.js"></script>
 <script src="site_libs/quarto-nav/headroom.min.js"></script>
 <script src="site_libs/clipboard/clipboard.min.js"></script>
-<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
-<script src="site_libs/quarto-search/fuse.min.js"></script>
-<script src="site_libs/quarto-search/quarto-search.js"></script>
-<meta name="quarto:offset" content="./">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
@@ -83,18 +79,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="site_libs/bootstrap/bootstrap-46930570a17862198d180a391a15e9d4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
-  "location": "navbar",
-  "copy-button": false,
-  "collapse-after": 3,
-  "panel-placement": "end",
-  "type": "overlay",
-  "limit": 50,
-  "keyboard-shortcut": [
-    "f",
-    "/",
-    "s"
-  ],
-  "show-item-context": false,
   "language": {
     "search-no-results-text": "No results",
     "search-matching-documents-text": "matching documents",
@@ -110,6 +94,35 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
@@ -137,7 +150,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
 </div>
-            <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
     </nav>
 </header>
@@ -198,7 +210,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.numeric</span>() <span class="sc">|&gt;</span></span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">prod</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>1.345 ms elapsed</p>
+<p>1.34 ms (~0.001 s)</p>
 </section>
 <section id="part-2" class="level3">
 <h3 class="anchored" data-anchor-id="part-2">Part 2</h3>
@@ -211,7 +223,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.numeric</span>() <span class="sc">|&gt;</span></span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">prod</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>1.327 ms elapsed</p>
+<p>1.33 ms (~0.001 s)</p>
 </section>
 </div>
 </div>
@@ -228,8 +240,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <div id="callout-2" class="callout-2-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<section id="part-1-tinkering" class="level4">
-<h4 class="anchored" data-anchor-id="part-1-tinkering">Part 1 Tinkering</h4>
+<section id="part-1-tinkering" class="level3">
+<h3 class="anchored" data-anchor-id="part-1-tinkering">Part 1 Tinkering</h3>
 <p>The first thing I’m wondering is how many containers there are, and how many unique IDs we have.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>input <span class="ot">&lt;-</span> <span class="fu">readLines</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"Inputs"</span>, <span class="st">"2026"</span>, <span class="st">"2026_01_input.txt"</span>))</span>
@@ -398,11 +410,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: milliseconds
        expr     min       lq      mean   median       uq     max neval
- solution_a 44.5705 45.21525 46.211871 45.78105 46.30295 87.0292   100
- solution_b  5.2723  5.43250  5.662486  5.51775  5.62475  8.5730   100
- solution_c  5.2802  5.44550  5.626942  5.50095  5.63260  7.2278   100
- solution_d  1.3239  1.41125  1.470975  1.45765  1.50985  2.0788   100
- solution_e  1.3203  1.40345  1.486176  1.45885  1.50310  3.2151   100</code></pre>
+ solution_a 44.2129 44.56825 45.616651 44.78490 45.66995 90.2428   100
+ solution_b  5.2128  5.38005  5.553844  5.43935  5.51475  6.6823   100
+ solution_c  5.2401  5.37420  5.662324  5.44290  5.57545  8.0615   100
+ solution_d  1.3541  1.42130  1.479994  1.47235  1.49530  2.6284   100
+ solution_e  1.3340  1.39085  1.458129  1.46765  1.49095  2.5360   100</code></pre>
 </div>
 </div>
 <p>Luckily we seem to have managed to improve at every step! I’m surprised that <code>as.numeric</code> is faster than <code>as.integer</code> - even though the differences are small.</p>
@@ -429,10 +441,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: microseconds
        expr    min      lq      mean  median      uq    max neval
-       scan  367.0  389.00  416.5933  401.30  422.85 1823.2  1000
-  readLines  300.9  322.15  350.5448  334.85  354.10 1613.6  1000
- solution_e 1250.8 1300.30 1367.8760 1332.00 1380.65 3072.1  1000
- solution_f 2190.5 2256.35 2318.0597 2289.20 2335.20 5418.9  1000</code></pre>
+       scan  364.2  387.90  406.4390  398.75  410.70 1492.0  1000
+  readLines  297.4  319.25  338.0271  330.90  342.55 1434.7  1000
+ solution_e 1257.6 1293.70 1338.3469 1310.60 1337.05 2934.7  1000
+ solution_f 2188.9 2231.05 2281.3125 2249.50 2279.40 5141.0  1000</code></pre>
 </div>
 </div>
 <p>These results are kind of perplexing to me - I don’t really understand why the solution that uses <code>scan</code> seems to be so much slower, when reading the input with <code>scan</code> is not that much slower. I suppose it must be the difference between using <code>table</code> on a numeric vector versus a character vector.</p>
@@ -447,17 +459,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: microseconds
        expr    min      lq      mean  median      uq    max neval
-  readLines  895.9  924.90  966.4955  942.65  977.85 2735.4  1000
-       scan 1832.4 1868.25 1925.6639 1895.45 1938.95 5234.7  1000
- solution_f 2196.0 2246.50 2321.3775 2282.75 2338.75 4278.6  1000
- solution_e 1260.3 1302.60 1372.6225 1330.00 1385.60 3074.2  1000</code></pre>
+  readLines  884.3  923.35  963.3509  935.50  958.20 3429.1  1000
+       scan 1826.1 1861.40 1890.3716 1874.60 1898.25 3064.8  1000
+ solution_f 2193.9 2233.70 2286.8102 2253.85 2288.55 4380.8  1000
+ solution_e 1268.2 1301.30 1350.3751 1320.45 1350.50 2790.0  1000</code></pre>
 </div>
 </div>
 <p>Okay yep - it’s definitely the difference in the <code>table</code> call for a character vector versus a numeric vector. Fascinating!</p>
 <p>Anyway, we now have a favoured solution - on to part 2 finally!</p>
 </section>
-<section id="part-2-tinkering" class="level4">
-<h4 class="anchored" data-anchor-id="part-2-tinkering">Part 2 Tinkering</h4>
+<section id="part-2-tinkering" class="level3">
+<h3 class="anchored" data-anchor-id="part-2-tinkering">Part 2 Tinkering</h3>
 <p>Okay we just need to change one line I guess. Merry Christmas, see you tomorrow!</p>
 </section>
 </div>
@@ -466,7 +478,572 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 </div>
 <div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
-<p>Day 2 placeholder.</p>
+<section id="fulminating-farmland" class="level2">
+<h2 class="anchored" data-anchor-id="fulminating-farmland">Fulminating Farmland</h2>
+<p>If you’ve not attempted this puzzle yet, do so <a href="https://adventofcode.com/2026/day/2">here</a>.</p>
+<div class="no-style callout callout-style-simple callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Click to see solutions
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<section id="part-1-1" class="level3">
+<h3 class="anchored" data-anchor-id="part-1-1">Part 1</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>lookup <span class="ot">&lt;-</span> <span class="fu">integer</span>(<span class="dv">256</span>L)</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>lookup[<span class="fu">charToRaw</span>(<span class="st">"roygbv"</span>) <span class="sc">|&gt;</span> <span class="fu">as.integer</span>()] <span class="ot">&lt;-</span> <span class="dv">1</span>L<span class="sc">:</span><span class="dv">6</span>L</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>input <span class="ot">&lt;-</span> here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"Inputs"</span>, <span class="st">"2026"</span>, <span class="st">"2026_02_input.txt"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">readLines</span>() <span class="sc">|&gt;</span></span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">charToRaw</span>() <span class="sc">|&gt;</span></span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.integer</span>()</span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>pos <span class="ot">&lt;-</span> lookup[input]</span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">c</span>(pos[<span class="dv">1</span>L] <span class="sc">-</span> <span class="dv">1</span>L, <span class="fu">diff</span>(pos)) <span class="sc">%%</span> <span class="dv">6</span>L</span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(res) <span class="sc">+</span> <span class="dv">6</span>L <span class="sc">*</span> <span class="fu">sum</span>(res <span class="sc">==</span> <span class="dv">0</span>L)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>627 µs (~0.0006 s)</p>
+</section>
+<section id="part-2-1" class="level3">
+<h3 class="anchored" data-anchor-id="part-2-1">Part 2</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>lookup <span class="ot">&lt;-</span> <span class="fu">integer</span>(<span class="dv">256</span>L)</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>lookup[<span class="fu">charToRaw</span>(<span class="st">"roygbv"</span>) <span class="sc">|&gt;</span> <span class="fu">as.integer</span>()] <span class="ot">&lt;-</span> <span class="dv">1</span>L<span class="sc">:</span><span class="dv">6</span>L</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>input <span class="ot">&lt;-</span> here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"Inputs"</span>, <span class="st">"2026"</span>, <span class="st">"2026_02_input.txt"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">readLines</span>() <span class="sc">|&gt;</span></span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">charToRaw</span>() <span class="sc">|&gt;</span></span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.integer</span>()</span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>pos <span class="ot">&lt;-</span> lookup[input]</span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a>pos_no_r <span class="ot">&lt;-</span> pos[pos <span class="sc">!=</span> <span class="dv">1</span>L] <span class="sc">|&gt;</span> <span class="fu">sort</span>(<span class="at">decreasing =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">c</span>(pos_no_r[<span class="dv">1</span>L] <span class="sc">-</span> <span class="dv">1</span>L, <span class="fu">diff</span>(pos_no_r)) <span class="sc">%%</span> <span class="dv">6</span>L</span>
+<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(res) <span class="sc">+</span> <span class="dv">6</span>L <span class="sc">*</span> <span class="fu">sum</span>(res <span class="sc">==</span> <span class="dv">0</span>L) <span class="sc">+</span> <span class="dv">6</span>L <span class="sc">*</span> <span class="fu">sum</span>(pos <span class="sc">==</span> <span class="dv">1</span>L)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>661 µs (~0.0007 s)</p>
+</section>
+</div>
+</div>
+</div>
+<div class="no-style callout callout-style-simple callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Click to see discussion
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<section id="part-1-tinkering-1" class="level3">
+<h3 class="anchored" data-anchor-id="part-1-tinkering-1">Part 1 Tinkering</h3>
+<p>This smells like a modular arithmetic problem to me. We’ve got six positions that we might need to go to, and want to calculate the distance between each of the pairs. I reckon we can solve this by just subtracting two vectors and taking a modulus somewhere.</p>
+<p>Let’s first check what kind of scope we’re dealing with.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"Inputs"</span>, <span class="st">"2026"</span>, <span class="st">"2026_02_input.txt"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">readLines</span>() <span class="sc">|&gt;</span></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">nchar</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1070</code></pre>
+</div>
+</div>
+<p>1,070 doesn’t seem too bad. Let’s have a look at some math before getting stuck in.</p>
+<p>If we look at the sample of <code>obbvb</code> - this can be encoded into a vector of <strong>positions</strong> that we want to travel to where <code>r</code> is <span class="math inline">\(1\)</span>, <code>o</code> is <span class="math inline">\(2\)</span>, <code>y</code> is <span class="math inline">\(3\)</span>, and so on. In this example, the sequence of positions we want to get to is:</p>
+<p><span class="math display">\[
+\mathbf{p} =
+\begin{bmatrix}
+2 \\
+5 \\
+5 \\
+6 \\
+5
+\end{bmatrix}
+\]</span></p>
+<p>We also need a vector of the values that we <strong>start</strong> at, which is going to be <span class="math inline">\(1\)</span> (as the puzzle description says we start at <code>r</code>), followed by the first <span class="math inline">\(n-1\)</span> numbers in the <span class="math inline">\(\mathbf{p}\)</span> vector.</p>
+<p><span class="math display">\[
+\mathbf{s} =
+\begin{bmatrix}
+1 \\
+2 \\
+5 \\
+5 \\
+6
+\end{bmatrix}
+\]</span></p>
+<p>The equation we’re trying to solve is:</p>
+<p><span class="math display">\[
+\begin{bmatrix}
+1 \\
+2 \\
+5 \\
+5 \\
+6
+\end{bmatrix}
++
+\begin{bmatrix}
+x_{1} \\
+x_{2} \\
+x_{3} \\
+x_{4} \\
+x_{5}
+\end{bmatrix}
+\pmod{6}
+=
+\begin{bmatrix}
+2 \\
+5 \\
+5 \\
+6 \\
+5
+\end{bmatrix}
+\]</span></p>
+<p>where the values <span class="math inline">\(x_{1}\)</span> to <span class="math inline">\(x_{5}\)</span> are the distances that are travelled at each step.</p>
+<p>I’m sure the use of modular notation here is driving someone crazy but you get the idea - we have five equations to solve.</p>
+<p><span class="math display">\[
+\begin{align}
+1 + x_{1} \mod{6} &amp;= 2 \\
+2 + x_{2} \mod{6} &amp;= 5 \\
+5 + x_{3} \mod{6} &amp;= 5 \\
+5 + x_{4} \mod{6} &amp;= 6 \\
+6 + x_{5} \mod{6} &amp;= 5
+\end{align}
+\]</span></p>
+<p>Solving for <span class="math inline">\(x_{n}\)</span> gives us:</p>
+<p><span class="math display">\[
+\begin{align}
+x_{1} &amp;= 2 - 1 \mod{6} = 1 \\
+x_{2} &amp;= 5 - 2 \mod{6} = 3 \\
+x_{3} &amp;= 5 - 5 \mod{6} = 0 \\
+x_{4} &amp;= 6 - 5 \mod{6} = 1 \\
+x_{5} &amp;= 5 - 6 \mod{6} = 5
+\end{align}
+\]</span></p>
+<p>In simplified terms, <span class="math inline">\(\mathbf{x_{n}} = \mathbf{p} - \mathbf{s} \pmod{6}\)</span>. There is a slight problem - that the <span class="math inline">\(0\)</span> solutions we get should actually count as a <span class="math inline">\(6\)</span> (these are equivalent of going from <code>r</code> to <code>r</code>, or <code>o</code> to <code>o</code>). In our code, we can just count the number of times that <span class="math inline">\(0\)</span> appears in our vector of solutions, multiply this by six, and add it to a sum of the other values. We can write a function in R to do all this:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>count_dist_travelled <span class="ot">&lt;-</span> <span class="cf">function</span>(input) {</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>  key <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"r"</span> <span class="ot">=</span> <span class="dv">1</span>, <span class="st">"o"</span> <span class="ot">=</span> <span class="dv">2</span>, <span class="st">"y"</span> <span class="ot">=</span> <span class="dv">3</span>, <span class="st">"g"</span> <span class="ot">=</span> <span class="dv">4</span>, <span class="st">"b"</span> <span class="ot">=</span> <span class="dv">5</span>, <span class="st">"v"</span> <span class="ot">=</span> <span class="dv">6</span>)</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>  pos <span class="ot">&lt;-</span> key[input <span class="sc">|&gt;</span> <span class="fu">strsplit</span>(<span class="at">split =</span> <span class="st">""</span>) <span class="sc">|&gt;</span> <span class="fu">unlist</span>()]</span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>  start <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="fu">head</span>(pos, <span class="sc">-</span><span class="dv">1</span>))</span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>  res <span class="ot">&lt;-</span> (pos <span class="sc">-</span> start) <span class="sc">%%</span> <span class="dv">6</span></span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sum</span>(res) <span class="sc">+</span> <span class="dv">6</span> <span class="sc">*</span> <span class="fu">sum</span>(res <span class="sc">==</span> <span class="dv">0</span>)</span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>We can check that this works on all of the sample inputs:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">count_dist_travelled</span>(<span class="st">"obbvb"</span>)  <span class="co"># expect: 16</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 16</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">count_dist_travelled</span>(<span class="st">"roygbv"</span>) <span class="co"># expect: 11</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 11</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">count_dist_travelled</span>(<span class="st">"vbgyor"</span>) <span class="co"># expect: 30</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 30</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">count_dist_travelled</span>(<span class="st">"vvvvvv"</span>) <span class="co"># expect: 35</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 35</code></pre>
+</div>
+</div>
+<p>Nice! These all work, which gives us our first solution:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="co"># solution a</span></span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>count_dist_travelled <span class="ot">&lt;-</span> <span class="cf">function</span>(input) {</span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>  key <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"r"</span> <span class="ot">=</span> <span class="dv">1</span>, <span class="st">"o"</span> <span class="ot">=</span> <span class="dv">2</span>, <span class="st">"y"</span> <span class="ot">=</span> <span class="dv">3</span>, <span class="st">"g"</span> <span class="ot">=</span> <span class="dv">4</span>, <span class="st">"b"</span> <span class="ot">=</span> <span class="dv">5</span>, <span class="st">"v"</span> <span class="ot">=</span> <span class="dv">6</span>)</span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>  pos <span class="ot">&lt;-</span> key[input <span class="sc">|&gt;</span> <span class="fu">strsplit</span>(<span class="at">split =</span> <span class="st">""</span>) <span class="sc">|&gt;</span> <span class="fu">unlist</span>()]</span>
+<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a>  start <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="fu">head</span>(pos, <span class="sc">-</span><span class="dv">1</span>))</span>
+<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a>  res <span class="ot">&lt;-</span> (pos <span class="sc">-</span> start) <span class="sc">%%</span> <span class="dv">6</span></span>
+<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb42-9"><a href="#cb42-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sum</span>(res) <span class="sc">+</span> <span class="dv">6</span> <span class="sc">*</span> <span class="fu">sum</span>(res <span class="sc">==</span> <span class="dv">0</span>)</span>
+<span id="cb42-10"><a href="#cb42-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb42-11"><a href="#cb42-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-12"><a href="#cb42-12" aria-hidden="true" tabindex="-1"></a>here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"Inputs"</span>, <span class="st">"2026"</span>, <span class="st">"2026_02_input.txt"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb42-13"><a href="#cb42-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">readLines</span>() <span class="sc">|&gt;</span></span>
+<span id="cb42-14"><a href="#cb42-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count_dist_travelled</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>I think the following is slightly cleaner though, and we may as well benchmark the two.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="co"># solution b</span></span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>count_dist_travelled <span class="ot">&lt;-</span> <span class="cf">function</span>(input) {</span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>  key <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"r"</span> <span class="ot">=</span> <span class="dv">1</span>, <span class="st">"o"</span> <span class="ot">=</span> <span class="dv">2</span>, <span class="st">"y"</span> <span class="ot">=</span> <span class="dv">3</span>, <span class="st">"g"</span> <span class="ot">=</span> <span class="dv">4</span>, <span class="st">"b"</span> <span class="ot">=</span> <span class="dv">5</span>, <span class="st">"v"</span> <span class="ot">=</span> <span class="dv">6</span>)</span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a>  pos <span class="ot">&lt;-</span> key[input <span class="sc">|&gt;</span> <span class="fu">strsplit</span>(<span class="at">split =</span> <span class="st">""</span>) <span class="sc">|&gt;</span> <span class="fu">unlist</span>()]</span>
+<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a>  <span class="co"># diff gives us the pairwise differences between the elements, and pos[1] - 1 gives us the distance to the first `r`.</span></span>
+<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a>  res <span class="ot">&lt;-</span> <span class="fu">c</span>(pos[<span class="dv">1</span>] <span class="sc">-</span> <span class="dv">1</span>, <span class="fu">diff</span>(pos)) <span class="sc">%%</span> <span class="dv">6</span></span>
+<span id="cb43-8"><a href="#cb43-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-9"><a href="#cb43-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sum</span>(res) <span class="sc">+</span> <span class="dv">6</span> <span class="sc">*</span> <span class="fu">sum</span>(res <span class="sc">==</span> <span class="dv">0</span>)</span>
+<span id="cb43-10"><a href="#cb43-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb43-11"><a href="#cb43-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-12"><a href="#cb43-12" aria-hidden="true" tabindex="-1"></a>here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"Inputs"</span>, <span class="st">"2026"</span>, <span class="st">"2026_02_input.txt"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb43-13"><a href="#cb43-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">readLines</span>() <span class="sc">|&gt;</span></span>
+<span id="cb43-14"><a href="#cb43-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count_dist_travelled</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>I think the next step is to tackle the speed of parsing the input - how fast we can get to our <code>pos</code> vector.</p>
+<p>This is very promising, but I am concerned about the speed of using a key and doing <code>strsplit |&gt; unlist</code>. I seem to remember from one of the previous years problems that if your goal is to encode ASCII characters in to numbers - like we’re doing here - there’s a faster way in R.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>lookup <span class="ot">&lt;-</span> <span class="fu">integer</span>(<span class="dv">256</span>)</span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>lookup[<span class="fu">charToRaw</span>(<span class="st">"roygbv"</span>) <span class="sc">|&gt;</span> <span class="fu">as.integer</span>()] <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span></span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>pos <span class="ot">&lt;-</span> lookup[<span class="fu">charToRaw</span>(<span class="st">"obbvb"</span>) <span class="sc">|&gt;</span> <span class="fu">as.integer</span>()]</span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>pos</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 2 5 5 6 5</code></pre>
+</div>
+</div>
+<div class="no-style callout callout-style-simple callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>How does this work, and why is it faster?
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<section id="how-does-this-work" class="level4">
+<h4 class="anchored" data-anchor-id="how-does-this-work">How does this work?</h4>
+<p>What we’re trying to do here is create a <code>lookup</code> vector that we can get a corresponding index of - say <code>lookup[5]</code> to get the number corresponding to the character <code>y</code> - and we want this value in the vector to be, in this case, <code>3</code>. The way we create this <code>lookup</code> vector is by making use of <code>charToRaw</code>.</p>
+<p><code>charToRaw</code> can take a string and will return the hexadecimal byte representation of each character in the string, of which there are <a href="https://www.ascii-code.com/">256 different possible values</a>. You can see what these values are at the link, or you can find out what each number is with the following code:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="fu">as.raw</span>(<span class="dv">33</span>L) <span class="sc">|&gt;</span> <span class="fu">rawToChar</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "!"</code></pre>
+</div>
+</div>
+<p>You can also go the other way:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="fu">charToRaw</span>(<span class="st">"!"</span>) <span class="sc">|&gt;</span> <span class="fu">as.integer</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 33</code></pre>
+</div>
+</div>
+<p>When we apply <code>charToRaw</code> to our values, we get the following hexadecimal values.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="fu">charToRaw</span>(<span class="st">"roygbv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 72 6f 79 67 62 76</code></pre>
+</div>
+</div>
+<p>We can convert these to integers.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="fu">charToRaw</span>(<span class="st">"roygbv"</span>) <span class="sc">|&gt;</span> <span class="fu">as.integer</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 114 111 121 103  98 118</code></pre>
+</div>
+</div>
+<p>These are the indexes that we want to put the values 1 to 6 at in our <code>lookup</code> vector. That is, I want <code>lookup[114]</code> (<code>r</code>) to return <code>1</code>, <code>lookup[111]</code> (<code>o</code>) to return <code>2</code>, and so on.</p>
+<p>To achieve this, we create an empty string that is long enough to have any index we might need (this is going to be 256 seeing as there are 256 possible values for ASCII characters) then set the values at these indexes to be the values <code>1</code> through <code>6</code>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>lookup <span class="ot">&lt;-</span> <span class="fu">integer</span>(<span class="dv">256</span>)</span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>lookup[<span class="fu">charToRaw</span>(<span class="st">"roygbv"</span>) <span class="sc">|&gt;</span> <span class="fu">as.integer</span>()] <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span></span>
+<span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a>lookup</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  [1] 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+ [38] 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+ [75] 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 5 0 0 0 0 4 0 0 0 0 0 0 0 2
+[112] 0 0 1 0 0 0 6 0 0 3 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+[149] 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+[186] 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+[223] 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0</code></pre>
+</div>
+</div>
+<p>Now, when we encode our input strings we get a vector of the indexes in <code>lookup</code> that we need to query.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="fu">charToRaw</span>(<span class="st">"obbvb"</span>) <span class="sc">|&gt;</span> <span class="fu">as.integer</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 111  98  98 118  98</code></pre>
+</div>
+</div>
+<p>And when we query <code>lookup</code> vector we get the position values that we had earlier with our <code>key</code>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a>lookup[<span class="fu">charToRaw</span>(<span class="st">"obbvb"</span>) <span class="sc">|&gt;</span> <span class="fu">as.integer</span>()]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 2 5 5 6 5</code></pre>
+</div>
+</div>
+<p>The only other optimisation that we could try is by making <code>lookup</code> be a slightly smaller vector by checking what our max index is going to be first. I don’t like doing this, as I think it counts as pre-processing the data, and should count towards the total time it takes to get a solution. Nevertheless, we can check if this saves any time. We can see above that our maximum index is <code>121</code> (for <code>y</code>), so we’ll use that as our vector length.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a>encode_v1 <span class="ot">&lt;-</span> <span class="cf">function</span>(input) {</span>
+<span id="cb60-2"><a href="#cb60-2" aria-hidden="true" tabindex="-1"></a>  lookup <span class="ot">&lt;-</span> <span class="fu">integer</span>(<span class="dv">256</span>)</span>
+<span id="cb60-3"><a href="#cb60-3" aria-hidden="true" tabindex="-1"></a>  lookup[<span class="fu">charToRaw</span>(<span class="st">"roybgv"</span>) <span class="sc">|&gt;</span> <span class="fu">as.integer</span>()] <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span></span>
+<span id="cb60-4"><a href="#cb60-4" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb60-5"><a href="#cb60-5" aria-hidden="true" tabindex="-1"></a>  pos <span class="ot">&lt;-</span> lookup[<span class="fu">charToRaw</span>(input) <span class="sc">|&gt;</span> <span class="fu">as.integer</span>()]</span>
+<span id="cb60-6"><a href="#cb60-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb60-7"><a href="#cb60-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb60-8"><a href="#cb60-8" aria-hidden="true" tabindex="-1"></a>encode_v2 <span class="ot">&lt;-</span> <span class="cf">function</span>(input) {</span>
+<span id="cb60-9"><a href="#cb60-9" aria-hidden="true" tabindex="-1"></a>  lookup <span class="ot">&lt;-</span> <span class="fu">integer</span>(<span class="dv">121</span>)</span>
+<span id="cb60-10"><a href="#cb60-10" aria-hidden="true" tabindex="-1"></a>  lookup[<span class="fu">charToRaw</span>(<span class="st">"roybgv"</span>) <span class="sc">|&gt;</span> <span class="fu">as.integer</span>()] <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span></span>
+<span id="cb60-11"><a href="#cb60-11" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb60-12"><a href="#cb60-12" aria-hidden="true" tabindex="-1"></a>  pos <span class="ot">&lt;-</span> lookup[<span class="fu">charToRaw</span>(input) <span class="sc">|&gt;</span> <span class="fu">as.integer</span>()]</span>
+<span id="cb60-13"><a href="#cb60-13" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb60-14"><a href="#cb60-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb60-15"><a href="#cb60-15" aria-hidden="true" tabindex="-1"></a>microbenchmark<span class="sc">::</span><span class="fu">microbenchmark</span>(</span>
+<span id="cb60-16"><a href="#cb60-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">without_preprocessing =</span> <span class="fu">encode_v1</span>(<span class="fu">readLines</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"Inputs"</span>, <span class="st">"2026"</span>, <span class="st">"2026_02_input.txt"</span>))),</span>
+<span id="cb60-17"><a href="#cb60-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">with_preprocessing =</span> <span class="fu">encode_v2</span>(<span class="fu">readLines</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"Inputs"</span>, <span class="st">"2026"</span>, <span class="st">"2026_02_input.txt"</span>))),</span>
+<span id="cb60-18"><a href="#cb60-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">times =</span> <span class="dv">100</span></span>
+<span id="cb60-19"><a href="#cb60-19" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Unit: microseconds
+                  expr   min     lq    mean median     uq    max neval
+ without_preprocessing 250.1 259.35 281.347 262.55 270.30 1708.5   100
+    with_preprocessing 249.7 258.55 297.415 265.30 278.05 1575.2   100</code></pre>
+</div>
+</div>
+<p>When I render this site it’s a coin flip as to which is faster, so we’ll just keep the <code>lookup</code> length at <code>256</code>.</p>
+</section>
+<section id="why-is-it-faster" class="level4">
+<h4 class="anchored" data-anchor-id="why-is-it-faster">Why is it faster?</h4>
+<p>There are two main reasons why this is faster than using a <code>key</code> in combination with <code>strsplit |&gt; unlist</code>.</p>
+<ol type="1">
+<li><p>Using <code>strsplit</code> creates a lot of new strings. R is a bit slower at doing this as for each new string it will check if that string already exists in memory. In comparison, <code>charToRaw</code> converts the existing string to it’s hexadecimal bytes. This doesn’t require checking if these values are already in a table in memory somewhere.</p></li>
+<li><p>Using a <code>key</code> to lookup values in a vector based on their names is a also a bit slower than simply looking up the value at a specific index.</p></li>
+</ol>
+</section>
+</div>
+</div>
+</div>
+<p>We can check how much faster this is.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb62"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a>get_pos_v1 <span class="ot">&lt;-</span> <span class="cf">function</span>(input) {</span>
+<span id="cb62-2"><a href="#cb62-2" aria-hidden="true" tabindex="-1"></a>  lookup <span class="ot">&lt;-</span> <span class="fu">integer</span>(<span class="dv">256</span>)</span>
+<span id="cb62-3"><a href="#cb62-3" aria-hidden="true" tabindex="-1"></a>  lookup[<span class="fu">charToRaw</span>(<span class="st">"roygbv"</span>) <span class="sc">|&gt;</span> <span class="fu">as.integer</span>()] <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span></span>
+<span id="cb62-4"><a href="#cb62-4" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb62-5"><a href="#cb62-5" aria-hidden="true" tabindex="-1"></a>  pos <span class="ot">&lt;-</span> lookup[<span class="fu">charToRaw</span>(input) <span class="sc">|&gt;</span> <span class="fu">as.integer</span>()]</span>
+<span id="cb62-6"><a href="#cb62-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span>(pos)</span>
+<span id="cb62-7"><a href="#cb62-7" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb62-8"><a href="#cb62-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb62-9"><a href="#cb62-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb62-10"><a href="#cb62-10" aria-hidden="true" tabindex="-1"></a>get_pos_v2 <span class="ot">&lt;-</span> <span class="cf">function</span>(input) {</span>
+<span id="cb62-11"><a href="#cb62-11" aria-hidden="true" tabindex="-1"></a>  lookup <span class="ot">&lt;-</span> <span class="fu">integer</span>(<span class="dv">256</span>L)</span>
+<span id="cb62-12"><a href="#cb62-12" aria-hidden="true" tabindex="-1"></a>  lookup[<span class="fu">charToRaw</span>(<span class="st">"roygbv"</span>) <span class="sc">|&gt;</span> <span class="fu">as.integer</span>()] <span class="ot">&lt;-</span> <span class="dv">1</span>L<span class="sc">:</span><span class="dv">6</span>L</span>
+<span id="cb62-13"><a href="#cb62-13" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb62-14"><a href="#cb62-14" aria-hidden="true" tabindex="-1"></a>  pos <span class="ot">&lt;-</span> lookup[<span class="fu">charToRaw</span>(input) <span class="sc">|&gt;</span> <span class="fu">as.integer</span>()]</span>
+<span id="cb62-15"><a href="#cb62-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span>(pos)</span>
+<span id="cb62-16"><a href="#cb62-16" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb62-17"><a href="#cb62-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb62-18"><a href="#cb62-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb62-19"><a href="#cb62-19" aria-hidden="true" tabindex="-1"></a>get_pos_v3 <span class="ot">&lt;-</span> <span class="cf">function</span>(input) {</span>
+<span id="cb62-20"><a href="#cb62-20" aria-hidden="true" tabindex="-1"></a>  key <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"r"</span> <span class="ot">=</span> <span class="dv">1</span>, <span class="st">"o"</span> <span class="ot">=</span> <span class="dv">2</span>, <span class="st">"y"</span> <span class="ot">=</span> <span class="dv">3</span>, <span class="st">"g"</span> <span class="ot">=</span> <span class="dv">4</span>, <span class="st">"b"</span> <span class="ot">=</span> <span class="dv">5</span>, <span class="st">"v"</span> <span class="ot">=</span> <span class="dv">6</span>)</span>
+<span id="cb62-21"><a href="#cb62-21" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb62-22"><a href="#cb62-22" aria-hidden="true" tabindex="-1"></a>  pos <span class="ot">&lt;-</span> key[input <span class="sc">|&gt;</span> <span class="fu">strsplit</span>(<span class="at">split =</span> <span class="st">""</span>) <span class="sc">|&gt;</span> <span class="fu">unlist</span>()]</span>
+<span id="cb62-23"><a href="#cb62-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span>(pos)</span>
+<span id="cb62-24"><a href="#cb62-24" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb62-25"><a href="#cb62-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb62-26"><a href="#cb62-26" aria-hidden="true" tabindex="-1"></a>input <span class="ot">&lt;-</span> here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"Inputs"</span>, <span class="st">"2026"</span>, <span class="st">"2026_02_input.txt"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb62-27"><a href="#cb62-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">readLines</span>()</span>
+<span id="cb62-28"><a href="#cb62-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb62-29"><a href="#cb62-29" aria-hidden="true" tabindex="-1"></a>microbenchmark<span class="sc">::</span><span class="fu">microbenchmark</span>(</span>
+<span id="cb62-30"><a href="#cb62-30" aria-hidden="true" tabindex="-1"></a>  <span class="at">lookup =</span> <span class="fu">get_pos_v1</span>(input),</span>
+<span id="cb62-31"><a href="#cb62-31" aria-hidden="true" tabindex="-1"></a>  <span class="at">lookup_int =</span> <span class="fu">get_pos_v2</span>(input),</span>
+<span id="cb62-32"><a href="#cb62-32" aria-hidden="true" tabindex="-1"></a>  <span class="at">keys =</span> <span class="fu">get_pos_v3</span>(input),</span>
+<span id="cb62-33"><a href="#cb62-33" aria-hidden="true" tabindex="-1"></a>  <span class="at">times =</span> <span class="dv">1000</span></span>
+<span id="cb62-34"><a href="#cb62-34" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Unit: microseconds
+       expr  min   lq   mean median   uq    max neval
+     lookup  2.2  2.5  4.460    2.6  2.8 1509.1  1000
+ lookup_int  2.2  2.5  4.475    2.6  2.8 1400.7  1000
+       keys 19.9 21.1 25.288   21.6 22.1 1382.1  1000</code></pre>
+</div>
+</div>
+<p>If we ignore the units then this method is a lot faster!</p>
+<p>This gives us a new solution to benchmark, as well as one that produces and uses integer values - because why not.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb64"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a><span class="co"># solution c</span></span>
+<span id="cb64-2"><a href="#cb64-2" aria-hidden="true" tabindex="-1"></a>count_dist_travelled <span class="ot">&lt;-</span> <span class="cf">function</span>(input) {</span>
+<span id="cb64-3"><a href="#cb64-3" aria-hidden="true" tabindex="-1"></a>  lookup <span class="ot">&lt;-</span> <span class="fu">integer</span>(<span class="dv">256</span>)</span>
+<span id="cb64-4"><a href="#cb64-4" aria-hidden="true" tabindex="-1"></a>  lookup[<span class="fu">charToRaw</span>(<span class="st">"roygbv"</span>) <span class="sc">|&gt;</span> <span class="fu">as.integer</span>()] <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span></span>
+<span id="cb64-5"><a href="#cb64-5" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb64-6"><a href="#cb64-6" aria-hidden="true" tabindex="-1"></a>  pos <span class="ot">&lt;-</span> lookup[<span class="fu">charToRaw</span>(input) <span class="sc">|&gt;</span> <span class="fu">as.integer</span>()]</span>
+<span id="cb64-7"><a href="#cb64-7" aria-hidden="true" tabindex="-1"></a>  res <span class="ot">&lt;-</span> <span class="fu">c</span>(pos[<span class="dv">1</span>] <span class="sc">-</span> <span class="dv">1</span>, <span class="fu">diff</span>(pos)) <span class="sc">%%</span> <span class="dv">6</span></span>
+<span id="cb64-8"><a href="#cb64-8" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb64-9"><a href="#cb64-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sum</span>(res) <span class="sc">+</span> <span class="dv">6</span> <span class="sc">*</span> <span class="fu">sum</span>(res <span class="sc">==</span> <span class="dv">0</span>)</span>
+<span id="cb64-10"><a href="#cb64-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb64-11"><a href="#cb64-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb64-12"><a href="#cb64-12" aria-hidden="true" tabindex="-1"></a>here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"Inputs"</span>, <span class="st">"2026"</span>, <span class="st">"2026_02_input.txt"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb64-13"><a href="#cb64-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">readLines</span>() <span class="sc">|&gt;</span></span>
+<span id="cb64-14"><a href="#cb64-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count_dist_travelled</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb65"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a><span class="co"># solution d</span></span>
+<span id="cb65-2"><a href="#cb65-2" aria-hidden="true" tabindex="-1"></a>count_dist_travelled <span class="ot">&lt;-</span> <span class="cf">function</span>(input) {</span>
+<span id="cb65-3"><a href="#cb65-3" aria-hidden="true" tabindex="-1"></a>  lookup <span class="ot">&lt;-</span> <span class="fu">integer</span>(<span class="dv">256</span>L)</span>
+<span id="cb65-4"><a href="#cb65-4" aria-hidden="true" tabindex="-1"></a>  lookup[<span class="fu">charToRaw</span>(<span class="st">"roygbv"</span>) <span class="sc">|&gt;</span> <span class="fu">as.integer</span>()] <span class="ot">&lt;-</span> <span class="dv">1</span>L<span class="sc">:</span><span class="dv">6</span>L</span>
+<span id="cb65-5"><a href="#cb65-5" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb65-6"><a href="#cb65-6" aria-hidden="true" tabindex="-1"></a>  pos <span class="ot">&lt;-</span> lookup[<span class="fu">charToRaw</span>(input) <span class="sc">|&gt;</span> <span class="fu">as.integer</span>()]</span>
+<span id="cb65-7"><a href="#cb65-7" aria-hidden="true" tabindex="-1"></a>  res <span class="ot">&lt;-</span> <span class="fu">c</span>(pos[<span class="dv">1</span>L] <span class="sc">-</span> <span class="dv">1</span>L, <span class="fu">diff</span>(pos)) <span class="sc">%%</span> <span class="dv">6</span>L</span>
+<span id="cb65-8"><a href="#cb65-8" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb65-9"><a href="#cb65-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sum</span>(res) <span class="sc">+</span> <span class="dv">6</span>L <span class="sc">*</span> <span class="fu">sum</span>(res <span class="sc">==</span> <span class="dv">0</span>L)</span>
+<span id="cb65-10"><a href="#cb65-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb65-11"><a href="#cb65-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb65-12"><a href="#cb65-12" aria-hidden="true" tabindex="-1"></a>here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"Inputs"</span>, <span class="st">"2026"</span>, <span class="st">"2026_02_input.txt"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb65-13"><a href="#cb65-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">readLines</span>() <span class="sc">|&gt;</span></span>
+<span id="cb65-14"><a href="#cb65-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count_dist_travelled</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Four solutions feels like a reasonable time to start benchmarking.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb66"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a>microbenchmark<span class="sc">::</span><span class="fu">microbenchmark</span>(</span>
+<span id="cb66-2"><a href="#cb66-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">solution_a =</span> <span class="fu">source</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"2026"</span>, <span class="st">"day02_p1_a.R"</span>)),</span>
+<span id="cb66-3"><a href="#cb66-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">solution_b =</span> <span class="fu">source</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"2026"</span>, <span class="st">"day02_p1_b.R"</span>)),</span>
+<span id="cb66-4"><a href="#cb66-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">solution_c =</span> <span class="fu">source</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"2026"</span>, <span class="st">"day02_p1_c.R"</span>)),</span>
+<span id="cb66-5"><a href="#cb66-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">solution_d =</span> <span class="fu">source</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"2026"</span>, <span class="st">"day02_p1_d.R"</span>)),</span>
+<span id="cb66-6"><a href="#cb66-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">times =</span> <span class="dv">100</span></span>
+<span id="cb66-7"><a href="#cb66-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Unit: microseconds
+       expr   min     lq    mean median     uq    max neval
+ solution_a 611.9 623.15 653.493 635.60 650.75 1793.6   100
+ solution_b 615.6 625.00 661.163 645.05 662.35 1571.0   100
+ solution_c 585.1 602.40 625.763 617.00 636.95  780.2   100
+ solution_d 571.8 582.75 620.505 602.40 620.40 1543.0   100</code></pre>
+</div>
+</div>
+<p>Solution d seems to be the fastest. The last thing I want to try is to see if there’s any way to improve calculating the <code>res</code> vector. Maybe if we just do some indexing rather than calling <code>diff</code>?</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb68"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a><span class="co"># solution e</span></span>
+<span id="cb68-2"><a href="#cb68-2" aria-hidden="true" tabindex="-1"></a>count_dist_travelled <span class="ot">&lt;-</span> <span class="cf">function</span>(input) {</span>
+<span id="cb68-3"><a href="#cb68-3" aria-hidden="true" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="fu">nchar</span>(input)</span>
+<span id="cb68-4"><a href="#cb68-4" aria-hidden="true" tabindex="-1"></a>  lookup <span class="ot">&lt;-</span> <span class="fu">integer</span>(<span class="dv">256</span>L)</span>
+<span id="cb68-5"><a href="#cb68-5" aria-hidden="true" tabindex="-1"></a>  lookup[<span class="fu">charToRaw</span>(<span class="st">"roygbv"</span>) <span class="sc">|&gt;</span> <span class="fu">as.integer</span>()] <span class="ot">&lt;-</span> <span class="dv">1</span>L<span class="sc">:</span><span class="dv">6</span>L</span>
+<span id="cb68-6"><a href="#cb68-6" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb68-7"><a href="#cb68-7" aria-hidden="true" tabindex="-1"></a>  pos <span class="ot">&lt;-</span> lookup[<span class="fu">charToRaw</span>(input) <span class="sc">|&gt;</span> <span class="fu">as.integer</span>()]</span>
+<span id="cb68-8"><a href="#cb68-8" aria-hidden="true" tabindex="-1"></a>  res <span class="ot">&lt;-</span> <span class="fu">c</span>(pos[<span class="dv">1</span>L] <span class="sc">-</span> <span class="dv">1</span>L, pos[<span class="sc">-</span><span class="dv">1</span>L] <span class="sc">-</span> pos[<span class="sc">-</span>n] <span class="sc">+</span> <span class="dv">6</span>L) <span class="sc">%%</span> <span class="dv">6</span>L</span>
+<span id="cb68-9"><a href="#cb68-9" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb68-10"><a href="#cb68-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sum</span>(res) <span class="sc">+</span> <span class="dv">6</span>L <span class="sc">*</span> <span class="fu">sum</span>(res <span class="sc">==</span> <span class="dv">0</span>L)</span>
+<span id="cb68-11"><a href="#cb68-11" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb68-12"><a href="#cb68-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb68-13"><a href="#cb68-13" aria-hidden="true" tabindex="-1"></a>here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"Inputs"</span>, <span class="st">"2026"</span>, <span class="st">"2026_02_input.txt"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb68-14"><a href="#cb68-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">readLines</span>() <span class="sc">|&gt;</span></span>
+<span id="cb68-15"><a href="#cb68-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count_dist_travelled</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Let’s see if this is any improvement.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb69"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a>microbenchmark<span class="sc">::</span><span class="fu">microbenchmark</span>(</span>
+<span id="cb69-2"><a href="#cb69-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">solution_d =</span> <span class="fu">source</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"2026"</span>, <span class="st">"day02_p1_d.R"</span>)),</span>
+<span id="cb69-3"><a href="#cb69-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">solution_e =</span> <span class="fu">source</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"2026"</span>, <span class="st">"day02_p1_e.R"</span>)),</span>
+<span id="cb69-4"><a href="#cb69-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">times =</span> <span class="dv">1000</span></span>
+<span id="cb69-5"><a href="#cb69-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Unit: microseconds
+       expr   min     lq     mean median     uq     max neval
+ solution_d 561.2 576.25 648.4326 588.50 605.15 41971.1  1000
+ solution_e 559.7 572.90 607.4884 584.35 600.55  3853.6  1000</code></pre>
+</div>
+</div>
+<p>This also seems to be a bit of a coin flip…</p>
+<p>I’ll try one more.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb71"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb71-1"><a href="#cb71-1" aria-hidden="true" tabindex="-1"></a><span class="co"># solution f</span></span>
+<span id="cb71-2"><a href="#cb71-2" aria-hidden="true" tabindex="-1"></a>count_dist_travelled <span class="ot">&lt;-</span> <span class="cf">function</span>(input) {</span>
+<span id="cb71-3"><a href="#cb71-3" aria-hidden="true" tabindex="-1"></a>  lookup <span class="ot">&lt;-</span> <span class="fu">integer</span>(<span class="dv">256</span>L)</span>
+<span id="cb71-4"><a href="#cb71-4" aria-hidden="true" tabindex="-1"></a>  lookup[<span class="fu">charToRaw</span>(<span class="st">"roygbv"</span>) <span class="sc">|&gt;</span> <span class="fu">as.integer</span>()] <span class="ot">&lt;-</span> <span class="dv">1</span>L<span class="sc">:</span><span class="dv">6</span>L</span>
+<span id="cb71-5"><a href="#cb71-5" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb71-6"><a href="#cb71-6" aria-hidden="true" tabindex="-1"></a>  pos <span class="ot">&lt;-</span> lookup[<span class="fu">charToRaw</span>(input) <span class="sc">|&gt;</span> <span class="fu">as.integer</span>()]</span>
+<span id="cb71-7"><a href="#cb71-7" aria-hidden="true" tabindex="-1"></a>  res <span class="ot">&lt;-</span> <span class="fu">c</span>(pos[<span class="dv">1</span>L] <span class="sc">-</span> <span class="dv">1</span>L, <span class="fu">diff</span>(pos) <span class="sc">+</span> <span class="dv">6</span>L) <span class="sc">%%</span> <span class="dv">6</span>L</span>
+<span id="cb71-8"><a href="#cb71-8" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb71-9"><a href="#cb71-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sum</span>(res) <span class="sc">+</span> <span class="dv">6</span>L <span class="sc">*</span> <span class="fu">sum</span>(res <span class="sc">==</span> <span class="dv">0</span>L)</span>
+<span id="cb71-10"><a href="#cb71-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb71-11"><a href="#cb71-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb71-12"><a href="#cb71-12" aria-hidden="true" tabindex="-1"></a>here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"Inputs"</span>, <span class="st">"2026"</span>, <span class="st">"2026_02_input.txt"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb71-13"><a href="#cb71-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">readLines</span>() <span class="sc">|&gt;</span></span>
+<span id="cb71-14"><a href="#cb71-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count_dist_travelled</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb72"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb72-1"><a href="#cb72-1" aria-hidden="true" tabindex="-1"></a>microbenchmark<span class="sc">::</span><span class="fu">microbenchmark</span>(</span>
+<span id="cb72-2"><a href="#cb72-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">solution_d =</span> <span class="fu">source</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"2026"</span>, <span class="st">"day02_p1_d.R"</span>)),</span>
+<span id="cb72-3"><a href="#cb72-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">solution_f =</span> <span class="fu">source</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"2026"</span>, <span class="st">"day02_p1_f.R"</span>)),</span>
+<span id="cb72-4"><a href="#cb72-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">times =</span> <span class="dv">1000</span></span>
+<span id="cb72-5"><a href="#cb72-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Unit: microseconds
+       expr   min    lq     mean median     uq    max neval
+ solution_d 561.1 575.4 607.4542 588.35 604.85 1618.3  1000
+ solution_f 553.5 569.6 607.1494 581.75 599.70 3078.4  1000</code></pre>
+</div>
+</div>
+<p>Not surprising that this is slower, but I thought avoiding negatives for the modulus might improve things. Last one now - lets see if wrapping the code in a function is helping.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb74"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb74-1"><a href="#cb74-1" aria-hidden="true" tabindex="-1"></a><span class="co"># solution g (d with no function)</span></span>
+<span id="cb74-2"><a href="#cb74-2" aria-hidden="true" tabindex="-1"></a>lookup <span class="ot">&lt;-</span> <span class="fu">integer</span>(<span class="dv">256</span>L)</span>
+<span id="cb74-3"><a href="#cb74-3" aria-hidden="true" tabindex="-1"></a>lookup[<span class="fu">charToRaw</span>(<span class="st">"roygbv"</span>) <span class="sc">|&gt;</span> <span class="fu">as.integer</span>()] <span class="ot">&lt;-</span> <span class="dv">1</span>L<span class="sc">:</span><span class="dv">6</span>L</span>
+<span id="cb74-4"><a href="#cb74-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb74-5"><a href="#cb74-5" aria-hidden="true" tabindex="-1"></a>pos <span class="ot">&lt;-</span> lookup[here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"Inputs"</span>, <span class="st">"2026"</span>, <span class="st">"2026_02_input.txt"</span>) <span class="sc">|&gt;</span> <span class="fu">readLines</span>() <span class="sc">|&gt;</span> <span class="fu">charToRaw</span>() <span class="sc">|&gt;</span> <span class="fu">as.integer</span>()]</span>
+<span id="cb74-6"><a href="#cb74-6" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">c</span>(pos[<span class="dv">1</span>L] <span class="sc">-</span> <span class="dv">1</span>L, <span class="fu">diff</span>(pos)) <span class="sc">%%</span> <span class="dv">6</span>L</span>
+<span id="cb74-7"><a href="#cb74-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb74-8"><a href="#cb74-8" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(res) <span class="sc">+</span> <span class="dv">6</span>L <span class="sc">*</span> <span class="fu">sum</span>(res <span class="sc">==</span> <span class="dv">0</span>L)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb75"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb75-1"><a href="#cb75-1" aria-hidden="true" tabindex="-1"></a>microbenchmark<span class="sc">::</span><span class="fu">microbenchmark</span>(</span>
+<span id="cb75-2"><a href="#cb75-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">solution_d =</span> <span class="fu">source</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"2026"</span>, <span class="st">"day02_p1_d.R"</span>)),</span>
+<span id="cb75-3"><a href="#cb75-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">solution_g =</span> <span class="fu">source</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"2026"</span>, <span class="st">"day02_p1_g.R"</span>)),</span>
+<span id="cb75-4"><a href="#cb75-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">times =</span> <span class="dv">100</span></span>
+<span id="cb75-5"><a href="#cb75-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Unit: microseconds
+       expr   min    lq    mean median     uq    max neval
+ solution_d 569.3 584.5 610.586 594.90 609.30 1568.7   100
+ solution_g 585.7 596.8 614.761 608.35 617.95  953.2   100</code></pre>
+</div>
+</div>
+<p>Again, this seems to be a coin flip. That’s probably enough testing for part 1. I’ll probably use the non-functionised version as my solution as it looks a bit cleaner.</p>
+</section>
+<section id="part-2-tinkering-1" class="level3">
+<h3 class="anchored" data-anchor-id="part-2-tinkering-1">Part 2 Tinkering</h3>
+<p>It took me a minute to realise what we want to do here, but the solution will be to go to all of the <code>r</code> first, then all of the other nodes in reverse.</p>
+<p>A slight modification to our part 1 solution solves this.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb77"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb77-1"><a href="#cb77-1" aria-hidden="true" tabindex="-1"></a><span class="co"># solution a</span></span>
+<span id="cb77-2"><a href="#cb77-2" aria-hidden="true" tabindex="-1"></a>lookup <span class="ot">&lt;-</span> <span class="fu">integer</span>(<span class="dv">256</span>L)</span>
+<span id="cb77-3"><a href="#cb77-3" aria-hidden="true" tabindex="-1"></a>lookup[<span class="fu">charToRaw</span>(<span class="st">"roygbv"</span>) <span class="sc">|&gt;</span> <span class="fu">as.integer</span>()] <span class="ot">&lt;-</span> <span class="dv">1</span>L<span class="sc">:</span><span class="dv">6</span>L</span>
+<span id="cb77-4"><a href="#cb77-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb77-5"><a href="#cb77-5" aria-hidden="true" tabindex="-1"></a>pos <span class="ot">&lt;-</span> lookup[here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"Inputs"</span>, <span class="st">"2026"</span>, <span class="st">"2026_02_input.txt"</span>) <span class="sc">|&gt;</span> <span class="fu">readLines</span>() <span class="sc">|&gt;</span> <span class="fu">charToRaw</span>() <span class="sc">|&gt;</span> <span class="fu">as.integer</span>()]</span>
+<span id="cb77-6"><a href="#cb77-6" aria-hidden="true" tabindex="-1"></a>pos_no_r <span class="ot">&lt;-</span> pos[pos <span class="sc">!=</span> <span class="dv">1</span>L] <span class="sc">|&gt;</span> <span class="fu">sort</span>(<span class="at">decreasing =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb77-7"><a href="#cb77-7" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">c</span>(pos_no_r[<span class="dv">1</span>L] <span class="sc">-</span> <span class="dv">1</span>L, <span class="fu">diff</span>(pos_no_r)) <span class="sc">%%</span> <span class="dv">6</span>L</span>
+<span id="cb77-8"><a href="#cb77-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb77-9"><a href="#cb77-9" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(res) <span class="sc">+</span> <span class="dv">6</span>L <span class="sc">*</span> <span class="fu">sum</span>(res <span class="sc">==</span> <span class="dv">0</span>L) <span class="sc">+</span> <span class="dv">6</span>L <span class="sc">*</span> <span class="fu">sum</span>(pos <span class="sc">==</span> <span class="dv">1</span>L)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>This is probably fast enough for now.</p>
+</section>
+<section id="other-tinkering" class="level3">
+<h3 class="anchored" data-anchor-id="other-tinkering">Other Tinkering</h3>
+<p>Is <code>scan</code> still slower than <code>readLines</code> for this type of input?</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb78"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb78-1"><a href="#cb78-1" aria-hidden="true" tabindex="-1"></a>input_path <span class="ot">&lt;-</span> here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"Inputs"</span>, <span class="st">"2026"</span>, <span class="st">"2026_02_input.txt"</span>)</span>
+<span id="cb78-2"><a href="#cb78-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb78-3"><a href="#cb78-3" aria-hidden="true" tabindex="-1"></a>microbenchmark<span class="sc">::</span><span class="fu">microbenchmark</span>(</span>
+<span id="cb78-4"><a href="#cb78-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">scan =</span> <span class="fu">scan</span>(input_path, <span class="at">what =</span> <span class="fu">character</span>(), <span class="at">quiet =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb78-5"><a href="#cb78-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">readLines =</span> <span class="fu">readLines</span>(input_path),</span>
+<span id="cb78-6"><a href="#cb78-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">times =</span> <span class="dv">100</span></span>
+<span id="cb78-7"><a href="#cb78-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Unit: microseconds
+      expr  min   lq   mean median    uq   max neval
+      scan 57.6 58.6 62.639  59.00 60.45 237.7   100
+ readLines 52.8 54.1 61.073  54.75 55.50 335.5   100</code></pre>
+</div>
+</div>
+<p>Yep!</p>
+</section>
+</div>
+</div>
+</div>
+</section>
 </div>
 <div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
 <p>Day 3 placeholder.</p>
