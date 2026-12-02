@@ -1,0 +1,265 @@
+## Dusty Shed
+
+If you've not attempted this puzzle yet, do so [here](https://adventofcode.com/2026/day/1).
+
+```{r}
+here::i_am("2026/2026_01.qmd")
+get_input(2026, 1)
+
+test_bench <- microbenchmark::microbenchmark(
+  part1 = source(here::here("2026", "day01_p1.R")),
+  part2 = source(here::here("2026", "day01_p2.R")),
+  times = 1000
+) |>
+  summary()
+
+part1_soln_time <- test_bench$mean[1] |> round(3)
+part2_soln_time <- test_bench$mean[2] |> round(3)
+soln_time_unit <- attr(test_bench, "unit") |> fmt_microbenchmark_unit()
+```
+
+
+### Part 1
+
+```{r}
+#| file: !expr here::here("2026", "day01_p1.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| output: asis
+cat(paste0(part1_soln_time, " ", soln_time_unit, " elapsed"))
+```
+
+### Part 2
+
+```{r}
+#| file: !expr here::here("2026", "day01_p2.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| output: asis
+cat(paste0(part2_soln_time, " ", soln_time_unit, " elapsed"))
+```
+
+
+::: {.callout-note .no-style appearance="minimal" collapse="true"}
+
+## Click to see discussion
+
+#### Part 1 Tinkering
+
+The first thing I'm wondering is how many containers there are, and how many unique IDs we have.
+
+```{r}
+#| echo: true
+#| output: true
+input <- readLines(here::here("Inputs", "2026", "2026_01_input.txt"))
+length(input)
+input |> unique() |> length()
+```
+
+So we have 500 unique IDs and need to count how often each appears in a vector of 2012 values. Both of these numbers are actually a lot lower than I expected.
+
+We could make a data frame, then use `dplyr::mutate` and `stringr::str_count` to count the number of times each appears in the input. Let's try it with the sample input first.
+
+```{r}
+#| echo: true
+#| output: true
+sample <- c(
+  "57",
+  "57",
+  "55",
+  "57",
+  "76",
+  "78",
+  "57",
+  "45",
+  "43",
+  "78",
+  "43",
+  "76",
+  "43",
+  "78",
+  "57",
+  "45",
+  "57",
+  "76",
+  "43",
+  "43",
+  "76"
+)
+
+sample_test <- data.frame(ids = sample |> unique()) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(count = sum(stringr::str_count(sample, as.character(ids)))) |>
+  dplyr::arrange(desc(count)) |>
+  dplyr::mutate(ids = as.integer(ids))
+
+sample_test$ids[1] * sample_test$ids[2] * sample_test$ids[3]
+```
+
+This is okay, and gives us an initial solution to part 1:
+
+```{r}
+#| file: !expr here::here("2026", "day01_p1_a.R")
+#| eval: false
+#| echo: true
+```
+
+But I'm pretty sure there are better ways to do this in R... Maybe we could use factors seeing as `readLines` reads the input as characters.
+
+```{r}
+#| echo: true
+#| output: true
+
+sample_test <- data.frame(ids = sample, stringsAsFactors = TRUE) |>
+  dplyr::count(ids) |>
+  dplyr::arrange(desc(n)) |>
+  dplyr::mutate(ids = ids |> as.character() |> as.integer())
+
+sample_test$ids[1] * sample_test$ids[2] * sample_test$ids[3]
+```
+
+This feels a bit better seeing as we're not doing `rowwise` operations. Also I just remembered that `head` and `prod` exist.
+
+```{r}
+#| echo: true
+#| output: true
+
+sample_test <- data.frame(ids = sample, stringsAsFactors = TRUE) |>
+  dplyr::count(ids) |>
+  dplyr::arrange(desc(n)) |>
+  head(3) |>
+  dplyr::mutate(ids = ids |> as.character() |> as.integer())
+
+prod(sample_test$ids)
+```
+
+Now it feels like we're getting somewhere. This gives us a second solution to part 1:
+
+```{r}
+#| file: !expr here::here("2026", "day01_p1_b.R")
+#| eval: false
+#| echo: true
+```
+
+
+Although I wonder if just using `dplyr::arrange` and `tail` would be faster, so this gives us solution c:
+
+```{r}
+#| file: !expr here::here("2026", "day01_p1_c.R")
+#| eval: false
+#| echo: true
+```
+
+I think that the `table` function can also be used to count frequency of factors? We probably don't even need to construct a data frame actually...
+
+```{r}
+#| echo: true
+#| output: true
+
+table(sample) |>
+  sort()
+```
+
+Ooh now this is getting interesting. In this case we can just use `table` on the input, but we need to take the `names`. I assume that we want to use `tail`/`head` as soon as possible when doing this, which is going to be immediately after sorting. Unfortunately we have to convert to integer before using `prod` - was kind of hoping that coercion might work in our favour here.
+
+```{r}
+#| echo: true
+#| output: true
+
+table(sample) |>
+  sort() |>
+  tail(3) |>
+  names() |>
+  as.integer() |>
+  prod()
+```
+
+This actually gives us two more solutions, as I'm curious if there's any difference between `as.integer()` and `as.numeric()`.
+
+Solution d:
+
+```{r}
+#| file: !expr here::here("2026", "day01_p1_d.R")
+#| eval: false
+#| echo: true
+```
+
+And solution e:
+
+```{r}
+#| file: !expr here::here("2026", "day01_p1_e.R")
+#| eval: false
+#| echo: true
+```
+
+Now for the fun reveal: was my first solution actually the quickest?
+
+```{r}
+#| echo: true
+#| output: true
+
+microbenchmark::microbenchmark(
+  solution_a = source(here::here("2026", "day01_p1_a.R")),
+  solution_b = source(here::here("2026", "day01_p1_b.R")),
+  solution_c = source(here::here("2026", "day01_p1_c.R")),
+  solution_d = source(here::here("2026", "day01_p1_d.R")),
+  solution_e = source(here::here("2026", "day01_p1_e.R")),
+  times = 100
+)
+```
+
+Luckily we seem to have managed to improve at every step! I'm surprised that `as.numeric` is faster than `as.integer` - even though the differences are small.
+
+The last thing I want to check before reading what's required in part 2 is whether or not `scan` is faster than `readLines` for reading the input. I'm pretty sure that `readLines` is quite well optimised, but it's worth checking. I'm also curious to know how much of the time is taken up parsing the input. Either way we have a new solution to benchmark:
+
+```{r}
+#| file: !expr here::here("2026", "day01_p1_f.R")
+#| eval: false
+#| echo: true
+```
+
+Now to the testing:
+
+```{r}
+#| echo: true
+#| output: true
+
+microbenchmark::microbenchmark(
+  scan = scan(here::here("Inputs", "2026", "2026_01_input.txt"), quiet = TRUE),
+  readLines = readLines(here::here("Inputs", "2026", "2026_01_input.txt"), warn = FALSE),
+  solution_e = source(here::here("2026", "day01_p1_e.R")),
+  solution_f = source(here::here("2026", "day01_p1_f.R")),
+  times = 1000
+)
+```
+
+These results are kind of perplexing to me - I don't really understand why the solution that uses `scan` seems to be so much slower, when reading the input with `scan` is not that much slower. I suppose it must be the difference between using `table` on a numeric vector versus a character vector.
+
+```{r}
+#| echo: true
+#| output: true
+
+microbenchmark::microbenchmark(
+  readLines = readLines(here::here("Inputs", "2026", "2026_01_input.txt"), warn = FALSE) |> table(),
+  scan = scan(here::here("Inputs", "2026", "2026_01_input.txt"), quiet = TRUE) |> table(),
+  solution_f = source(here::here("2026", "day01_p1_f.R")),
+  solution_e = source(here::here("2026", "day01_p1_e.R")),
+  times = 1000
+)
+```
+
+Okay yep - it's definitely the difference in the `table` call for a character vector versus a numeric vector. Fascinating!
+
+Anyway, we now have a favoured solution - on to part 2 finally!
+
+#### Part 2 Tinkering
+
+Okay we just need to change one line I guess. Merry Christmas, see you tomorrow!
+
+:::
