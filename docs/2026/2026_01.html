@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>quarto-input9174ae37b3ad4fd4 – Advent of Code</title>
+<title>quarto-input8a892766cedb69a3 – Advent of Code</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -342,6 +342,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>part2_soln_time <span class="ot">&lt;-</span> test_bench<span class="sc">$</span>mean[<span class="dv">2</span>] <span class="sc">|&gt;</span> <span class="fu">round</span>(<span class="dv">3</span>)</span>
 <span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>soln_time_unit <span class="ot">&lt;-</span> <span class="fu">attr</span>(test_bench, <span class="st">"unit"</span>) <span class="sc">|&gt;</span> <span class="fu">fmt_microbenchmark_unit</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
+<div class="no-style callout callout-style-simple callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Click to see solutions
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
 <section id="part-1" class="level3">
 <h3 class="anchored" data-anchor-id="part-1">Part 1</h3>
 <div class="cell">
@@ -354,7 +366,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">prod</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">paste0</span>(part1_soln_time, <span class="st">" "</span>, soln_time_unit, <span class="st">" elapsed"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>1.321 ms elapsed</p>
+<p>1.339 ms elapsed</p>
 </section>
 <section id="part-2" class="level3">
 <h3 class="anchored" data-anchor-id="part-2">Part 2</h3>
@@ -368,9 +380,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">prod</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">paste0</span>(part2_soln_time, <span class="st">" "</span>, soln_time_unit, <span class="st">" elapsed"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>1.323 ms elapsed</p>
+<p>1.334 ms elapsed</p>
+</section>
+</div>
+</div>
+</div>
 <div class="no-style callout callout-style-simple callout-note no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -379,7 +395,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <section id="part-1-tinkering" class="level4">
 <h4 class="anchored" data-anchor-id="part-1-tinkering">Part 1 Tinkering</h4>
@@ -551,11 +567,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: milliseconds
        expr     min       lq      mean   median       uq     max neval
- solution_a 44.6513 45.31300 45.979324 45.82825 46.44320 48.8027   100
- solution_b  5.3318  5.46655  5.696328  5.54950  5.67090  7.7896   100
- solution_c  5.3036  5.46560  6.141039  5.56805  5.74640 49.5792   100
- solution_d  1.3484  1.42020  1.512504  1.47075  1.51635  2.7214   100
- solution_e  1.3380  1.42460  1.515936  1.47715  1.51440  2.6077   100</code></pre>
+ solution_a 44.3292 45.03805 45.595940 45.50805 46.05925 48.1763   100
+ solution_b  5.2075  5.38085  6.020474  5.46985  5.58860 49.9058   100
+ solution_c  5.2196  5.37435  5.597967  5.46580  5.59570  6.9603   100
+ solution_d  1.3190  1.38295  1.472577  1.45185  1.48985  2.5435   100
+ solution_e  1.3175  1.38600  1.446347  1.44745  1.48515  1.6986   100</code></pre>
 </div>
 </div>
 <p>Luckily we seem to have managed to improve at every step! I’m surprised that <code>as.numeric</code> is faster than <code>as.integer</code> - even though the differences are small.</p>
@@ -582,10 +598,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: microseconds
        expr    min      lq      mean  median      uq    max neval
-       scan  364.5  387.60  410.5610  399.00  415.90 1509.3  1000
-  readLines  299.5  321.35  352.1706  334.05  354.05 1528.9  1000
- solution_e 1263.6 1299.30 1363.3391 1334.70 1374.80 3067.4  1000
- solution_f 2180.2 2249.95 2311.9965 2277.45 2326.75 5211.8  1000</code></pre>
+       scan  367.4  388.50  421.5366  397.40  416.05 3359.6  1000
+  readLines  299.2  322.60  347.7301  333.30  352.05 1563.0  1000
+ solution_e 1255.1 1290.85 1358.1764 1318.55 1370.95 2899.7  1000
+ solution_f 2179.0 2232.60 2294.8211 2270.70 2316.45 3800.4  1000</code></pre>
 </div>
 </div>
 <p>These results are kind of perplexing to me - I don’t really understand why the solution that uses <code>scan</code> seems to be so much slower, when reading the input with <code>scan</code> is not that much slower. I suppose it must be the difference between using <code>table</code> on a numeric vector versus a character vector.</p>
@@ -599,11 +615,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: microseconds
-       expr    min      lq      mean  median      uq    max neval
-  readLines  897.1  926.00  971.2951  945.25  982.40 2389.5  1000
-       scan 1828.5 1867.40 1919.8563 1893.30 1934.90 3329.8  1000
- solution_f 2195.3 2241.55 2323.0051 2280.35 2338.40 5656.7  1000
- solution_e 1261.8 1304.60 1371.4759 1333.95 1389.85 2790.9  1000</code></pre>
+       expr    min     lq      mean  median      uq    max neval
+  readLines  888.2  912.7  954.4255  924.30  950.40 3870.3  1000
+       scan 1818.4 1845.9 1886.4013 1859.45 1892.55 3376.8  1000
+ solution_f 2185.2 2220.4 2286.9633 2242.30 2287.30 3853.2  1000
+ solution_e 1250.9 1284.4 1342.0557 1303.40 1340.15 3129.8  1000</code></pre>
 </div>
 </div>
 <p>Okay yep - it’s definitely the difference in the <code>table</code> call for a character vector versus a numeric vector. Fascinating!</p>
@@ -618,7 +634,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 
 
-</section>
 </section>
 
 </main> <!-- /main -->

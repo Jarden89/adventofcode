@@ -19,6 +19,10 @@ soln_time_unit <- attr(test_bench, "unit") |> fmt_microbenchmark_unit()
 ```
 
 
+::: {.callout-note .no-style appearance="minimal" collapse="true"}
+
+## Click to see solutions
+
 ### Part 1
 
 ```{r}
@@ -44,6 +48,8 @@ cat(paste0(part1_soln_time, " ", soln_time_unit, " elapsed"))
 #| output: asis
 cat(paste0(part2_soln_time, " ", soln_time_unit, " elapsed"))
 ```
+
+:::
 
 
 ::: {.callout-note .no-style appearance="minimal" collapse="true"}
