@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>quarto-inputa5e64103f5b93e1e – Advent of Code</title>
+<title>quarto-input9174ae37b3ad4fd4 – Advent of Code</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -78,10 +78,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-9ae5c72b37dfa155a0c3e107e79de40a.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-81782ceb6b62b4b620a777b415618cc8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-46930570a17862198d180a391a15e9d4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -354,7 +354,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">prod</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">paste0</span>(part1_soln_time, <span class="st">" "</span>, soln_time_unit, <span class="st">" elapsed"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>1.35 ms elapsed</p>
+<p>1.321 ms elapsed</p>
 </section>
 <section id="part-2" class="level3">
 <h3 class="anchored" data-anchor-id="part-2">Part 2</h3>
@@ -368,7 +368,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">prod</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">paste0</span>(part2_soln_time, <span class="st">" "</span>, soln_time_unit, <span class="st">" elapsed"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>1.353 ms elapsed</p>
+<p>1.323 ms elapsed</p>
 <div class="no-style callout callout-style-simple callout-note no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -550,12 +550,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: milliseconds
-       expr     min      lq      mean   median       uq     max neval
- solution_a 44.2602 44.9578 46.337947 45.80530 46.40125 89.4803   100
- solution_b  5.2874  5.4129  5.751083  5.51825  5.73150  9.0847   100
- solution_c  5.2677  5.4387  5.750868  5.54885  5.78565  7.9053   100
- solution_d  1.3314  1.4406  1.528822  1.47480  1.52260  4.2797   100
- solution_e  1.3319  1.4428  1.520720  1.47505  1.53565  3.6660   100</code></pre>
+       expr     min       lq      mean   median       uq     max neval
+ solution_a 44.6513 45.31300 45.979324 45.82825 46.44320 48.8027   100
+ solution_b  5.3318  5.46655  5.696328  5.54950  5.67090  7.7896   100
+ solution_c  5.3036  5.46560  6.141039  5.56805  5.74640 49.5792   100
+ solution_d  1.3484  1.42020  1.512504  1.47075  1.51635  2.7214   100
+ solution_e  1.3380  1.42460  1.515936  1.47715  1.51440  2.6077   100</code></pre>
 </div>
 </div>
 <p>Luckily we seem to have managed to improve at every step! I’m surprised that <code>as.numeric</code> is faster than <code>as.integer</code> - even though the differences are small.</p>
@@ -582,10 +582,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: microseconds
        expr    min      lq      mean  median      uq    max neval
-       scan  364.5  387.95  413.3790  399.85  419.45 1480.7  1000
-  readLines  296.7  323.95  349.8982  337.05  354.80 1619.8  1000
- solution_e 1248.0 1294.35 1355.3343 1326.80 1374.80 3004.5  1000
- solution_f 2184.1 2232.95 2324.8383 2283.45 2329.75 5531.7  1000</code></pre>
+       scan  364.5  387.60  410.5610  399.00  415.90 1509.3  1000
+  readLines  299.5  321.35  352.1706  334.05  354.05 1528.9  1000
+ solution_e 1263.6 1299.30 1363.3391 1334.70 1374.80 3067.4  1000
+ solution_f 2180.2 2249.95 2311.9965 2277.45 2326.75 5211.8  1000</code></pre>
 </div>
 </div>
 <p>These results are kind of perplexing to me - I don’t really understand why the solution that uses <code>scan</code> seems to be so much slower, when reading the input with <code>scan</code> is not that much slower. I suppose it must be the difference between using <code>table</code> on a numeric vector versus a character vector.</p>
@@ -600,10 +600,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: microseconds
        expr    min      lq      mean  median      uq    max neval
-  readLines  900.1  926.70  958.9813  938.30  962.50 2709.4  1000
-       scan 1829.5 1864.30 1904.9384 1879.90 1907.95 3281.0  1000
- solution_f 2197.6 2241.65 2309.3824 2263.65 2312.85 5202.5  1000
- solution_e 1266.6 1305.25 1362.2627 1321.85 1356.10 3331.3  1000</code></pre>
+  readLines  897.1  926.00  971.2951  945.25  982.40 2389.5  1000
+       scan 1828.5 1867.40 1919.8563 1893.30 1934.90 3329.8  1000
+ solution_f 2195.3 2241.55 2323.0051 2280.35 2338.40 5656.7  1000
+ solution_e 1261.8 1304.60 1371.4759 1333.95 1389.85 2790.9  1000</code></pre>
 </div>
 </div>
 <p>Okay yep - it’s definitely the difference in the <code>table</code> call for a character vector versus a numeric vector. Fascinating!</p>
