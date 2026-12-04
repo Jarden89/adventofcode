@@ -1,0 +1,470 @@
+## Foggy Forest
+
+If you've not attempted this puzzle yet, do so [here](https://adventofcode.com/2026/day/3).
+
+```{r}
+here::i_am("2026/_2026_03.qmd")
+get_input(2026, 3)
+```
+
+
+
+
+
+
+
+
+### Part 1 Tinkering
+
+Uh-oh. This feels like the kind of thing that I am going to struggle to do quickly in R.
+
+As always, my first question is: how big is the input?
+
+```{r}
+#| echo: true
+#| output: true
+
+input <- here::here("Inputs", "2026", "2026_03_input.txt") |>
+  readLines()
+
+length(input)
+nchar(input[1])
+input |> stringi::stri_count(regex = "#") |> sum()
+```
+
+Okay, a 141 by 141 square is quite big but not crazy. That gives us 19,881 possible locations for trees, and my input has 1303 trees.
+
+Let's load in the sample inputs and get started.
+
+```{r}
+#| echo: true
+#| output: true
+
+sample_01 <- c(
+  "#...#",
+  ".....",
+  ".....",
+  ".....",
+  "#...#"
+)
+
+sample_02 <- c(
+  ".#..#",
+  ".....",
+  ".....",
+  ".#..#",
+  "....."
+)
+
+sample_03 <- c(
+  ".....",
+  ".....",
+  ".##..",
+  ".##..",
+  "....."
+)
+
+sample_04 <- c(
+  "#.###",
+  ".##.#",
+  "##.##",
+  ".#.#.",
+  ".##.#"
+)
+
+sample_05 <- c(
+  "#..#",
+  ".##.",
+  ".##.",
+  "#..#"
+)
+
+sample_06 <- c(
+  "#...#",
+  ".....",
+  "..#.#",
+  ".....",
+  "#.#.#"
+)
+
+sample_07 <- c(
+  "#...#..",
+  ".......",
+  "..#...#",
+  ".......",
+  "#...#..",
+  ".......",
+  "..#...#"
+)
+
+sample_08 <- c(
+  ".##..",
+  ".##.#",
+  ".....",
+  "#.##.",
+  "..##."
+)
+
+sample_09 <- c(
+  "#.#.#",
+  ".....",
+  "#.#.#",
+  ".....",
+  "#.#.#"
+)
+
+sample_10 <- c(
+  "#####",
+  "#####",
+  "#####",
+  "#####",
+  "#####"
+)
+
+# Non-square input for fun.
+sample_11 <- c(
+  "######",
+  "######",
+  "######",
+  "######",
+  "######"
+)
+```
+
+
+One option is to check each possible square and see if there's a tree in each corner. Seeing as each coordinate is binary I'm thinking we can use sparse matrices for this. We can create a sparse matrix from an input with the following:
+
+```{r}
+#| echo: true
+#| output: true
+
+# This function will also work for non-square input in theory.
+# 
+# This method will error if any of the strings in input have different lengths
+# (if any rows are different lengths to each other). We assume this will not be
+# the case for any input.
+sparse_mat_from_input <- function(input) {
+  coords <- input |> gregexpr(pattern = "#", fixed = TRUE) |> lapply(\(x) x[x > 0])
+  
+  i_coords <- rep(seq_along(input), lengths(coords))
+  j_coords <- unlist(coords)
+  
+  Matrix::sparseMatrix(
+    i = i_coords,
+    j = j_coords,
+    dims = c(length(input), nchar(input[1]))
+  )
+}
+
+
+sparse_mat_from_input(sample_04)
+sparse_mat_from_input(sample_07)
+sparse_mat_from_input(sample_11)
+```
+
+We can then check every square with the following:
+
+```{r}
+#| echo: true
+#| output: true
+
+check_all_squares <- function(input) {
+  
+  nrows <- length(input)
+  ncols <- nchar(input[1])
+  
+  coords <- input |> gregexpr(pattern = "#", fixed = TRUE) |> lapply(\(x) x[x > 0])
+  
+  i_coords <- rep(seq_along(input), lengths(coords))
+  j_coords <- unlist(coords)
+  
+  sparseMat <- Matrix::sparseMatrix(
+    i = i_coords,
+    j = j_coords,
+    dims = c(nrows, ncols)
+  )
+  
+  count <- 0L
+
+  # Iterate over the maximum size of a square.
+  for (l in 1:min(nrows - 1, ncols - 1)) {
+    
+    # Starting top left [1,1], we iterate over each possible square and
+    # increment count if all four vertices are non-zero.
+    for (i in 1:(nrows - l)) {
+      for (j in 1:(ncols - l)) {
+        
+        # Seeing as sparse matrix values are logical we can just check they're
+        # all true.
+        if (sparseMat[i,j] & sparseMat[i+l,j] & sparseMat[i,j+l] & sparseMat[i+l,j+l]) {
+          count <- count + 1L
+        }
+      }
+    }
+  }
+
+  return(count)
+}
+
+
+
+check_all_squares(sample_04) # expect 1
+check_all_squares(sample_07) # expect 2
+check_all_squares(sample_10) # expect 30
+check_all_squares(sample_11) # expect 40
+```
+
+This works, but is incredibly slow for large inputs. On my input this function takes about 2 minutes to run. The reason is that the number of squares that we have to check is proportional to $n^3$, where $n$ is the length of the shortest side of the input grid. For my input this means checking 944,371 squares.
+
+
+```{r}
+# Takes 2 minutes to run.
+# tictoc::tic()
+# check_all_squares(input)
+# tictoc::toc()
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+```{r}
+#| echo: true
+#| output: true
+
+part_1_samples <- list(sample_01, sample_02, sample_03, sample_04, sample_05, sample_06, sample_07, sample_08, sample_09, sample_10, sample_11)
+
+microbenchmark::microbenchmark(
+  check_all_squares = lapply(part_1_samples, check_all_squares)
+)
+
+
+```
+
+With a grid this size,
+
+
+
+
+
+
+
+
+
+
+
+The other option could be to iterate over every `#` and check for possible squares.
+
+First we need to create a matrix from the input.
+
+```{r}
+
+input <- here::here("Inputs", "2026", "2026_03_input.txt") |>
+  readLines()
+
+
+input_test <- sample_01
+
+positions <- gregexpr(pattern = "#", text = input_test, fixed = TRUE) |> lapply(\(x) x[x > 0])
+  
+test <- Matrix::sparseMatrix(
+  i = rep(seq_along(input_test), lengths(positions)),
+  j = unlist(positions),
+  # x = 1,
+  dims = c(length(input_test), nchar(input_test[1]))
+)
+
+
+
+
+
+
+
+
+
+
+sparse_mat_from_input_a <- function(input) {
+  coords <- input |> gregexpr(pattern = "#", fixed = TRUE) |> lapply(\(x) x[x > 0])
+  
+  
+  i_coords <- rep(seq_along(input), lengths(coords))
+  j_coords <- unlist(coords)
+  
+  Matrix::sparseMatrix(
+    i = i_coords,
+    j = j_coords,
+    dims = c(length(input), nchar(input[1]))
+  )
+}
+
+test_01 <- sparse_mat_from_input_a(sample_01)
+sparse_mat_from_input_a(sample_02)
+sparse_mat_from_input_a(sample_03)
+sparse_mat_from_input_a(sample_04)
+sparse_mat_from_input_a(sample_05)
+sparse_mat_from_input_a(sample_06)
+sparse_mat_from_input_a(sample_07)
+sparse_mat_from_input_a(sample_08)
+sparse_mat_from_input_a(sample_09)
+test_10 <- sparse_mat_from_input_a(sample_10)
+test_input <- sparse_mat_from_input_a(input)
+
+for (i in 1:nrow(test_10)) {
+  for (j in 1:ncol(test_10)) {
+  }
+}
+
+count <- 0L
+
+for (l in 1:min(nrow(test_input)-1, ncol(test_input)-1)) {
+  print(paste("counting squares of size:", l))
+  
+  for (i in 1:(nrow(test_input)-l)) {
+    for (j in 1:(ncol(test_input)-l)) {
+      # print(paste0("looking for squares starting at: (", i, ",", j, ")"))
+      if (test_input[i,j] & test_input[i+l,j] & test_input[i,j+l] & test_input[i+l,j+l]) {
+        count <- count + 1L
+      }
+    }
+  }
+}
+
+```
+
+
+
+
+
+
+```{r}
+lookup <- integer(256L)
+lookup[charToRaw(".#") |> as.integer()] <- 0L:1L
+
+
+vapply(sample_01, charToRaw, FUN.VALUE = raw(5))
+
+
+
+lookup[input |> paste0(collapse = "") |> charToRaw() |> as.integer()]
+
+
+
+
+
+
+
+
+
+
+x <- Matrix::Matrix(
+  nrow = 5,
+  ncol = 5,
+  sparse = TRUE
+)
+
+
+test_mat <- do.call(
+  rbind,
+  strsplit(sprintf(paste0("%-", max(nchar(sample_04)), "s"), sample_04), "")
+)
+
+
+hash <- which(test_mat == "#", arr.ind = TRUE)
+
+
+
+
+
+grep(pattern = "#", x = sample_04[1])
+
+grepl(pattern = "#", x = sample_04[1])
+
+regexpr(pattern = "#", text = sample_04[1])
+
+gregexpr(pattern = "#", text = sample_04[1])
+gregexpr(pattern = "#", text = sample_04)
+
+gregexec(pattern = "#", text = sample_04)
+
+
+```
+
+
+
+
+
+
+
+
+```{r}
+#| eval: false
+
+count_squares <- function(input) {
+  
+  coords <- input |> gregexpr(pattern = "#", fixed = TRUE) |> lapply(\(x) x[x > 0])
+  
+  i_coords <- rep(seq_along(input), lengths(coords))
+  j_coords <- unlist(coords)
+  
+  sparseMat <- Matrix::sparseMatrix(
+    i = i_coords,
+    j = j_coords,
+    dims = c(length(input), nchar(input[1]))
+  )
+  
+  sparseMat_i <- nrow(sparseMat)
+  sparseMat_j <- ncol(sparseMat)
+  
+  count <- 0L
+
+  for (l in 1:min(sparseMat_i - 1, sparseMat_j - 1)) {
+    # print(paste("counting squares of size:", l))
+  
+    for (i in 1:(sparseMat_i - l)) {
+      for (j in 1:(sparseMat_j - l)) {
+        # print(paste0("looking for squares starting at: (", i, ",", j, ")"))
+        if (sparseMat[i,j] & sparseMat[i+l,j] & sparseMat[i,j+l] & sparseMat[i+l,j+l]) {
+          count <- count + 1L
+        }
+      }
+    }
+  }
+
+  return(count)
+}
+
+here::here("Inputs", "2026", "2026_03_input.txt") |>
+  readLines() |>
+  count_squares()
+
+
+```
+
+
+
+
+
+
+
+
+
+
