@@ -144,6 +144,10 @@ One option is to check each possible square and see if there's a tree in each co
 # (if any rows are different lengths to each other). We assume this will not be
 # the case for any input.
 sparse_mat_from_input <- function(input) {
+  
+  nrows <- length(input)
+  ncols <- nchar(input[1])
+  
   coords <- input |> gregexpr(pattern = "#", fixed = TRUE) |> lapply(\(x) x[x > 0])
   
   i_coords <- rep(seq_along(input), lengths(coords))
@@ -152,13 +156,13 @@ sparse_mat_from_input <- function(input) {
   Matrix::sparseMatrix(
     i = i_coords,
     j = j_coords,
-    dims = c(length(input), nchar(input[1]))
+    dims = c(nrows, ncols)
   )
 }
 
-
 sparse_mat_from_input(sample_04)
 sparse_mat_from_input(sample_07)
+sparse_mat_from_input(sample_10)
 sparse_mat_from_input(sample_11)
 ```
 
@@ -168,7 +172,7 @@ We can then check every square with the following:
 #| echo: true
 #| output: true
 
-check_all_squares <- function(input) {
+check_all_squares_v1 <- function(input) {
   
   nrows <- length(input)
   ncols <- nchar(input[1])
@@ -185,18 +189,20 @@ check_all_squares <- function(input) {
   )
   
   count <- 0L
-
-  # Iterate over the maximum size of a square.
-  for (l in 1:min(nrows - 1, ncols - 1)) {
+  
+  # Iterate over the maximum size of a square in our input.
+  for (l in 1:(min(nrows, ncols) - 1)) {
     
     # Starting top left [1,1], we iterate over each possible square and
-    # increment count if all four vertices are non-zero.
+    # increment `count` if all four vertices are non-zero.
     for (i in 1:(nrows - l)) {
       for (j in 1:(ncols - l)) {
         
-        # Seeing as sparse matrix values are logical we can just check they're
-        # all true.
-        if (sparseMat[i,j] & sparseMat[i+l,j] & sparseMat[i,j+l] & sparseMat[i+l,j+l]) {
+        # Seeing as values are logical we can just check they're all `TRUE`.
+        if (sparseMat[i  , j  ] &&
+            sparseMat[i+l, j  ] &&
+            sparseMat[i  , j+l] &&
+            sparseMat[i+l, j+l]) {
           count <- count + 1L
         }
       }
@@ -206,44 +212,90 @@ check_all_squares <- function(input) {
   return(count)
 }
 
-
-
-check_all_squares(sample_04) # expect 1
-check_all_squares(sample_07) # expect 2
-check_all_squares(sample_10) # expect 30
-check_all_squares(sample_11) # expect 40
+check_all_squares_v1(sample_04) # expect 1
+check_all_squares_v1(sample_07) # expect 2
+check_all_squares_v1(sample_10) # expect 30
+check_all_squares_v1(sample_11) # expect 40
 ```
-
-This works, but is incredibly slow for large inputs. On my input this function takes about 2 minutes to run. The reason is that the number of squares that we have to check is proportional to $n^3$, where $n$ is the length of the shortest side of the input grid. For my input this means checking 944,371 squares.
-
 
 ```{r}
 # Takes 2 minutes to run.
 # tictoc::tic()
-# check_all_squares(input)
+# check_all_squares_v1(input)
 # tictoc::toc()
 ```
 
+This works, but is incredibly slow for large inputs. On my input this function takes about 2 minutes to run. One of the reasons this is so slow is that the number of squares that we have to check is proportional to $n^3$, where $n$ is the length of the shortest side of the input grid. For my input this means checking 924,490 squares.
 
+The other reason this is slow is that we're doing so many for loops. We can probably speed this up before looking for another solution.
 
+Let's see if using sparse matrices is actually helping first.
 
+```{r}
+#| echo: true
+#| output: true
 
+check_all_squares_v2 <- function(input) {
+  
+  nrows <- length(input)
+  ncols <- nchar(input[1])
+  
+  logicalMat <- matrix(
+    data = (input |> paste0(collapse = "") |> charToRaw()) == charToRaw("#"),
+    nrow = nrows,
+    ncol = ncols,
+    byrow = TRUE
+  )
+  
+  count <- 0L
+  
+  # Iterate over the maximum size of a square in our input.
+  for (l in 1:(min(nrows, ncols) - 1)) {
+    
+    # Starting top left [1,1], we iterate over each possible square and
+    # increment `count` if all four vertices are non-zero.
+    for (i in 1:(nrows - l)) {
+      for (j in 1:(ncols - l)) {
+        
+        # Seeing as values are logical we can just check they're all `TRUE`.
+        if (logicalMat[i  , j  ] &&
+            logicalMat[i+l, j  ] &&
+            logicalMat[i  , j+l] &&
+            logicalMat[i+l, j+l]) {
+          count <- count + 1L
+        }
+      }
+    }
+  }
 
+  return(count)
+}
 
+part_1_samples <- list(sample_01, sample_02, sample_03, sample_04, sample_05, sample_06, sample_07, sample_08, sample_09, sample_10, sample_11)
 
+microbenchmark::microbenchmark(
+  check_all_squares_v1 = lapply(part_1_samples, check_all_squares_v1),
+  check_all_squares_v2 = lapply(part_1_samples, check_all_squares_v2)
+)
+```
 
+Wow. It turns out that using a sparse matrix was actually what was slowing down my solution so much (this version runs on my input in less than 0.2s), so this gives us our first solution that might be worth benchmarking.
 
+```{r}
+#| file: !expr here::here("2026", "day03_p1_a.R")
+#| eval: false
+#| echo: true
+```
 
+The next thing I'm thinking is can we do something smarter when checking if each square exists? Ideally I'd like to remove at least one `for` loop in the current solution.
 
+One thing to consider is that for each length of square we are checking, we can know which pair of columns/rows our trees need to be in. For example, in a 5 by 5 grid, if we're looking for squares of length 2, we know that the vertices need to be in columns:
 
+- 1 and 3,
+- 2 and 4, or
+- 3 and 5.
 
-
-
-
-
-
-
-
+Could we check if rows appropriate distances apart have matching trees in the right columns, then check if there are pairs of columns that are the right distance apart?
 
 
 
@@ -251,212 +303,49 @@ This works, but is incredibly slow for large inputs. On my input this function t
 #| echo: true
 #| output: true
 
-part_1_samples <- list(sample_01, sample_02, sample_03, sample_04, sample_05, sample_06, sample_07, sample_08, sample_09, sample_10, sample_11)
-
-microbenchmark::microbenchmark(
-  check_all_squares = lapply(part_1_samples, check_all_squares)
-)
-
-
-```
-
-With a grid this size,
-
-
-
-
-
-
-
-
-
-
-
-The other option could be to iterate over every `#` and check for possible squares.
-
-First we need to create a matrix from the input.
-
-```{r}
-
-input <- here::here("Inputs", "2026", "2026_03_input.txt") |>
-  readLines()
-
-
-input_test <- sample_01
-
-positions <- gregexpr(pattern = "#", text = input_test, fixed = TRUE) |> lapply(\(x) x[x > 0])
+check_all_squares_v3 <- function(input) {
   
-test <- Matrix::sparseMatrix(
-  i = rep(seq_along(input_test), lengths(positions)),
-  j = unlist(positions),
-  # x = 1,
-  dims = c(length(input_test), nchar(input_test[1]))
-)
-
-
-
-
-
-
-
-
-
-
-sparse_mat_from_input_a <- function(input) {
-  coords <- input |> gregexpr(pattern = "#", fixed = TRUE) |> lapply(\(x) x[x > 0])
+  nrows <- length(input)
+  ncols <- nchar(input[1])
   
-  
-  i_coords <- rep(seq_along(input), lengths(coords))
-  j_coords <- unlist(coords)
-  
-  Matrix::sparseMatrix(
-    i = i_coords,
-    j = j_coords,
-    dims = c(length(input), nchar(input[1]))
+  logicalMat <- matrix(
+    data = (input |> paste0(collapse = "") |> charToRaw()) == charToRaw("#"),
+    nrow = nrows,
+    ncol = ncols,
+    byrow = TRUE
   )
-}
-
-test_01 <- sparse_mat_from_input_a(sample_01)
-sparse_mat_from_input_a(sample_02)
-sparse_mat_from_input_a(sample_03)
-sparse_mat_from_input_a(sample_04)
-sparse_mat_from_input_a(sample_05)
-sparse_mat_from_input_a(sample_06)
-sparse_mat_from_input_a(sample_07)
-sparse_mat_from_input_a(sample_08)
-sparse_mat_from_input_a(sample_09)
-test_10 <- sparse_mat_from_input_a(sample_10)
-test_input <- sparse_mat_from_input_a(input)
-
-for (i in 1:nrow(test_10)) {
-  for (j in 1:ncol(test_10)) {
-  }
-}
-
-count <- 0L
-
-for (l in 1:min(nrow(test_input)-1, ncol(test_input)-1)) {
-  print(paste("counting squares of size:", l))
-  
-  for (i in 1:(nrow(test_input)-l)) {
-    for (j in 1:(ncol(test_input)-l)) {
-      # print(paste0("looking for squares starting at: (", i, ",", j, ")"))
-      if (test_input[i,j] & test_input[i+l,j] & test_input[i,j+l] & test_input[i+l,j+l]) {
-        count <- count + 1L
-      }
-    }
-  }
-}
-
-```
-
-
-
-
-
-
-```{r}
-lookup <- integer(256L)
-lookup[charToRaw(".#") |> as.integer()] <- 0L:1L
-
-
-vapply(sample_01, charToRaw, FUN.VALUE = raw(5))
-
-
-
-lookup[input |> paste0(collapse = "") |> charToRaw() |> as.integer()]
-
-
-
-
-
-
-
-
-
-
-x <- Matrix::Matrix(
-  nrow = 5,
-  ncol = 5,
-  sparse = TRUE
-)
-
-
-test_mat <- do.call(
-  rbind,
-  strsplit(sprintf(paste0("%-", max(nchar(sample_04)), "s"), sample_04), "")
-)
-
-
-hash <- which(test_mat == "#", arr.ind = TRUE)
-
-
-
-
-
-grep(pattern = "#", x = sample_04[1])
-
-grepl(pattern = "#", x = sample_04[1])
-
-regexpr(pattern = "#", text = sample_04[1])
-
-gregexpr(pattern = "#", text = sample_04[1])
-gregexpr(pattern = "#", text = sample_04)
-
-gregexec(pattern = "#", text = sample_04)
-
-
-```
-
-
-
-
-
-
-
-
-```{r}
-#| eval: false
-
-count_squares <- function(input) {
-  
-  coords <- input |> gregexpr(pattern = "#", fixed = TRUE) |> lapply(\(x) x[x > 0])
-  
-  i_coords <- rep(seq_along(input), lengths(coords))
-  j_coords <- unlist(coords)
-  
-  sparseMat <- Matrix::sparseMatrix(
-    i = i_coords,
-    j = j_coords,
-    dims = c(length(input), nchar(input[1]))
-  )
-  
-  sparseMat_i <- nrow(sparseMat)
-  sparseMat_j <- ncol(sparseMat)
   
   count <- 0L
-
-  for (l in 1:min(sparseMat_i - 1, sparseMat_j - 1)) {
-    # print(paste("counting squares of size:", l))
   
-    for (i in 1:(sparseMat_i - l)) {
-      for (j in 1:(sparseMat_j - l)) {
-        # print(paste0("looking for squares starting at: (", i, ",", j, ")"))
-        if (sparseMat[i,j] & sparseMat[i+l,j] & sparseMat[i,j+l] & sparseMat[i+l,j+l]) {
-          count <- count + 1L
-        }
-      }
+  # Iterate over the maximum size of a square in our input.
+  for (l in 1:(min(nrows, ncols) - 1)) {
+    # Generate the pairs of columns that need to have trees.
+    left_cols <- 1:(ncols - l)
+    right_cols <- left_cols + l
+    
+    for (i in 1:(nrows - l)) {
+      # Check if two rows have matching indexes.
+      matching_rows <- logicalMat[i,] & logicalMat[i + l,]
+      # Check if any of these are the right distance apart and add to count.
+      count <- count + sum(matching_rows[left_cols] & matching_rows[right_cols])
     }
   }
-
+  
   return(count)
 }
 
-here::here("Inputs", "2026", "2026_03_input.txt") |>
-  readLines() |>
-  count_squares()
+check_all_squares_v3(sample_04) # expect 1
+check_all_squares_v3(sample_07) # expect 2
+check_all_squares_v3(sample_10) # expect 30
+check_all_squares_v3(sample_11) # expect 40
+```
 
+Great! This seems to work and gives us our second solution.
 
+```{r}
+#| file: !expr here::here("2026", "day03_p1_b.R")
+#| eval: false
+#| echo: true
 ```
 
 
@@ -465,6 +354,137 @@ here::here("Inputs", "2026", "2026_03_input.txt") |>
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I think this is probably as fast as we can get this method to be, but I really don't like checking every square.
+
+The other option could be to iterate over every `#` and check for possible squares.
+
+```{r}
+#| echo: true
+#| output: true
+
+microbenchmark::microbenchmark(
+  solution_a = source(here::here("2026", "day03_p1_a.R")),
+  solution_b = source(here::here("2026", "day03_p1_b.R"))
+)
+```
 
 
 
