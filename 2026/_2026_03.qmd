@@ -16,8 +16,6 @@ get_input(2026, 3)
 
 ### Part 1 Tinkering
 
-Uh-oh. This feels like the kind of thing that I am going to struggle to do quickly in R.
-
 As always, my first question is: how big is the input?
 
 ```{r}
@@ -36,9 +34,11 @@ Okay, a 141 by 141 square is quite big but not crazy. That gives us 19,881 possi
 
 Let's load in the sample inputs and get started.
 
-```{r}
+```{r Load Part 1 Samples}
 #| echo: true
 #| output: true
+#| code-fold: true
+#| code-summary: Load Part 1 Samples
 
 sample_01 <- c(
   "#...#",
@@ -132,19 +132,20 @@ sample_11 <- c(
 ```
 
 
-One option is to check each possible square and see if there's a tree in each corner. Seeing as each coordinate is binary I'm thinking we can use sparse matrices for this. We can create a sparse matrix from an input with the following:
+One option is to check each possible square and see if there's a tree in each corner. Seeing as each coordinate is binary (either there's a tree there or there isn't) I'm thinking we can use sparse matrices for this.
 
-```{r}
+We can create a sparse matrix from an input with the following:
+
+```{r sparse_mat_from_input}
 #| echo: true
 #| output: true
 
 # This function will also work for non-square input in theory.
 # 
-# This method will error if any of the strings in input have different lengths
+# This function will error if any of the strings in input have different lengths
 # (if any rows are different lengths to each other). We assume this will not be
 # the case for any input.
 sparse_mat_from_input <- function(input) {
-  
   nrows <- length(input)
   ncols <- nchar(input[1])
   
@@ -161,19 +162,15 @@ sparse_mat_from_input <- function(input) {
 }
 
 sparse_mat_from_input(sample_04)
-sparse_mat_from_input(sample_07)
-sparse_mat_from_input(sample_10)
-sparse_mat_from_input(sample_11)
 ```
 
-We can then check every square with the following:
+Building on this function, we can then check every square with the following:
 
-```{r}
+```{r check_all_squares_v1}
 #| echo: true
 #| output: true
 
 check_all_squares_v1 <- function(input) {
-  
   nrows <- length(input)
   ncols <- nchar(input[1])
   
@@ -191,13 +188,11 @@ check_all_squares_v1 <- function(input) {
   count <- 0L
   
   # Iterate over the maximum size of a square in our input.
-  for (l in 1:(min(nrows, ncols) - 1)) {
-    
-    # Starting top left [1,1], we iterate over each possible square and
+  for (l in seq_len(min(nrows, ncols) - 1L)) {
+    # Starting top left at [1, 1] we iterate over each possible square and
     # increment `count` if all four vertices are non-zero.
-    for (i in 1:(nrows - l)) {
-      for (j in 1:(ncols - l)) {
-        
+    for (i in seq_len(nrows - l)) {
+      for (j in seq_len(ncols - l)) {
         # Seeing as values are logical we can just check they're all `TRUE`.
         if (sparseMat[i  , j  ] &&
             sparseMat[i+l, j  ] &&
@@ -214,29 +209,47 @@ check_all_squares_v1 <- function(input) {
 
 check_all_squares_v1(sample_04) # expect 1
 check_all_squares_v1(sample_07) # expect 2
+check_all_squares_v1(sample_09) # expect 5
 check_all_squares_v1(sample_10) # expect 30
 check_all_squares_v1(sample_11) # expect 40
 ```
 
-```{r}
-# Takes 2 minutes to run.
+```{r check_all_squares_v1 - samples}
+all(
+  check_all_squares_v1(sample_01) == 1,
+  check_all_squares_v1(sample_02) == 1,
+  check_all_squares_v1(sample_03) == 1,
+  check_all_squares_v1(sample_04) == 1,
+  check_all_squares_v1(sample_05) == 2,
+  check_all_squares_v1(sample_06) == 2,
+  check_all_squares_v1(sample_07) == 2,
+  check_all_squares_v1(sample_08) == 2,
+  check_all_squares_v1(sample_09) == 5,
+  check_all_squares_v1(sample_10) == 30,
+  check_all_squares_v1(sample_11) == 40
+)
+```
+
+```{r check_all_squares_v1 - input}
+# Takes ~30s to run.
 # tictoc::tic()
-# check_all_squares_v1(input)
+# here::here("Inputs", "2026", "2026_03_input.txt") |>
+#   readLines() |>
+#   check_all_squares_v1()
 # tictoc::toc()
 ```
 
-This works, but is incredibly slow for large inputs. On my input this function takes about 2 minutes to run. One of the reasons this is so slow is that the number of squares that we have to check is proportional to $n^3$, where $n$ is the length of the shortest side of the input grid. For my input this means checking 924,490 squares.
+This works, but is very slow for large inputs. On my input this function takes about 30 seconds to run. I *think* that one of the reasons this is so slow is that the number of squares that we have to check is proportional to $n^3$, where $n$ is the length of the shortest side of the input grid. For my input this means checking 924,490 squares.
 
-The other reason this is slow is that we're doing so many for loops. We can probably speed this up before looking for another solution.
+I'm assuming that the other reason this is slow is that we're doing so many for loops. We can probably speed this up before looking for another solution.
 
 Let's see if using sparse matrices is actually helping first.
 
-```{r}
+```{r check_all_squares_v2}
 #| echo: true
 #| output: true
 
 check_all_squares_v2 <- function(input) {
-  
   nrows <- length(input)
   ncols <- nchar(input[1])
   
@@ -250,13 +263,11 @@ check_all_squares_v2 <- function(input) {
   count <- 0L
   
   # Iterate over the maximum size of a square in our input.
-  for (l in 1:(min(nrows, ncols) - 1)) {
-    
-    # Starting top left [1,1], we iterate over each possible square and
+  for (l in seq_len(min(nrows, ncols) - 1L)) {
+    # Starting top left at [1, 1] we iterate over each possible square and
     # increment `count` if all four vertices are non-zero.
-    for (i in 1:(nrows - l)) {
-      for (j in 1:(ncols - l)) {
-        
+    for (i in seq_len(nrows - l)) {
+      for (j in seq_len(ncols - l)) {
         # Seeing as values are logical we can just check they're all `TRUE`.
         if (logicalMat[i  , j  ] &&
             logicalMat[i+l, j  ] &&
@@ -279,7 +290,31 @@ microbenchmark::microbenchmark(
 )
 ```
 
-Wow. It turns out that using a sparse matrix was actually what was slowing down my solution so much (this version runs on my input in less than 0.2s), so this gives us our first solution that might be worth benchmarking.
+```{r check_all_squares_v2 - samples}
+all(
+  check_all_squares_v2(sample_01) == 1,
+  check_all_squares_v2(sample_02) == 1,
+  check_all_squares_v2(sample_03) == 1,
+  check_all_squares_v2(sample_04) == 1,
+  check_all_squares_v2(sample_05) == 2,
+  check_all_squares_v2(sample_06) == 2,
+  check_all_squares_v2(sample_07) == 2,
+  check_all_squares_v2(sample_08) == 2,
+  check_all_squares_v2(sample_09) == 5,
+  check_all_squares_v2(sample_10) == 30,
+  check_all_squares_v2(sample_11) == 40
+)
+```
+
+```{r check_all_squares_v2 - input}
+tictoc::tic()
+here::here("Inputs", "2026", "2026_03_input.txt") |>
+  readLines() |>
+  check_all_squares_v2()
+tictoc::toc()
+```
+
+Wow. It turns out that using a sparse matrix was actually what was slowing down my solution so much (this version runs on my input in less than 0.1s), so this gives us our first solution that might be worth benchmarking.
 
 ```{r}
 #| file: !expr here::here("2026", "day03_p1_a.R")
@@ -287,9 +322,9 @@ Wow. It turns out that using a sparse matrix was actually what was slowing down 
 #| echo: true
 ```
 
-The next thing I'm thinking is can we do something smarter when checking if each square exists? Ideally I'd like to remove at least one `for` loop in the current solution.
+The next thing I'm thinking is: can we do something smarter when checking if each square exists? Ideally I'd like to remove at least one `for` loop in the current solution.
 
-One thing to consider is that for each length of square we are checking, we can know which pair of columns/rows our trees need to be in. For example, in a 5 by 5 grid, if we're looking for squares of length 2, we know that the vertices need to be in columns:
+One thing to consider is that for each length of square we are checking, we know which pair of columns/rows our trees need to be in. For example, in a 5 by 5 grid, if we're looking for squares of length 2, we know that the vertices need to be in columns:
 
 - 1 and 3,
 - 2 and 4, or
@@ -299,12 +334,11 @@ Could we check if rows appropriate distances apart have matching trees in the ri
 
 
 
-```{r}
+```{r check_all_squares_v3}
 #| echo: true
 #| output: true
 
 check_all_squares_v3 <- function(input) {
-  
   nrows <- length(input)
   ncols <- nchar(input[1])
   
@@ -318,15 +352,14 @@ check_all_squares_v3 <- function(input) {
   count <- 0L
   
   # Iterate over the maximum size of a square in our input.
-  for (l in 1:(min(nrows, ncols) - 1)) {
+  for (l in seq_len(min(nrows, ncols) - 1L)) {
     # Generate the pairs of columns that need to have trees.
-    left_cols <- 1:(ncols - l)
+    left_cols <- seq_len(ncols - l)
     right_cols <- left_cols + l
-    
-    for (i in 1:(nrows - l)) {
+    for (i in seq_len(nrows - l)) {
       # Check if two rows have matching indexes.
       matching_rows <- logicalMat[i,] & logicalMat[i + l,]
-      # Check if any of these are the right distance apart and add to count.
+      # Check if any of these are the right distance apart and add to `count`.
       count <- count + sum(matching_rows[left_cols] & matching_rows[right_cols])
     }
   }
@@ -336,8 +369,33 @@ check_all_squares_v3 <- function(input) {
 
 check_all_squares_v3(sample_04) # expect 1
 check_all_squares_v3(sample_07) # expect 2
+check_all_squares_v3(sample_09) # expect 5
 check_all_squares_v3(sample_10) # expect 30
 check_all_squares_v3(sample_11) # expect 40
+```
+
+```{r check_all_squares_v3 - samples}
+all(
+  check_all_squares_v3(sample_01) == 1,
+  check_all_squares_v3(sample_02) == 1,
+  check_all_squares_v3(sample_03) == 1,
+  check_all_squares_v3(sample_04) == 1,
+  check_all_squares_v3(sample_05) == 2,
+  check_all_squares_v3(sample_06) == 2,
+  check_all_squares_v3(sample_07) == 2,
+  check_all_squares_v3(sample_08) == 2,
+  check_all_squares_v3(sample_09) == 5,
+  check_all_squares_v3(sample_10) == 30,
+  check_all_squares_v3(sample_11) == 40
+)
+```
+
+```{r check_all_squares_v3 - input}
+tictoc::tic()
+here::here("Inputs", "2026", "2026_03_input.txt") |>
+  readLines() |>
+  check_all_squares_v3()
+tictoc::toc()
 ```
 
 Great! This seems to work and gives us our second solution.
@@ -380,7 +438,89 @@ microbenchmark::microbenchmark(
 
 Looks like solution d is our best option right now. I think this is probably as fast as we can get this method to be, but I really don't like checking every single square. I think my current implementation is probably quite good, but I'm curious if we can do better.
 
-The other option that comes to mind could be to iterate over every tree and check for possible squares. In theory we could just check for trees to the right of the current tree (up to some maximum if we are far enough down), then check the other two values in our matrix to see if a square is formed. This gives us another solution:
+The other option that comes to mind could be to iterate over every tree and check for possible squares. In theory we could just check for trees to the right of the current tree (up to some maximum if we are far enough in the grid), then check the other two values in our matrix to see if a square is formed.
+
+Maybe something like this?
+
+```{r check_all_trees_v1}
+#| echo: true
+#| output: true
+
+check_all_trees_v1 <- function(input) {
+  nrows <- length(input)
+  ncols <- nchar(input[1])
+  
+  logicalMat <- matrix(
+    data = (input |> paste0(collapse = "") |> charToRaw()) == charToRaw("#"),
+    nrow = nrows,
+    ncol = ncols,
+    byrow = TRUE
+  )
+  
+  # This is the coordinates of all trees
+  tree_coords <- which(logicalMat, arr.ind = TRUE)
+  
+  # If we start in the top left and check to the right, we won't need to check any
+  # trees in the last row/column of the input.
+  trees_to_check <- logicalMat[seq_len(nrows-1), seq_len(ncols-1), drop = FALSE] |>
+    which(arr.ind = TRUE)
+  
+  count <- 0L
+  
+  for (n in seq_len(nrow(trees_to_check))) {
+    # Position of the current tree.
+    i <- trees_to_check[n,1]
+    j <- trees_to_check[n,2]
+    
+    # For each coordinate, we want to get a vector of the values of the columns to the right of it that contain a tree.
+    # However, we don't need to check every tree to the right, as our current position may be too low down.
+    # For example, in a 5x5 grid, if we are checking for trees in the 4th row, we only need to look one coordinate to the right.
+    # If we are checking for trees in the 3rd row, we only need to check for trees that are at most two to the right, and so on.
+    # That is: we want to return columns that are no more than `nrows - i` to the right, which would give us a max column of `nrows - i + j`.
+    max_j <- min(nrows - i + j, ncols)
+    cols_to_check <- tree_coords[tree_coords[,1] == i & tree_coords[,2] > j & tree_coords[,2] <= max_j, 2]
+    
+    for (j_val in cols_to_check) {
+      i_val <- i + j_val - j
+      count <- count + sum(logicalMat[i_val, j] && logicalMat[i_val, j_val])
+    }
+  }
+  
+  return(count)
+}
+
+check_all_trees_v1(sample_04) # expect 1
+check_all_trees_v1(sample_07) # expect 2
+check_all_trees_v1(sample_09) # expect 5
+check_all_trees_v1(sample_10) # expect 30
+check_all_trees_v1(sample_11) # expect 40
+```
+
+```{r check_all_trees_v1 - samples}
+all(
+  check_all_trees_v1(sample_01) == 1,
+  check_all_trees_v1(sample_02) == 1,
+  check_all_trees_v1(sample_03) == 1,
+  check_all_trees_v1(sample_04) == 1,
+  check_all_trees_v1(sample_05) == 2,
+  check_all_trees_v1(sample_06) == 2,
+  check_all_trees_v1(sample_07) == 2,
+  check_all_trees_v1(sample_08) == 2,
+  check_all_trees_v1(sample_09) == 5,
+  check_all_trees_v1(sample_10) == 30,
+  check_all_trees_v1(sample_11) == 40
+)
+```
+
+```{r check_all_trees_v1 - input}
+tictoc::tic()
+here::here("Inputs", "2026", "2026_03_input.txt") |>
+  readLines() |>
+  check_all_trees_v1()
+tictoc::toc()
+```
+
+This gives us another solution:
 
 ```{r}
 #| file: !expr here::here("2026", "day03_p1_e.R")
@@ -400,121 +540,409 @@ microbenchmark::microbenchmark(
 )
 ```
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+Somewhat unsurprisingly this naive implementation is slower than the solution that checks all possible squares, but I think we can speed it up in a couple of ways.
+
+First, we can improve the way we find relevant columns by checking the original matrix instead.
+
+```{r}
+#| eval: false
+#| echo: true
+
+# Instead of
+cols_to_check <- tree_coords[tree_coords[,1] == i & tree_coords[,2] > j & tree_coords[,2] <= max_j, 2]
+
+# we do:
+cols_to_check <- which(logicalMat[i, (j + 1L):max_j]) + j
+```
+
+Second, we can vectorise checking if there are also trees in the appropriate row - similar to what we did in solution d.
+
+```{r}
+#| eval: false
+#| echo: true
+
+# Instead of
+for (j_val in cols_to_check) {
+  i_val <- i + j_val - j
+  count <- count + sum(logicalMat[i_val, j] && logicalMat[i_val, j_val])
+}
+
+# we do:
+rows_to_check <- i + cols_to_check - j
+
+count <- count + sum(
+    logicalMat[rows_to_check, j] &
+    logicalMat[cbind(rows_to_check, cols_to_check)]
+)
+```
+
+So a new function would look like this:
+
+```{r check_all_trees_v2}
+#| echo: true
+#| output: true
+
+check_all_trees_v2 <- function(input) {
+  nrows <- length(input)
+  ncols <- nchar(input[1])
+  
+  logicalMat <- matrix(
+    data = (input |> paste0(collapse = "") |> charToRaw()) == charToRaw("#"),
+    nrow = nrows,
+    ncol = ncols,
+    byrow = TRUE
+  )
+  
+  tree_coords <- which(logicalMat, arr.ind = TRUE)
+  
+  trees_to_check <- logicalMat[seq_len(nrows-1), seq_len(ncols-1), drop = FALSE] |>
+    which(arr.ind = TRUE)
+  
+  count <- 0L
+  
+  for (n in seq_len(nrow(trees_to_check))) {
+    i <- trees_to_check[n,1]
+    j <- trees_to_check[n,2]
+    
+    max_j <- min(nrows - i + j, ncols)
+    cols_to_check <- which(logicalMat[i, (j + 1L):max_j]) + j
+    rows_to_check <- i + cols_to_check - j
+    
+    count <- count + sum(
+        logicalMat[rows_to_check, j] &
+        logicalMat[cbind(rows_to_check, cols_to_check)]
+    )
+  }
+  
+  return(count)
+}
+
+check_all_trees_v2(sample_04) # expect 1
+check_all_trees_v2(sample_07) # expect 2
+check_all_trees_v2(sample_09) # expect 5
+check_all_trees_v2(sample_10) # expect 30
+check_all_trees_v2(sample_11) # expect 40
+```
+
+```{r check_all_trees_v2 - samples}
+all(
+  check_all_trees_v2(sample_01) == 1,
+  check_all_trees_v2(sample_02) == 1,
+  check_all_trees_v2(sample_03) == 1,
+  check_all_trees_v2(sample_04) == 1,
+  check_all_trees_v2(sample_05) == 2,
+  check_all_trees_v2(sample_06) == 2,
+  check_all_trees_v2(sample_07) == 2,
+  check_all_trees_v2(sample_08) == 2,
+  check_all_trees_v2(sample_09) == 5,
+  check_all_trees_v2(sample_10) == 30,
+  check_all_trees_v2(sample_11) == 40
+)
+```
+
+```{r check_all_trees_v2 - input}
+tictoc::tic()
+here::here("Inputs", "2026", "2026_03_input.txt") |>
+  readLines() |>
+  check_all_trees_v2()
+tictoc::toc()
+```
+
+Which gives us one more solution to check:
+
+```{r}
+#| file: !expr here::here("2026", "day03_p1_f.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| echo: true
+#| output: true
+
+microbenchmark::microbenchmark(
+  solution_d = source(here::here("2026", "day03_p1_d.R")),
+  solution_e = source(here::here("2026", "day03_p1_e.R")),
+  solution_f = source(here::here("2026", "day03_p1_f.R"))
+)
+```
+
+This is slightly quicker! I think that's enough optimising for part 1, let's have a look at part 2.
+
+
+
+
+### Part 2 Tinkering
+
+Well I'm glad that I took the time to try out both implementations for part 1, as it looks like our second solution might be the way to go here.
+
+I'm not even really sure how to check all possible squares if they can be rotated, but I feel like checking squares that can be created with other trees is possible.
+
+```{r Load Part 2 Samples}
+#| echo: true
+#| output: true
+#| code-fold: true
+#| code-summary: Load Part 2 Samples
+
+sample_12 <- c(
+  "#...#",
+  ".....",
+  ".....",
+  ".....",
+  "#...#"
+)
+
+sample_13 <- c(
+  ".#...",
+  "....#",
+  ".....",
+  "#....",
+  "...#."
+)
+
+sample_14 <- c(
+  "..#..",
+  ".....",
+  "#...#",
+  ".....",
+  "..#.."
+)
+
+sample_15 <- c(
+  "....#..",
+  ".......",
+  "#......",
+  ".......",
+  "......#",
+  ".......",
+  "..#...."
+)
+
+sample_16 <- c(
+  "#..#..#",
+  ".......",
+  ".......",
+  "#..#..#",
+  ".......",
+  ".......",
+  "#..#..#"
+)
+
+sample_17 <- c(
+  "..#....",
+  "....#..",
+  ".#....#",
+  "...#...",
+  "#....#.",
+  "..#....",
+  "....#.."
+)
+
+sample_18 <- c(
+  "#.###",
+  ".##.#",
+  "##.##",
+  ".#.#.",
+  ".##.#"
+)
+
+sample_19 <- c(
+  "#######",
+  "#######",
+  "#######",
+  "#######",
+  "#######",
+  "#######",
+  "#######"
+)
+```
+
+The following is a first attempt at solving part 2.
+
+```{r check_all_trees_v3}
+#| echo: true
+#| output: true
+
+check_all_trees_v3 <- function(input) {
+  nrows <- length(input)
+  ncols <- nchar(input[1])
+  
+  logicalMat <- matrix(
+    data = (input |> paste0(collapse = "") |> charToRaw()) == charToRaw("#"),
+    nrow = nrows,
+    ncol = ncols,
+    byrow = TRUE
+  )
+  
+  tree_coords <- which(logicalMat, arr.ind = TRUE)
+  
+  trees_to_check <- logicalMat[seq_len(nrows-1), seq_len(ncols-1), drop = FALSE] |>
+    which(arr.ind = TRUE)
+  
+  count <- 0L
+  
+  for (n in seq_len(nrow(trees_to_check))) {
+    # We keep the same code from before to count the regular squares.
+    i <- trees_to_check[n,1]
+    j <- trees_to_check[n,2]
+    
+    max_j <- min(nrows - i + j, ncols)
+    
+    cols_to_check <- which(logicalMat[i, (j + 1L):max_j]) + j
+    rows_to_check <- i + cols_to_check - j
+    
+    count <- count + sum(
+        logicalMat[rows_to_check, j] &
+        logicalMat[cbind(rows_to_check, cols_to_check)]
+    )
+    
+    # These are all the coordinates to the right and below the current tree.
+    other_trees <- logicalMat[(i + 1L):nrows, (j + 1L):ncols, drop = FALSE] |>
+      which(arr.ind = TRUE)
+    
+    for (m in seq_len(nrow(other_trees))) {
+      # These are the displacements to those trees.
+      i_diff <- other_trees[m,1]
+      j_diff <- other_trees[m,2]
+      
+      # And these are the new coordinates that we need to check.
+      i_3 <- i + j_diff
+      j_3 <- j - i_diff
+      i_4 <- i + j_diff + i_diff
+      j_4 <- j - i_diff + j_diff
+      new_coords <- c(i_3, j_3, i_4, j_4)
+      
+      # We require these coordinates to be positive (>=1) and within the bounds
+      # of the input, then we check for trees in both coordinates.
+      if (all(new_coords > 0) && all(new_coords <= max(nrows, ncols))) {
+        count <- count + (logicalMat[i_3, j_3] && logicalMat[i_4, j_4])
+      }
+    }
+  }
+
+  return(count)
+}
+
+
+part_2_samples <- list(sample_12, sample_13, sample_14, sample_15, sample_16, sample_17, sample_18, sample_19)
+sapply(part_2_samples, check_all_trees_v3) # expect: 1 1 1 1 6 6 5 196
+```
+
+```{r check_all_trees_v3 - samples}
+all(
+  check_all_trees_v3(sample_12) == 1,
+  check_all_trees_v3(sample_13) == 1,
+  check_all_trees_v3(sample_14) == 1,
+  check_all_trees_v3(sample_15) == 1,
+  check_all_trees_v3(sample_16) == 6,
+  check_all_trees_v3(sample_17) == 6,
+  check_all_trees_v3(sample_18) == 5,
+  check_all_trees_v3(sample_19) == 196
+)
+```
+
+```{r check_all_trees_v3 - input}
+tictoc::tic()
+here::here("Inputs", "2026", "2026_03_input.txt") |>
+  readLines() |>
+  check_all_trees_v3()
+tictoc::toc()
+```
+
+This works! This gets the correct solution for my input but it takes about 0.75s to run, which is not particularly impressive. I think we can do better.
+
+```{r check_all_trees_v4}
+#| echo: true
+#| output: true
+
+check_all_trees_v4 <- function(input) {
+  nrows <- length(input)
+  ncols <- nchar(input[1])
+  
+  logicalMat <- matrix(
+    data = (input |> paste0(collapse = "") |> charToRaw()) == charToRaw("#"),
+    nrow = nrows,
+    ncol = ncols,
+    byrow = TRUE
+  )
+  
+  tree_coords <- which(logicalMat, arr.ind = TRUE)
+  
+  trees_to_check <- logicalMat[seq_len(nrows-1), seq_len(ncols-1), drop = FALSE] |>
+    which(arr.ind = TRUE)
+  
+  count <- 0L
+  
+  for (n in seq_len(nrow(trees_to_check))) {
+    i <- trees_to_check[n,1]
+    j <- trees_to_check[n,2]
+    
+    # These are all the coordinates to the right and below the current tree
+    # (including the same row).
+    positions <- logicalMat[i:nrows, (j + 1L):ncols, drop = FALSE] |>
+      which(arr.ind = TRUE)
+    
+    # These are the relative positions to the current tree.
+    displacements <- positions
+    displacements[,1] <- displacements[,1] - 1L
+    valid_displacements <- displacements[which(
+        rowSums(displacements) <= nrows - i &
+        displacements[,1] < j &
+        displacements[,1] - displacements[,2] >= j - ncols
+    ),,drop = FALSE]
+    
+    
+    for (m in seq_len(nrow(valid_displacements))) {
+      # These are the displacements to those trees.
+      i_diff <- valid_displacements[m,1]
+      j_diff <- valid_displacements[m,2]
+      
+      # And these are the new coordinates that we need to check.
+      i_3 <- i + j_diff
+      j_3 <- j - i_diff
+      i_4 <- i + j_diff + i_diff
+      j_4 <- j - i_diff + j_diff
+      new_coords <- c(i_3, j_3, i_4, j_4)
+      
+      # We require these coordinates to be positive (>=1) and within the bounds
+      # of the input, then we check for trees in both coordinates.
+      if (all(new_coords > 0) && all(new_coords <= max(nrows, ncols))) {
+        count <- count + (logicalMat[i_3, j_3] && logicalMat[i_4, j_4])
+      }
+    }
+  }
+
+  return(count)
+}
+```
+
+```{r check_all_trees_v4 - samples}
+all(
+  check_all_trees_v4(sample_12) == 1,
+  check_all_trees_v4(sample_13) == 1,
+  check_all_trees_v4(sample_14) == 1,
+  check_all_trees_v4(sample_15) == 1,
+  check_all_trees_v4(sample_16) == 6,
+  check_all_trees_v4(sample_17) == 6,
+  check_all_trees_v4(sample_18) == 5,
+  check_all_trees_v4(sample_19) == 196
+)
+```
+
+```{r check_all_trees_v4 - input}
+tictoc::tic()
+here::here("Inputs", "2026", "2026_03_input.txt") |>
+  readLines() |>
+  check_all_trees_v4()
+tictoc::toc()
+```
+
+```{r}
+#| echo: true
+#| output: true
+
+microbenchmark::microbenchmark(
+  solution_d = source(here::here("2026", "day03_p2_a.R")),
+  solution_e = source(here::here("2026", "day03_p2_b.R"))
+)
+```
