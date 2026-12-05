@@ -348,133 +348,23 @@ Great! This seems to work and gives us our second solution.
 #| echo: true
 ```
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-I think this is probably as fast as we can get this method to be, but I really don't like checking every square.
-
-The other option could be to iterate over every `#` and check for possible squares.
+I'm curious if iterating over columns instead of rows will be faster, so we also have solution c.
+
+```{r}
+#| file: !expr here::here("2026", "day03_p1_c.R")
+#| eval: false
+#| echo: true
+```
+
+Another potential option is to subset the columns and the rows at the same time and compare them. This might be slower for our large input, but let's check.
+
+```{r}
+#| file: !expr here::here("2026", "day03_p1_d.R")
+#| eval: false
+#| echo: true
+```
+
+Let's benchmark these solutions and see how we're getting on.
 
 ```{r}
 #| echo: true
@@ -482,9 +372,149 @@ The other option could be to iterate over every `#` and check for possible squar
 
 microbenchmark::microbenchmark(
   solution_a = source(here::here("2026", "day03_p1_a.R")),
-  solution_b = source(here::here("2026", "day03_p1_b.R"))
+  solution_b = source(here::here("2026", "day03_p1_b.R")),
+  solution_c = source(here::here("2026", "day03_p1_c.R")),
+  solution_d = source(here::here("2026", "day03_p1_d.R"))
 )
 ```
+
+Looks like solution d is our best option right now. I think this is probably as fast as we can get this method to be, but I really don't like checking every single square. I think my current implementation is probably quite good, but I'm curious if we can do better.
+
+The other option that comes to mind could be to iterate over every tree and check for possible squares. In theory we could just check for trees to the right of the current tree (up to some maximum if we are far enough down), then check the other two values in our matrix to see if a square is formed. This gives us another solution:
+
+```{r}
+#| file: !expr here::here("2026", "day03_p1_e.R")
+#| eval: false
+#| echo: true
+```
+
+Let's see if it's any faster.
+
+```{r}
+#| echo: true
+#| output: true
+
+microbenchmark::microbenchmark(
+  solution_d = source(here::here("2026", "day03_p1_d.R")),
+  solution_e = source(here::here("2026", "day03_p1_e.R"))
+)
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
