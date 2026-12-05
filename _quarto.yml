@@ -16,4 +16,4 @@ format:
     toc: false
 
 execute:
-  freeze: true
+  freeze: auto

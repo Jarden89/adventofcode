@@ -14,46 +14,60 @@ logicalMat <- matrix(
 
 tree_coords <- which(logicalMat, arr.ind = TRUE)
 
+all_tree_rows <- tree_coords[,1]
+all_tree_cols <- tree_coords[,2]
+
 trees_to_check <- logicalMat[seq_len(nrows-1), seq_len(ncols-1), drop = FALSE] |>
   which(arr.ind = TRUE)
 
+tree_rows <- trees_to_check[,1]
+tree_cols <- trees_to_check[,2]
+
 count <- 0L
 
-for (n in seq_len(nrow(trees_to_check))) {
-  i <- trees_to_check[n,1]
-  j <- trees_to_check[n,2]
-  
-  # These are all the coordinates to the right and below the current tree
-  # (including the same row).
-  positions <- logicalMat[i:nrows, (j + 1L):ncols, drop = FALSE] |>
-    which(arr.ind = TRUE)
-  
-  # These are the relative positions to the current tree.
-  displacements <- positions
-  displacements[,1] <- displacements[,1] - 1L
-  valid_displacements <- displacements[which(
-    rowSums(displacements) <= nrows - i &
-      displacements[,1] < j &
-      displacements[,1] - displacements[,2] >= j - ncols
-  ),,drop = FALSE]
+for (n in seq_len(length(tree_rows))) {
+  i <- tree_rows[n]
+  j <- tree_cols[n]
   
   
-  for (m in seq_len(nrow(valid_displacements))) {
-    # These are the displacements to those trees.
-    i_diff <- valid_displacements[m,1]
-    j_diff <- valid_displacements[m,2]
-    
-    # And these are the new coordinates that we need to check.
-    i_3 <- i + j_diff
-    j_3 <- j - i_diff
-    i_4 <- i + j_diff + i_diff
-    j_4 <- j - i_diff + j_diff
-    new_coords <- c(i_3, j_3, i_4, j_4)
-    
-    # We require these coordinates to be positive (>=1) and within the bounds
-    # of the input, then we check for trees in both coordinates.
-    if (all(new_coords > 0) && all(new_coords <= max(nrows, ncols))) {
-      count <- count + (logicalMat[i_3, j_3] && logicalMat[i_4, j_4])
-    }
-  }
+  # NON-ROTATING SQUARES: same as part 1.
+  max_j <- min(nrows - i + j, ncols)
+  
+  cols_to_check <- which(logicalMat[i, (j + 1L):max_j]) + j
+  rows_to_check <- i + cols_to_check - j
+  
+  count <- count + sum(
+    logicalMat[rows_to_check + (j - 1L) * nrows] &
+      logicalMat[rows_to_check + (cols_to_check - 1L) * nrows]
+  )
+  
+  
+  # ROTATING SQUARES
+  
+  if (i > nrows - 2L || j == 1L) next
+  
+  i_diff <- all_tree_rows - i
+  j_diff <- all_tree_cols - j
+  
+  valid <- (
+    i_diff > 0L &
+      j_diff > 0L &
+      i_diff < j &
+      i_diff + j_diff <= nrows - i &
+      j_diff - i_diff <= ncols - j
+  )
+  
+  if (!any(valid)) next
+  i_diff <- i_diff[valid]
+  j_diff <- j_diff[valid]
+  
+  i_3 <- i + j_diff
+  j_3 <- j - i_diff
+  i_4 <- i + j_diff + i_diff
+  j_4 <- j - i_diff + j_diff
+  
+  count <- count + sum(
+    logicalMat[i_3 + (j_3 - 1L) * nrows] &
+      logicalMat[i_4 + (j_4 - 1L) * nrows]
+  )
 }

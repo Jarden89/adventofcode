@@ -27,7 +27,7 @@ execute:
 
 # Day 3
 
-Day 3 placeholder.
+{{< include 2026/_2026_03.qmd >}}
 
 
 
