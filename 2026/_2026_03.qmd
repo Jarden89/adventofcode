@@ -648,13 +648,15 @@ here::here("Inputs", "2026", "2026_03_input.txt") |>
 tictoc::toc()
 ```
 
-Which gives us one more solution to check:
+Which gives us another solution to check:
 
 ```{r}
 #| file: !expr here::here("2026", "day03_p1_f.R")
 #| eval: false
 #| echo: true
 ```
+
+I'm also curious if some other slight adjustments improve this, so let's try these as well.
 
 ```{r}
 #| echo: true
@@ -663,11 +665,263 @@ Which gives us one more solution to check:
 microbenchmark::microbenchmark(
   solution_d = source(here::here("2026", "day03_p1_d.R")),
   solution_e = source(here::here("2026", "day03_p1_e.R")),
-  solution_f = source(here::here("2026", "day03_p1_f.R"))
+  solution_f = source(here::here("2026", "day03_p1_f.R")),
+  solution_g = source(here::here("2026", "day03_p1_g.R")),
+  solution_h = source(here::here("2026", "day03_p1_h.R")),
+  solution_i = source(here::here("2026", "day03_p1_i.R")),
+  solution_j = source(here::here("2026", "day03_p1_j.R")),
+  solution_k = source(here::here("2026", "day03_p1_k.R")),
+  solution_l = source(here::here("2026", "day03_p1_l.R")),
+  solution_m = source(here::here("2026", "day03_p1_m.R")),
+  solution_n = source(here::here("2026", "day03_p1_n.R")),
+  times = 100L
 )
 ```
 
-This is slightly quicker! I think that's enough optimising for part 1, let's have a look at part 2.
+```{r}
+#| echo: true
+#| output: true
+#| code-fold: true
+#| code-summary: A bunch more testing...
+
+original_input <- here::here("Inputs", "2026", "2026_03_input.txt") |>
+  readLines()
+
+check_all_trees_vf <- function(input) {
+  nrows <- length(input)
+  ncols <- nchar(input[1])
+  
+  logicalMat <- matrix(
+    data = (input |> paste0(collapse = "") |> charToRaw()) == charToRaw("#"),
+    nrow = nrows,
+    ncol = ncols,
+    byrow = TRUE
+  )
+  
+  tree_coords <- which(logicalMat, arr.ind = TRUE)
+  
+  trees_to_check <- logicalMat[seq_len(nrows-1), seq_len(ncols-1), drop = FALSE] |>
+    which(arr.ind = TRUE)
+  
+  count <- 0L
+  
+  for (n in seq_len(nrow(trees_to_check))) {
+    i <- trees_to_check[n,1]
+    j <- trees_to_check[n,2]
+    
+    max_j <- min(nrows - i + j, ncols)
+    
+    cols_to_check <- which(logicalMat[i, (j + 1L):max_j]) + j
+    rows_to_check <- i + cols_to_check - j
+    
+    count <- count + sum(
+        logicalMat[rows_to_check, j] &
+        logicalMat[cbind(rows_to_check, cols_to_check)]
+    )
+  }
+  return(count)
+}
+
+
+check_all_trees_vh <- function(input) {
+  nrows <- length(input)
+  ncols <- nchar(input[1])
+  
+  logicalMat <- matrix(
+    data = (input |> paste0(collapse = "") |> charToRaw()) == charToRaw("#"),
+    nrow = nrows,
+    ncol = ncols,
+    byrow = TRUE
+  )
+  
+  tree_coords <- which(logicalMat, arr.ind = TRUE)
+  
+  trees_to_check <- logicalMat[seq_len(nrows-1), seq_len(ncols-1), drop = FALSE] |>
+    which(arr.ind = TRUE)
+  
+  tree_rows <- trees_to_check[,1]
+  tree_cols <- trees_to_check[,2]
+  
+  count <- 0L
+  
+  for (n in seq_len(length(tree_rows))) {
+    i <- tree_rows[n]
+    j <- tree_cols[n]
+    
+    max_j <- min(nrows - i + j, ncols)
+    
+    cols_to_check <- which(logicalMat[i, (j + 1L):max_j]) + j
+    rows_to_check <- i + cols_to_check - j
+    
+    count <- count + sum(
+        logicalMat[rows_to_check, j] &
+        logicalMat[cbind(rows_to_check, cols_to_check)]
+    )
+  }
+  return(count)
+}
+
+
+check_all_trees_vm <- function(input) {
+  nrows <- length(input)
+  ncols <- nchar(input[1])
+  
+  logicalMat <- matrix(
+    data = (input |> paste0(collapse = "") |> charToRaw()) == charToRaw("#"),
+    nrow = nrows,
+    ncol = ncols,
+    byrow = TRUE
+  )
+  
+  tree_coords <- which(logicalMat, arr.ind = TRUE)
+  
+  trees_to_check <- logicalMat[seq_len(nrows-1), seq_len(ncols-1), drop = FALSE] |>
+    which(arr.ind = TRUE)
+  
+  tree_rows <- trees_to_check[,1]
+  tree_cols <- trees_to_check[,2]
+  
+  count <- 0L
+  
+  for (n in seq_len(length(tree_rows))) {
+    i <- tree_rows[n]
+    j <- tree_cols[n]
+    
+    max_j <- min(nrows - i + j, ncols)
+    
+    cols_to_check <- which(logicalMat[i, (j + 1L):max_j]) + j
+    rows_to_check <- i + cols_to_check - j
+    
+    count <- count + sum(
+        logicalMat[rows_to_check, j] &
+        logicalMat[rows_to_check + (cols_to_check - 1L) * nrows]
+    )
+  }
+  return(count)
+}
+
+
+check_all_trees_vn <- function(input) {
+  nrows <- length(input)
+  ncols <- nchar(input[1])
+  
+  logicalMat <- matrix(
+    data = (input |> paste0(collapse = "") |> charToRaw()) == charToRaw("#"),
+    nrow = nrows,
+    ncol = ncols,
+    byrow = TRUE
+  )
+  
+  tree_coords <- which(logicalMat, arr.ind = TRUE)
+  
+  trees_to_check <- logicalMat[seq_len(nrows-1), seq_len(ncols-1), drop = FALSE] |>
+    which(arr.ind = TRUE)
+  
+  tree_rows <- trees_to_check[,1]
+  tree_cols <- trees_to_check[,2]
+  
+  count <- 0L
+  
+  for (n in seq_len(length(tree_rows))) {
+    i <- tree_rows[n]
+    j <- tree_cols[n]
+    
+    max_j <- min(nrows - i + j, ncols)
+    
+    cols_to_check <- which(logicalMat[i, (j + 1L):max_j]) + j
+    rows_to_check <- i + cols_to_check - j
+    
+    count <- count + sum(
+        logicalMat[rows_to_check + (j - 1L) * nrows] &
+        logicalMat[rows_to_check + (cols_to_check - 1L) * nrows]
+    )
+  }
+  return(count)
+}
+
+microbenchmark::microbenchmark(
+  solution_f = check_all_trees_vf(original_input),
+  solution_h = check_all_trees_vh(original_input),
+  solution_m = check_all_trees_vm(original_input),
+  solution_n = check_all_trees_vn(original_input),
+  times = 100L
+)
+```
+
+This is slightly quicker! ~~I think that's enough optimising for part 1, let's have a look at part 2.~~
+
+Okay I ended up doing some more testing. The final solution that I'm happy with is going to be this:
+
+```{r}
+#| file: !expr here::here("2026", "day03_p1_n.R")
+#| eval: false
+#| echo: true
+```
+
+The changes that helped were:
+
+- creating vectors (`tree_rows` and `tree_cols`) for the row values and column values that can be queried faster than `trees_to_check`, and
+- using the matrix index rather than the row/column references when doing the final check before adding to `count`. I had to look this up as I couldn't remember the formula, but the index for a value in in a matrix with $n_{j}$ columns in row $i$ and column $j$ is going to be $i + (j - 1) \times n_{j}$. This is *usually* faster than using the row and column values to query the values from `logicalMat`.
+
+```{r check_all_trees_v3}
+# This is my solution for part 1.
+check_all_trees_v3 <- function(input) {
+  nrows <- length(input)
+  ncols <- nchar(input[1])
+  
+  logicalMat <- matrix(
+    data = (input |> paste0(collapse = "") |> charToRaw()) == charToRaw("#"),
+    nrow = nrows,
+    ncol = ncols,
+    byrow = TRUE
+  )
+  
+  tree_coords <- which(logicalMat, arr.ind = TRUE)
+  
+  trees_to_check <- logicalMat[seq_len(nrows-1), seq_len(ncols-1), drop = FALSE] |>
+    which(arr.ind = TRUE)
+  
+  count <- 0L
+  
+  for (n in seq_len(nrow(trees_to_check))) {
+    i <- trees_to_check[n,1]
+    j <- trees_to_check[n,2]
+    
+    max_j <- min(nrows - i + j, ncols)
+    
+    cols_to_check <- which(logicalMat[i, (j + 1L):max_j]) + j
+    rows_to_check <- i + cols_to_check - j
+    
+    count <- count + sum(
+        logicalMat[rows_to_check, j] &
+        logicalMat[cbind(rows_to_check, cols_to_check)]
+    )
+  }
+  return(count)
+}
+
+all(
+  check_all_trees_v3(sample_01) == 1,
+  check_all_trees_v3(sample_02) == 1,
+  check_all_trees_v3(sample_03) == 1,
+  check_all_trees_v3(sample_04) == 1,
+  check_all_trees_v3(sample_05) == 2,
+  check_all_trees_v3(sample_06) == 2,
+  check_all_trees_v3(sample_07) == 2,
+  check_all_trees_v3(sample_08) == 2,
+  check_all_trees_v3(sample_09) == 5,
+  check_all_trees_v3(sample_10) == 30,
+  check_all_trees_v3(sample_11) == 40
+)
+
+tictoc::tic()
+here::here("Inputs", "2026", "2026_03_input.txt") |>
+  readLines() |>
+  check_all_trees_v3()
+tictoc::toc()
+```
+
+
 
 
 
@@ -759,11 +1013,11 @@ sample_19 <- c(
 
 The following is a first attempt at solving part 2.
 
-```{r check_all_trees_v3}
+```{r check_all_trees_v4}
 #| echo: true
 #| output: true
 
-check_all_trees_v3 <- function(input) {
+check_all_trees_v4 <- function(input) {
   nrows <- length(input)
   ncols <- nchar(input[1])
   
@@ -779,22 +1033,28 @@ check_all_trees_v3 <- function(input) {
   trees_to_check <- logicalMat[seq_len(nrows-1), seq_len(ncols-1), drop = FALSE] |>
     which(arr.ind = TRUE)
   
+  tree_rows <- trees_to_check[,1]
+  tree_cols <- trees_to_check[,2]
+  
   count <- 0L
   
-  for (n in seq_len(nrow(trees_to_check))) {
-    # We keep the same code from before to count the regular squares.
-    i <- trees_to_check[n,1]
-    j <- trees_to_check[n,2]
+  for (n in seq_len(length(tree_rows))) {
+    i <- tree_rows[n]
+    j <- tree_cols[n]
     
+    # NON-ROTATING SQUARES: same as part 1.
     max_j <- min(nrows - i + j, ncols)
     
     cols_to_check <- which(logicalMat[i, (j + 1L):max_j]) + j
     rows_to_check <- i + cols_to_check - j
     
     count <- count + sum(
-        logicalMat[rows_to_check, j] &
-        logicalMat[cbind(rows_to_check, cols_to_check)]
+        logicalMat[rows_to_check + (j - 1L) * nrows] &
+        logicalMat[rows_to_check + (cols_to_check - 1L) * nrows]
     )
+    
+    
+    # ROTATING SQUARES
     
     # These are all the coordinates to the right and below the current tree.
     other_trees <- logicalMat[(i + 1L):nrows, (j + 1L):ncols, drop = FALSE] |>
@@ -825,95 +1085,7 @@ check_all_trees_v3 <- function(input) {
 
 
 part_2_samples <- list(sample_12, sample_13, sample_14, sample_15, sample_16, sample_17, sample_18, sample_19)
-sapply(part_2_samples, check_all_trees_v3) # expect: 1 1 1 1 6 6 5 196
-```
-
-```{r check_all_trees_v3 - samples}
-all(
-  check_all_trees_v3(sample_12) == 1,
-  check_all_trees_v3(sample_13) == 1,
-  check_all_trees_v3(sample_14) == 1,
-  check_all_trees_v3(sample_15) == 1,
-  check_all_trees_v3(sample_16) == 6,
-  check_all_trees_v3(sample_17) == 6,
-  check_all_trees_v3(sample_18) == 5,
-  check_all_trees_v3(sample_19) == 196
-)
-```
-
-```{r check_all_trees_v3 - input}
-tictoc::tic()
-here::here("Inputs", "2026", "2026_03_input.txt") |>
-  readLines() |>
-  check_all_trees_v3()
-tictoc::toc()
-```
-
-This works! This gets the correct solution for my input but it takes about 0.75s to run, which is not particularly impressive. I think we can do better.
-
-```{r check_all_trees_v4}
-#| echo: true
-#| output: true
-
-check_all_trees_v4 <- function(input) {
-  nrows <- length(input)
-  ncols <- nchar(input[1])
-  
-  logicalMat <- matrix(
-    data = (input |> paste0(collapse = "") |> charToRaw()) == charToRaw("#"),
-    nrow = nrows,
-    ncol = ncols,
-    byrow = TRUE
-  )
-  
-  tree_coords <- which(logicalMat, arr.ind = TRUE)
-  
-  trees_to_check <- logicalMat[seq_len(nrows-1), seq_len(ncols-1), drop = FALSE] |>
-    which(arr.ind = TRUE)
-  
-  count <- 0L
-  
-  for (n in seq_len(nrow(trees_to_check))) {
-    i <- trees_to_check[n,1]
-    j <- trees_to_check[n,2]
-    
-    # These are all the coordinates to the right and below the current tree
-    # (including the same row).
-    positions <- logicalMat[i:nrows, (j + 1L):ncols, drop = FALSE] |>
-      which(arr.ind = TRUE)
-    
-    # These are the relative positions to the current tree.
-    displacements <- positions
-    displacements[,1] <- displacements[,1] - 1L
-    valid_displacements <- displacements[which(
-        rowSums(displacements) <= nrows - i &
-        displacements[,1] < j &
-        displacements[,1] - displacements[,2] >= j - ncols
-    ),,drop = FALSE]
-    
-    
-    for (m in seq_len(nrow(valid_displacements))) {
-      # These are the displacements to those trees.
-      i_diff <- valid_displacements[m,1]
-      j_diff <- valid_displacements[m,2]
-      
-      # And these are the new coordinates that we need to check.
-      i_3 <- i + j_diff
-      j_3 <- j - i_diff
-      i_4 <- i + j_diff + i_diff
-      j_4 <- j - i_diff + j_diff
-      new_coords <- c(i_3, j_3, i_4, j_4)
-      
-      # We require these coordinates to be positive (>=1) and within the bounds
-      # of the input, then we check for trees in both coordinates.
-      if (all(new_coords > 0) && all(new_coords <= max(nrows, ncols))) {
-        count <- count + (logicalMat[i_3, j_3] && logicalMat[i_4, j_4])
-      }
-    }
-  }
-
-  return(count)
-}
+sapply(part_2_samples, check_all_trees_v4) # expect: 1 1 1 1 6 6 5 196
 ```
 
 ```{r check_all_trees_v4 - samples}
@@ -937,6 +1109,112 @@ here::here("Inputs", "2026", "2026_03_input.txt") |>
 tictoc::toc()
 ```
 
+This works! This gets the correct solution for my input but it takes about 0.75s to run, which is not particularly impressive. I think we can do better, utilising some of the tricks we learned in part 1.
+
+```{r check_all_trees_v5}
+#| echo: true
+#| output: true
+
+check_all_trees_v5 <- function(input) {
+  nrows <- length(input)
+  ncols <- nchar(input[1])
+  
+  logicalMat <- matrix(
+    data = (input |> paste0(collapse = "") |> charToRaw()) == charToRaw("#"),
+    nrow = nrows,
+    ncol = ncols,
+    byrow = TRUE
+  )
+  
+  tree_coords <- which(logicalMat, arr.ind = TRUE)
+  
+  trees_to_check <- logicalMat[seq_len(nrows-1), seq_len(ncols-1), drop = FALSE] |>
+    which(arr.ind = TRUE)
+  
+  tree_rows <- trees_to_check[,1]
+  tree_cols <- trees_to_check[,2]
+  
+  count <- 0L
+  
+  for (n in seq_len(length(tree_rows))) {
+    i <- tree_rows[n]
+    j <- tree_cols[n]
+    
+    
+    # NON-ROTATING SQUARES: same as part 1.
+    max_j <- min(nrows - i + j, ncols)
+    
+    cols_to_check <- which(logicalMat[i, (j + 1L):max_j]) + j
+    rows_to_check <- i + cols_to_check - j
+    
+    count <- count + sum(
+        logicalMat[rows_to_check + (j - 1L) * nrows] &
+        logicalMat[rows_to_check + (cols_to_check - 1L) * nrows]
+    )
+    
+    
+    # ROTATING SQUARES
+    
+    # We calculate the displacement to all trees, then check which of these are
+    # valid.
+    i_diff <- tree_rows - i
+    j_diff <- tree_cols - j
+    
+    valid <- (
+        # These constraints ensure that the trees we are looking at are to the
+        # right/below the current tree.
+        i_diff > 0L &
+        j_diff > 0L &
+        # These conditions are derived from the inequalities that state each
+        # coordinate must be positive, and must not contain a row index larger
+        # than the number of rows or a column index larger than the number of
+        # columns. These were derived the old fashioned way - on a 5mm squared
+        # Rhodia pad with a Pilot Hi-Tec-C Coleto.
+        i_diff < j &
+        i_diff + j_diff <= nrows - i &
+        j_diff - i_diff <= ncols - j
+    )
+    
+    if (!any(valid)) next
+    i_diff <- i_diff[valid]
+    j_diff <- j_diff[valid]
+    
+    i_3 <- i + j_diff
+    j_3 <- j - i_diff
+    i_4 <- i + j_diff + i_diff
+    j_4 <- j - i_diff + j_diff
+    
+    count <- count + sum(
+        logicalMat[i_3 + (j_3 - 1L) * nrows] &
+        logicalMat[i_4 + (j_4 - 1L) * nrows]
+    )
+  }
+
+  return(count)
+}
+```
+
+```{r check_all_trees_v5 - samples}
+all(
+  check_all_trees_v5(sample_12) == 1,
+  check_all_trees_v5(sample_13) == 1,
+  check_all_trees_v5(sample_14) == 1,
+  check_all_trees_v5(sample_15) == 1,
+  check_all_trees_v5(sample_16) == 6,
+  check_all_trees_v5(sample_17) == 6,
+  check_all_trees_v5(sample_18) == 5,
+  check_all_trees_v5(sample_19) == 196
+)
+```
+
+```{r check_all_trees_v5 - input}
+tictoc::tic()
+here::here("Inputs", "2026", "2026_03_input.txt") |>
+  readLines() |>
+  check_all_trees_v5()
+tictoc::toc()
+```
+
 ```{r}
 #| echo: true
 #| output: true
@@ -946,3 +1224,14 @@ microbenchmark::microbenchmark(
   solution_e = source(here::here("2026", "day03_p2_b.R"))
 )
 ```
+
+
+
+
+
+
+
+
+
+
+
