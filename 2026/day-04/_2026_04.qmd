@@ -29,8 +29,6 @@ get_input(2026, 4)
 
 ### Part 1 Tinkering
 
-I'm already scared about what part 2 might want me to do...
-
 ```{r}
 #| echo: true
 #| output: true
@@ -43,11 +41,11 @@ length(input)
 
 Okay so we have 4,006 barcodes to process, and want to get a value for each of them, then sum those values.
 
-My first thought is that we essentially want to split each string in to every second character and see if all characters in each side are either the same or `?`. If this is the case, we should return 2. If this is not the case, we want to split the string in to every third character and do the same. We will need to keep doing this process until we get an answer.
+My first thought is that we essentially want to split each string into every second character and see if all characters in each split are either the same or `?`. If this is the case, we should return 2. If this is not the case, we want to split the string into every third character and do the same. We will need to keep doing this process until we get an answer.
 
 Let's have a go with the sample input.
 
-```{r}
+```{r barcode_min_v1}
 #| echo: true
 #| output: true
 
@@ -60,26 +58,21 @@ sample_01 <- c(
   "???"
 )
 
-barcode_min <- function(input, damaged_int = charToRaw("?") |> as.integer()) {
+barcode_min_v1 <- function(input, damaged_int = charToRaw("?") |> as.integer()) {
   barcode <- input |> charToRaw() |> as.integer()
   barcode_len <- length(barcode)
   
   # If all values in the barcode are `?` or a single other character, we can
   # return 1.
-  if (sum((barcode |> unique()) != damaged_int) <= 1) {
-    return(1L)
-  }
+  if (sum((barcode |> unique()) != damaged_int) <= 1) return(1L)
   
-  # Otherwis, if the length of the barcode is 2, we can return 2.
-  if (barcode_len == 2L) {
-    return(2L)
-  }
+  # Otherwise, if the length of the barcode is 2, we can return 2.
+  if (barcode_len == 2L) return(2L)
   
-  # Otherwise we iterate over the length of the barcode.
+  # Otherwise, we iterate over the length of the barcode minus 1.
   # We skip the last iteration, and will return the length of the barcode if no
   # smaller solution has been found.
   for (l in seq.int(from = 2L, to = (barcode_len - 1L), by = 1L)) {
-    
     barcode_data <- barcode
     
     # If the barcode cannot be easily split in to `l` columns, we need to add
@@ -89,8 +82,8 @@ barcode_min <- function(input, damaged_int = charToRaw("?") |> as.integer()) {
       barcode_data <- c(barcode_data, rep.int(damaged_int, l - len_missing))
     }
     
-    # Construct a matrix, then check if all columns contain a single type of
-    # character (ignoring values for the damaged character).
+    # Construct a matrix from this vector, then check if all columns contain a
+    # single type of character (ignoring values for the damaged character).
     res <- matrix(
       data = barcode_data,
       ncol = l,
@@ -105,13 +98,33 @@ barcode_min <- function(input, damaged_int = charToRaw("?") |> as.integer()) {
   return(barcode_len)
 }
 
-barcode_min(sample_01[1], damaged_int = damaged) # expect 3
-barcode_min(sample_01[2], damaged_int = damaged) # expect 2
-barcode_min(sample_01[3], damaged_int = damaged) # expect 5
-barcode_min(sample_01[4], damaged_int = damaged) # expect 4
-barcode_min(sample_01[5], damaged_int = damaged) # expect 1
-barcode_min(sample_01[6], damaged_int = damaged) # expect 1
-sapply(sample_01, barcode_min, damaged_int = damaged) |> sum() # expect 16
+damaged <- charToRaw("?") |> as.integer()
+barcode_min_v1(sample_01[1], damaged_int = damaged) # expect 3
+barcode_min_v1(sample_01[2], damaged_int = damaged) # expect 2
+barcode_min_v1(sample_01[3], damaged_int = damaged) # expect 5
+barcode_min_v1(sample_01[4], damaged_int = damaged) # expect 4
+barcode_min_v1(sample_01[5], damaged_int = damaged) # expect 1
+barcode_min_v1(sample_01[6], damaged_int = damaged) # expect 1
+sapply(sample_01, barcode_min_v1, damaged_int = damaged) |> sum() # expect 16
+```
+
+```{r barcode_min_v1 - samples}
+all(
+  barcode_min_v1(sample_01[1]) == 3,
+  barcode_min_v1(sample_01[2]) == 2,
+  barcode_min_v1(sample_01[3]) == 5,
+  barcode_min_v1(sample_01[4]) == 4,
+  barcode_min_v1(sample_01[5]) == 1,
+  barcode_min_v1(sample_01[6]) == 1
+)
+```
+
+```{r barcode_min_v1 - input}
+#| eval: false
+
+tictoc::tic()
+sapply(here::here("Inputs", "2026_04_input.txt") |> readLines(), barcode_min_v1, damaged_int = 63L) |> sum()
+tictoc::toc()
 ```
 
 This is a reasonable enough solution (`01`), and gives us the correct answer, but I'm wondering if we can improve it.
@@ -121,6 +134,261 @@ This is a reasonable enough solution (`01`), and gives us the correct answer, bu
 #| eval: false
 #| echo: true
 ```
+
+My first question is if a `while` loop would be better than a `for` loop.
+
+```{r}
+#| file: !expr here::here("2026", "day-04", "1-02.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| echo: true
+#| output: true
+
+microbenchmark::microbenchmark(
+  solution_01 = source(here::here("2026", "day-04", "1-01.R")),
+  solution_02 = source(here::here("2026", "day-04", "1-02.R")),
+  times = 100L
+)
+```
+
+This seems to be a bit of a toss up.
+
+I'd quite like to get rid of the matrix (and the padding of said matrix) if possible.
+
+In theory all we need to know is if we were to split a given barcode into $n$ columns, which column will every non-damaged character be in?
+
+If all the values in each column are the same (we could just check against the first non-damaged value in that column), then we know that there's a valid solution of length $n$.
+
+Let's see how this would work on the sample input `o??v???y`.
+
+```{r}
+#| echo: true
+#| output: true
+
+sample_input <- "o??v???y"
+damaged_int <- charToRaw("?") |> as.integer()
+
+barcode <- sample_input |> charToRaw() |> as.integer()
+barcode_length <- length(barcode)
+
+non_damaged_locs <- which(barcode != damaged_int)
+non_damaged_locs
+```
+
+These are the indexes of the non-damaged characters in the input string - they are the 1^st^, 4^th^, and 8^th^ characters.
+
+```{r}
+#| echo: true
+#| output: true
+
+non_damaged_ints <- barcode[non_damaged_locs]
+non_damaged_ints
+```
+
+These are the values of those characters at the positions in `barcode`. `111` is the first `o`, `118` is the `v`, and `121` is the `y`. We'll skip all the conditions under which we would return 1 or 2 for now and enter the for loop.
+
+```{r}
+#| echo: true
+#| output: true
+
+l <- 2L
+
+non_damaged_cols <- non_damaged_locs %% l
+non_damaged_cols
+```
+
+These are the columns that each value will be in (where `0` represents the $n^{th}$ column).
+
+```{r}
+#| echo: true
+#| output: true
+
+first_val <- match(non_damaged_cols, non_damaged_cols)
+first_val
+```
+
+We can use `match` to find out what character first appears in each column. `1, 2, 2` tells us that the first non-damaged value to appear in the first column is the first character in our vector of non-damaged values, which is `o` - so we need to compare `o` against `o`. It also tells us that the first character to appear in the second column that we need to compare `v` against is the second character - which is `v`, and that we need to compare `y` against `v` as well. We can get a vector of the values we need to compare against with:
+
+```{r}
+#| echo: true
+#| output: true
+
+non_damaged_ints[first_val]
+```
+
+This vector represents `o v v`, and we compare it against the non-damaged characters with:
+
+```{r}
+#| echo: true
+#| output: true
+
+non_damaged_ints == non_damaged_ints[first_val]
+```
+
+What this tells us is that we can't split this string in two as that would put our third character, `y` in the same column as another character (in this case `v`). So we increment `l` and continue.
+
+
+```{r}
+#| echo: true
+#| output: true
+
+l <- 3L
+
+non_damaged_cols <- non_damaged_locs %% l
+
+first_val <- match(non_damaged_cols, non_damaged_cols)
+
+non_damaged_ints == non_damaged_ints[first_val]
+```
+
+```{r}
+#| echo: true
+#| output: true
+
+l <- 4L
+
+non_damaged_cols <- non_damaged_locs %% l
+
+first_val <- match(non_damaged_cols, non_damaged_cols)
+
+non_damaged_ints == non_damaged_ints[first_val]
+```
+
+```{r}
+#| echo: true
+#| output: true
+
+l <- 5L
+
+non_damaged_cols <- non_damaged_locs %% l
+
+first_val <- match(non_damaged_cols, non_damaged_cols)
+
+non_damaged_ints == non_damaged_ints[first_val]
+```
+
+At `l = 5` we get all `TRUE` in this comparison so we know there's a valid solution of length 5.
+
+As a function this solution would look something like:
+
+```{r barcode_min_v2}
+#| echo: true
+#| output: true
+
+barcode_min_v2 <- function(input, damaged_int = charToRaw("?") |> as.integer()) {
+  barcode <- input |> charToRaw() |> as.integer()
+  
+  non_damaged_locs <- which(barcode != damaged_int)
+  
+  # Skip if all damaged or only one letter appears.
+  if (length(non_damaged_locs) <= 1L) return(1L)
+  
+  non_damaged_ints <- barcode[non_damaged_locs]
+  
+  # Skip if all values are the same.
+  if (all(non_damaged_ints == non_damaged_ints[1L])) return(1L)
+  
+  # Skip if barcode length is 2.
+  if (length(barcode) == 2L) return(2L)
+  
+  # The maximum length that a solution will be will be the last place a
+  # character appears in the barcode.
+  max_res <- non_damaged_locs[length(non_damaged_locs)]
+  
+  l <- 2L
+  while (l < max_res) {
+    non_damaged_cols <- non_damaged_locs %% l
+    first_char <- match(non_damaged_cols, non_damaged_cols)
+    if (all(non_damaged_ints == non_damaged_ints[first_char])) return(l)
+    l <- l + 1L
+  }
+  
+  return(max_res)
+}
+```
+
+```{r barcode_min_v2 - samples}
+all(
+  barcode_min_v2(sample_01[1]) == 3,
+  barcode_min_v2(sample_01[2]) == 2,
+  barcode_min_v2(sample_01[3]) == 5,
+  barcode_min_v2(sample_01[4]) == 4,
+  barcode_min_v2(sample_01[5]) == 1,
+  barcode_min_v2(sample_01[6]) == 1
+)
+```
+
+```{r barcode_min_v2 - input}
+#| eval: false
+
+tictoc::tic()
+sapply(here::here("Inputs", "2026_04_input.txt") |> readLines(), barcode_min_v2, damaged_int = 63L) |> sum()
+tictoc::toc()
+```
+
+```{r}
+#| echo: true
+#| output: true
+
+microbenchmark::microbenchmark(
+  solution_01 = source(here::here("2026", "day-04", "1-01.R")),
+  solution_03 = source(here::here("2026", "day-04", "1-03.R")),
+  times = 100L
+)
+```
+
+Nice, this solution is ~10 times faster than our first solution.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -143,15 +411,31 @@ microbenchmark::microbenchmark(
 )
 ```
 
+Is `utf8ToInt` faster than `charToRaw |> as.integer`?
 
+```{r}
+#| echo: true
+#| output: true
 
+microbenchmark::microbenchmark(
+  utf8ToInt = sample_01[1] |> utf8ToInt(),
+  charToRaw = sample_01[1] |> charToRaw() |> as.integer(),
+  times = 1000L
+)
 
+original_input <- here::here("Inputs", "2026_04_input.txt") |>
+  readLines() |>
+  paste0(collapse = "")
 
+microbenchmark::microbenchmark(
+  utf8ToInt = original_input |> utf8ToInt(),
+  charToRaw = original_input |> charToRaw() |> as.integer(),
+  times = 1000L
+)
 
+```
 
-
-
-
+Weird - `charToRaw |> as.integer` is faster on large inputs.
 
 
 
