@@ -28,7 +28,6 @@ for (n in seq_len(length(tree_rows))) {
   i <- tree_rows[n]
   j <- tree_cols[n]
   
-  
   # NON-ROTATING SQUARES: same as part 1.
   max_j <- min(nrows - i + j, ncols)
   
@@ -39,7 +38,6 @@ for (n in seq_len(length(tree_rows))) {
       logicalMat[rows_to_check + (j - 1L) * nrows] &
       logicalMat[rows_to_check + (cols_to_check - 1L) * nrows]
   )
-  
   
   # ROTATING SQUARES
   if (i > nrows - 2L || j == 1L) next

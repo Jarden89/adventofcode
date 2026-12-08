@@ -224,7 +224,7 @@ window.Quarto = {
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tail</span>(<span class="dv">3</span>) <span class="sc">|&gt;</span></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">prod</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>670 µs (~0.0007 s)</p>
+<p>679 µs (~0.0007 s)</p>
 </section>
 <section id="part-2" class="level3">
 <h3 class="anchored" data-anchor-id="part-2">Part 2</h3>
@@ -239,7 +239,7 @@ window.Quarto = {
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">3</span>) <span class="sc">|&gt;</span></span>
 <span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">prod</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>678 µs (~0.0007 s)</p>
+<p>714 µs (~0.0007 s)</p>
 </section>
 </div>
 </div>
@@ -434,11 +434,11 @@ window.Quarto = {
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: milliseconds
         expr     min       lq      mean   median       uq     max neval
- solution_01 44.0022 44.34520 45.374189 44.59115 45.41685 91.5835   100
- solution_02  5.1617  5.24890  5.385023  5.28700  5.35610  6.5537   100
- solution_03  5.1986  5.26115  5.450940  5.30340  5.37515  6.7750   100
- solution_04  1.3161  1.36170  1.419776  1.42350  1.44105  2.3183   100
- solution_05  1.2967  1.35100  1.420996  1.41895  1.43795  2.4689   100</code></pre>
+ solution_01 43.8000 44.12155 44.961797 44.82825 45.26425 49.5826   100
+ solution_02  5.1514  5.25350  5.464290  5.35285  5.45975  6.6408   100
+ solution_03  5.1511  5.28470  6.019064  5.40560  5.57200 50.5204   100
+ solution_04  1.2980  1.36770  1.432603  1.41910  1.44620  2.9037   100
+ solution_05  1.3102  1.36170  1.426943  1.41545  1.44350  2.5541   100</code></pre>
 </div>
 </div>
 <p>Luckily we seem to have managed to improve at every step! I’m surprised that <code>as.numeric</code> is faster than <code>as.integer</code> - even though the differences are small (these solutions are actually close enough that it’s possible either of them will be quickest when this page is rendered).</p>
@@ -467,10 +467,10 @@ window.Quarto = {
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: microseconds
         expr    min      lq     mean  median      uq    max neval
-        scan  168.0  181.95  202.802  201.40  213.85  321.8   100
-   readLines  101.4  109.35  129.544  127.65  147.15  212.1   100
- solution_05 1295.2 1322.10 1376.631 1340.35 1370.60 2940.5   100
- solution_06 2228.2 2271.90 2330.839 2293.20 2361.75 3557.9   100</code></pre>
+        scan  169.5  184.30  205.545  198.40  216.35  338.0   100
+   readLines  103.7  118.10  136.951  133.65  151.90  282.2   100
+ solution_05 1251.8 1318.20 1368.169 1333.00 1361.35 2600.1   100
+ solution_06 2187.4 2257.55 2325.926 2286.70 2376.25 3542.4   100</code></pre>
 </div>
 </div>
 <p>These results are kind of perplexing to me - I don’t really understand why the solution that uses <code>scan</code> (<code>06</code>) seems to be so much slower when reading the input with <code>scan</code> is <em>not</em> that much slower. I suppose it must be the difference between using <code>table</code> on a numeric vector versus a character vector?</p>
@@ -485,10 +485,10 @@ window.Quarto = {
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: microseconds
             expr    min      lq     mean  median      uq    max neval
-      scan_table 1610.5 1641.05 1656.259 1657.10 1668.70 1727.0   100
- readLines_table  692.6  710.35  736.044  730.60  742.05 1094.1   100
-     solution_05 1287.3 1304.95 1329.920 1322.60 1338.45 1648.2   100
-     solution_06 2208.4 2237.60 2289.029 2252.85 2275.50 3723.1   100</code></pre>
+      scan_table 1607.6 1636.00 1650.806 1649.30 1662.00 1858.8   100
+ readLines_table  686.7  703.15  722.008  721.70  731.90  825.5   100
+     solution_05 1267.2 1286.35 1320.517 1296.95 1322.15 2484.7   100
+     solution_06 2197.9 2227.40 2266.025 2244.05 2260.95 3638.8   100</code></pre>
 </div>
 </div>
 <p>Okay it’s definitely the difference in the <code>table</code> call for a character vector versus a numeric vector. The latter seems to be a <em>lot</em> slower. Fascinating!</p>
@@ -517,12 +517,12 @@ window.Quarto = {
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: microseconds
             expr    min      lq     mean  median      uq    max neval
-      scan_table 1615.4 1651.50 1670.756 1666.65 1686.90 1830.7   100
-  scan_int_table  280.0  297.05  311.161  312.55  317.90  393.3   100
- readLines_table  687.9  719.20  745.227  738.90  757.60 1091.3   100
-     solution_05 1279.6 1306.25 1373.803 1325.45 1358.65 2950.0   100
-     solution_06 2212.8 2241.50 2264.779 2258.80 2281.25 2418.7   100
-     solution_07  876.9  907.65  935.137  929.85  946.35 1302.6   100</code></pre>
+      scan_table 1626.3 1664.00 1714.261 1690.45 1766.15 1985.6   100
+  scan_int_table  277.3  300.55  323.612  314.50  336.85  449.8   100
+ readLines_table  695.5  720.65  758.664  740.10  785.25  901.2   100
+     solution_05 1280.0 1320.15 1381.508 1363.05 1418.30 2005.0   100
+     solution_06 2224.0 2287.10 2381.667 2358.00 2403.35 3835.0   100
+     solution_07  881.5  921.70  973.713  943.70 1002.35 2089.8   100</code></pre>
 </div>
 </div>
 <p>A small improvement!</p>
@@ -561,9 +561,9 @@ window.Quarto = {
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: microseconds
         expr    min      lq     mean  median      uq    max neval
- solution_05 1258.5 1308.75 1348.912 1339.45 1371.20 1781.5   100
- solution_07  857.6  904.55  947.472  934.40  961.25 1889.2   100
- solution_08  638.6  669.85  728.034  687.80  718.70 1850.2   100</code></pre>
+ solution_05 1252.7 1273.40 1326.571 1290.35 1324.90 3137.3   100
+ solution_07  860.4  881.55  926.171  899.75  933.35 1954.7   100
+ solution_08  639.4  672.10  694.376  688.00  713.70  772.6   100</code></pre>
 </div>
 </div>
 <p>This is a technically a faster solution, but there are a few catches. As mentioned before, this won’t work if we have two product IDs that are the same when leading zeroes are ignored (e.g.&nbsp;<code>078</code> and <code>78</code>). This also won’t work if <code>0</code> is one of the product IDs. If we have <code>0</code> as a product ID, we would need to add 1 to the input vector when passing it to <code>tabulate</code> (as tabulate only counts the number of appearances of positive integers) and would then need to do something like <code>prod(tail(ids_sorted, 3) - 1L)</code> after applying <code>order</code> which wouldn’t be as clean.</p>
@@ -619,9 +619,9 @@ window.Quarto = {
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: microseconds
         expr    min      lq     mean  median      uq    max neval
- solution_01 1270.9 1292.40 1326.375 1305.00 1320.20 2566.8   100
- solution_02  870.3  884.85  918.505  894.45  905.05 2004.2   100
- solution_03  676.2  699.25  713.589  710.95  720.10  869.7   100</code></pre>
+ solution_01 1257.2 1282.55 1319.599 1302.65 1336.65 2248.8   100
+ solution_02  861.7  888.05  921.062  903.65  926.55 1811.5   100
+ solution_03  678.6  706.85  740.371  726.60  747.15 1883.0   100</code></pre>
 </div>
 </div>
 <p>This doesn’t look as nice but is a faster solution, so we’ll stick with it for now.</p>
@@ -678,7 +678,7 @@ window.Quarto = {
 <span id="cb43-11"><a href="#cb43-11" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb43-12"><a href="#cb43-12" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(res) <span class="sc">+</span> <span class="dv">6</span>L <span class="sc">*</span> <span class="fu">sum</span>(res <span class="sc">==</span> <span class="dv">0</span>L)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>628 µs (~0.0006 s)</p>
+<p>630 µs (~0.0006 s)</p>
 </section>
 <section id="part-2-1" class="level3">
 <h3 class="anchored" data-anchor-id="part-2-1">Part 2</h3>
@@ -697,7 +697,7 @@ window.Quarto = {
 <span id="cb44-12"><a href="#cb44-12" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb44-13"><a href="#cb44-13" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(res) <span class="sc">+</span> <span class="dv">6</span>L <span class="sc">*</span> <span class="fu">sum</span>(res <span class="sc">==</span> <span class="dv">0</span>L) <span class="sc">+</span> <span class="dv">6</span>L <span class="sc">*</span> <span class="fu">sum</span>(pos <span class="sc">==</span> <span class="dv">1</span>L)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>674 µs (~0.0007 s)</p>
+<p>669 µs (~0.0007 s)</p>
 </section>
 </div>
 </div>
@@ -969,9 +969,9 @@ x_{5} &amp;= 5 - 6 \mod{6} = 5
 <span id="cb74-19"><a href="#cb74-19" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: microseconds
-                  expr   min     lq    mean median     uq    max neval
- without_preprocessing 229.3 233.85 256.390 237.55 241.05 1692.4   100
-    with_preprocessing 228.4 232.75 253.834 235.45 240.35 1681.6   100</code></pre>
+                  expr   min     lq    mean median    uq    max neval
+ without_preprocessing 231.1 236.50 260.345 240.55 247.0 1571.7   100
+    with_preprocessing 231.4 235.95 264.918 242.85 252.6 1774.3   100</code></pre>
 </div>
 </div>
 <p>When I render this site it’s a coin flip as to which is faster, so we’ll just keep the <code>lookup</code> length at <code>256</code>.</p>
@@ -1026,10 +1026,10 @@ x_{5} &amp;= 5 - 6 \mod{6} = 5
 <span id="cb76-35"><a href="#cb76-35" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: microseconds
-       expr  min   lq   mean median    uq    max neval
-     lookup  2.2  2.5 15.861    2.6  2.70 1315.1   100
- lookup_int  2.3  2.5 15.192    2.6  2.75 1237.2   100
-       keys 21.5 22.3 36.493   24.0 26.70 1153.6   100</code></pre>
+       expr  min   lq   mean median   uq    max neval
+     lookup  2.3  2.5 15.815   2.60  2.7 1301.9   100
+ lookup_int  2.3  2.5 17.435   2.60  2.7 1464.7   100
+       keys 21.1 22.0 34.418  23.15 25.9  992.8   100</code></pre>
 </div>
 </div>
 <p>If we ignore the units then this method is a <em>lot</em> faster!</p>
@@ -1078,10 +1078,10 @@ x_{5} &amp;= 5 - 6 \mod{6} = 5
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: microseconds
         expr   min     lq    mean median     uq    max neval
- solution_01 613.0 622.40 635.122 629.05 637.90  979.9   100
- solution_02 608.5 621.45 642.176 627.85 636.00 1610.8   100
- solution_03 581.8 592.40 612.198 598.40 609.90 1529.4   100
- solution_04 571.6 584.25 607.050 592.25 601.15 1639.6   100</code></pre>
+ solution_01 612.7 620.80 639.711 625.85 636.05 1580.8   100
+ solution_02 605.7 619.65 651.364 624.55 635.30 1790.6   100
+ solution_03 578.2 589.30 601.210 597.00 605.20  738.8   100
+ solution_04 568.7 581.45 604.981 587.00 595.30 1539.4   100</code></pre>
 </div>
 </div>
 <p>Solution <code>04</code> seems to be the fastest - though all of these are very close. The last thing I want to try is to see if there’s any way to improve calculating the <code>res</code> vector. Maybe if we just do some indexing rather than calling <code>diff</code>?</p>
@@ -1111,9 +1111,9 @@ x_{5} &amp;= 5 - 6 \mod{6} = 5
 <span id="cb83-5"><a href="#cb83-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: microseconds
-        expr   min     lq    mean median    uq    max neval
- solution_04 579.2 592.45 612.543 597.40 605.8 1568.7   100
- solution_05 574.6 586.25 648.190 591.05 607.1 4124.6   100</code></pre>
+        expr   min    lq    mean median    uq    max neval
+ solution_04 570.7 582.0 607.508 588.70 597.7 1532.7   100
+ solution_05 566.6 575.2 626.215 580.95 591.0 3832.3   100</code></pre>
 </div>
 </div>
 <p>This also seems to be a bit of a coin flip…</p>
@@ -1142,9 +1142,9 @@ x_{5} &amp;= 5 - 6 \mod{6} = 5
 <span id="cb86-5"><a href="#cb86-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: microseconds
-        expr   min     lq    mean median    uq    max neval
- solution_04 571.7 586.50 622.873 598.55 619.3 1640.5   100
- solution_06 568.0 578.05 604.617 590.90 603.6 1091.0   100</code></pre>
+        expr   min     lq    mean median     uq    max neval
+ solution_04 573.2 589.45 629.445 599.65 641.00 1717.4   100
+ solution_06 569.3 584.90 619.507 594.65 623.45 1422.3   100</code></pre>
 </div>
 </div>
 <p>Not surprising that this is slower (it may be faster when this page is rendered), but I thought avoiding negatives for the modulus might improve things. Last one now - lets see if wrapping the code in a function is helping.</p>
@@ -1167,8 +1167,8 @@ x_{5} &amp;= 5 - 6 \mod{6} = 5
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: microseconds
         expr   min     lq    mean median     uq    max neval
- solution_04 571.9 580.90 603.192  586.1 593.10 1540.1   100
- solution_07 585.9 594.65 615.540  603.2 610.15 1490.3   100</code></pre>
+ solution_04 573.7 586.05 608.345    595 612.55  895.8   100
+ solution_07 590.8 601.55 646.855    613 635.20 1572.8   100</code></pre>
 </div>
 </div>
 <p>Again, this seems to be a coin flip. That’s probably enough testing for part 1. I’ll probably use the non-functionised version as my solution as it looks a bit cleaner.</p>
@@ -1203,9 +1203,9 @@ x_{5} &amp;= 5 - 6 \mod{6} = 5
 <span id="cb92-7"><a href="#cb92-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: microseconds
-      expr  min   lq   mean median    uq   max neval
-      scan 57.7 58.5 61.386   59.0 59.80 218.0   100
- readLines 52.9 53.9 55.391   54.3 55.45  72.9   100</code></pre>
+      expr  min    lq   mean median    uq   max neval
+      scan 57.2 58.10 66.332  58.80 60.70 224.2   100
+ readLines 52.8 53.65 56.934  54.45 56.35 203.5   100</code></pre>
 </div>
 </div>
 <p>Yep!</p>
@@ -1322,47 +1322,45 @@ x_{5} &amp;= 5 - 6 \mod{6} = 5
 <span id="cb95-28"><a href="#cb95-28" aria-hidden="true" tabindex="-1"></a>  i <span class="ot">&lt;-</span> tree_rows[n]</span>
 <span id="cb95-29"><a href="#cb95-29" aria-hidden="true" tabindex="-1"></a>  j <span class="ot">&lt;-</span> tree_cols[n]</span>
 <span id="cb95-30"><a href="#cb95-30" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb95-31"><a href="#cb95-31" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb95-32"><a href="#cb95-32" aria-hidden="true" tabindex="-1"></a>  <span class="co"># NON-ROTATING SQUARES: same as part 1.</span></span>
-<span id="cb95-33"><a href="#cb95-33" aria-hidden="true" tabindex="-1"></a>  max_j <span class="ot">&lt;-</span> <span class="fu">min</span>(nrows <span class="sc">-</span> i <span class="sc">+</span> j, ncols)</span>
-<span id="cb95-34"><a href="#cb95-34" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb95-35"><a href="#cb95-35" aria-hidden="true" tabindex="-1"></a>  cols_to_check <span class="ot">&lt;-</span> <span class="fu">which</span>(logicalMat[i, (j <span class="sc">+</span> <span class="dv">1</span>L)<span class="sc">:</span>max_j]) <span class="sc">+</span> j</span>
-<span id="cb95-36"><a href="#cb95-36" aria-hidden="true" tabindex="-1"></a>  rows_to_check <span class="ot">&lt;-</span> i <span class="sc">+</span> cols_to_check <span class="sc">-</span> j</span>
-<span id="cb95-37"><a href="#cb95-37" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb95-38"><a href="#cb95-38" aria-hidden="true" tabindex="-1"></a>  count <span class="ot">&lt;-</span> count <span class="sc">+</span> <span class="fu">sum</span>(</span>
-<span id="cb95-39"><a href="#cb95-39" aria-hidden="true" tabindex="-1"></a>      logicalMat[rows_to_check <span class="sc">+</span> (j <span class="sc">-</span> <span class="dv">1</span>L) <span class="sc">*</span> nrows] <span class="sc">&amp;</span></span>
-<span id="cb95-40"><a href="#cb95-40" aria-hidden="true" tabindex="-1"></a>      logicalMat[rows_to_check <span class="sc">+</span> (cols_to_check <span class="sc">-</span> <span class="dv">1</span>L) <span class="sc">*</span> nrows]</span>
-<span id="cb95-41"><a href="#cb95-41" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb95-42"><a href="#cb95-42" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb95-43"><a href="#cb95-43" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb95-44"><a href="#cb95-44" aria-hidden="true" tabindex="-1"></a>  <span class="co"># ROTATING SQUARES</span></span>
-<span id="cb95-45"><a href="#cb95-45" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (i <span class="sc">&gt;</span> nrows <span class="sc">-</span> <span class="dv">2</span>L <span class="sc">||</span> j <span class="sc">==</span> <span class="dv">1</span>L) <span class="cf">next</span></span>
-<span id="cb95-46"><a href="#cb95-46" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb95-47"><a href="#cb95-47" aria-hidden="true" tabindex="-1"></a>  i_diff <span class="ot">&lt;-</span> all_tree_rows <span class="sc">-</span> i</span>
-<span id="cb95-48"><a href="#cb95-48" aria-hidden="true" tabindex="-1"></a>  j_diff <span class="ot">&lt;-</span> all_tree_cols <span class="sc">-</span> j</span>
-<span id="cb95-49"><a href="#cb95-49" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb95-50"><a href="#cb95-50" aria-hidden="true" tabindex="-1"></a>  valid <span class="ot">&lt;-</span> (</span>
-<span id="cb95-51"><a href="#cb95-51" aria-hidden="true" tabindex="-1"></a>    i_diff <span class="sc">&gt;</span> <span class="dv">0</span>L <span class="sc">&amp;</span></span>
-<span id="cb95-52"><a href="#cb95-52" aria-hidden="true" tabindex="-1"></a>      j_diff <span class="sc">&gt;</span> <span class="dv">0</span>L <span class="sc">&amp;</span></span>
-<span id="cb95-53"><a href="#cb95-53" aria-hidden="true" tabindex="-1"></a>      i_diff <span class="sc">&lt;</span> j <span class="sc">&amp;</span></span>
-<span id="cb95-54"><a href="#cb95-54" aria-hidden="true" tabindex="-1"></a>      i_diff <span class="sc">+</span> j_diff <span class="sc">&lt;=</span> nrows <span class="sc">-</span> i <span class="sc">&amp;</span></span>
-<span id="cb95-55"><a href="#cb95-55" aria-hidden="true" tabindex="-1"></a>      j_diff <span class="sc">-</span> i_diff <span class="sc">&lt;=</span> ncols <span class="sc">-</span> j</span>
-<span id="cb95-56"><a href="#cb95-56" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb95-57"><a href="#cb95-57" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb95-58"><a href="#cb95-58" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">any</span>(valid)) <span class="cf">next</span></span>
-<span id="cb95-59"><a href="#cb95-59" aria-hidden="true" tabindex="-1"></a>  i_diff <span class="ot">&lt;-</span> i_diff[valid]</span>
-<span id="cb95-60"><a href="#cb95-60" aria-hidden="true" tabindex="-1"></a>  j_diff <span class="ot">&lt;-</span> j_diff[valid]</span>
-<span id="cb95-61"><a href="#cb95-61" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb95-62"><a href="#cb95-62" aria-hidden="true" tabindex="-1"></a>  i_3 <span class="ot">&lt;-</span> i <span class="sc">+</span> j_diff</span>
-<span id="cb95-63"><a href="#cb95-63" aria-hidden="true" tabindex="-1"></a>  j_3 <span class="ot">&lt;-</span> j <span class="sc">-</span> i_diff</span>
-<span id="cb95-64"><a href="#cb95-64" aria-hidden="true" tabindex="-1"></a>  i_4 <span class="ot">&lt;-</span> i <span class="sc">+</span> j_diff <span class="sc">+</span> i_diff</span>
-<span id="cb95-65"><a href="#cb95-65" aria-hidden="true" tabindex="-1"></a>  j_4 <span class="ot">&lt;-</span> j <span class="sc">-</span> i_diff <span class="sc">+</span> j_diff</span>
-<span id="cb95-66"><a href="#cb95-66" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb95-67"><a href="#cb95-67" aria-hidden="true" tabindex="-1"></a>  count <span class="ot">&lt;-</span> count <span class="sc">+</span> <span class="fu">sum</span>(</span>
-<span id="cb95-68"><a href="#cb95-68" aria-hidden="true" tabindex="-1"></a>      logicalMat[i_3 <span class="sc">+</span> (j_3 <span class="sc">-</span> <span class="dv">1</span>L) <span class="sc">*</span> nrows] <span class="sc">&amp;</span></span>
-<span id="cb95-69"><a href="#cb95-69" aria-hidden="true" tabindex="-1"></a>      logicalMat[i_4 <span class="sc">+</span> (j_4 <span class="sc">-</span> <span class="dv">1</span>L) <span class="sc">*</span> nrows]</span>
-<span id="cb95-70"><a href="#cb95-70" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb95-71"><a href="#cb95-71" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb95-31"><a href="#cb95-31" aria-hidden="true" tabindex="-1"></a>  <span class="co"># NON-ROTATING SQUARES: same as part 1.</span></span>
+<span id="cb95-32"><a href="#cb95-32" aria-hidden="true" tabindex="-1"></a>  max_j <span class="ot">&lt;-</span> <span class="fu">min</span>(nrows <span class="sc">-</span> i <span class="sc">+</span> j, ncols)</span>
+<span id="cb95-33"><a href="#cb95-33" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb95-34"><a href="#cb95-34" aria-hidden="true" tabindex="-1"></a>  cols_to_check <span class="ot">&lt;-</span> <span class="fu">which</span>(logicalMat[i, (j <span class="sc">+</span> <span class="dv">1</span>L)<span class="sc">:</span>max_j]) <span class="sc">+</span> j</span>
+<span id="cb95-35"><a href="#cb95-35" aria-hidden="true" tabindex="-1"></a>  rows_to_check <span class="ot">&lt;-</span> i <span class="sc">+</span> cols_to_check <span class="sc">-</span> j</span>
+<span id="cb95-36"><a href="#cb95-36" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb95-37"><a href="#cb95-37" aria-hidden="true" tabindex="-1"></a>  count <span class="ot">&lt;-</span> count <span class="sc">+</span> <span class="fu">sum</span>(</span>
+<span id="cb95-38"><a href="#cb95-38" aria-hidden="true" tabindex="-1"></a>      logicalMat[rows_to_check <span class="sc">+</span> (j <span class="sc">-</span> <span class="dv">1</span>L) <span class="sc">*</span> nrows] <span class="sc">&amp;</span></span>
+<span id="cb95-39"><a href="#cb95-39" aria-hidden="true" tabindex="-1"></a>      logicalMat[rows_to_check <span class="sc">+</span> (cols_to_check <span class="sc">-</span> <span class="dv">1</span>L) <span class="sc">*</span> nrows]</span>
+<span id="cb95-40"><a href="#cb95-40" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb95-41"><a href="#cb95-41" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb95-42"><a href="#cb95-42" aria-hidden="true" tabindex="-1"></a>  <span class="co"># ROTATING SQUARES</span></span>
+<span id="cb95-43"><a href="#cb95-43" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (i <span class="sc">&gt;</span> nrows <span class="sc">-</span> <span class="dv">2</span>L <span class="sc">||</span> j <span class="sc">==</span> <span class="dv">1</span>L) <span class="cf">next</span></span>
+<span id="cb95-44"><a href="#cb95-44" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb95-45"><a href="#cb95-45" aria-hidden="true" tabindex="-1"></a>  i_diff <span class="ot">&lt;-</span> all_tree_rows <span class="sc">-</span> i</span>
+<span id="cb95-46"><a href="#cb95-46" aria-hidden="true" tabindex="-1"></a>  j_diff <span class="ot">&lt;-</span> all_tree_cols <span class="sc">-</span> j</span>
+<span id="cb95-47"><a href="#cb95-47" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb95-48"><a href="#cb95-48" aria-hidden="true" tabindex="-1"></a>  valid <span class="ot">&lt;-</span> (</span>
+<span id="cb95-49"><a href="#cb95-49" aria-hidden="true" tabindex="-1"></a>    i_diff <span class="sc">&gt;</span> <span class="dv">0</span>L <span class="sc">&amp;</span></span>
+<span id="cb95-50"><a href="#cb95-50" aria-hidden="true" tabindex="-1"></a>      j_diff <span class="sc">&gt;</span> <span class="dv">0</span>L <span class="sc">&amp;</span></span>
+<span id="cb95-51"><a href="#cb95-51" aria-hidden="true" tabindex="-1"></a>      i_diff <span class="sc">&lt;</span> j <span class="sc">&amp;</span></span>
+<span id="cb95-52"><a href="#cb95-52" aria-hidden="true" tabindex="-1"></a>      i_diff <span class="sc">+</span> j_diff <span class="sc">&lt;=</span> nrows <span class="sc">-</span> i <span class="sc">&amp;</span></span>
+<span id="cb95-53"><a href="#cb95-53" aria-hidden="true" tabindex="-1"></a>      j_diff <span class="sc">-</span> i_diff <span class="sc">&lt;=</span> ncols <span class="sc">-</span> j</span>
+<span id="cb95-54"><a href="#cb95-54" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb95-55"><a href="#cb95-55" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb95-56"><a href="#cb95-56" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">any</span>(valid)) <span class="cf">next</span></span>
+<span id="cb95-57"><a href="#cb95-57" aria-hidden="true" tabindex="-1"></a>  i_diff <span class="ot">&lt;-</span> i_diff[valid]</span>
+<span id="cb95-58"><a href="#cb95-58" aria-hidden="true" tabindex="-1"></a>  j_diff <span class="ot">&lt;-</span> j_diff[valid]</span>
+<span id="cb95-59"><a href="#cb95-59" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb95-60"><a href="#cb95-60" aria-hidden="true" tabindex="-1"></a>  i_3 <span class="ot">&lt;-</span> i <span class="sc">+</span> j_diff</span>
+<span id="cb95-61"><a href="#cb95-61" aria-hidden="true" tabindex="-1"></a>  j_3 <span class="ot">&lt;-</span> j <span class="sc">-</span> i_diff</span>
+<span id="cb95-62"><a href="#cb95-62" aria-hidden="true" tabindex="-1"></a>  i_4 <span class="ot">&lt;-</span> i <span class="sc">+</span> j_diff <span class="sc">+</span> i_diff</span>
+<span id="cb95-63"><a href="#cb95-63" aria-hidden="true" tabindex="-1"></a>  j_4 <span class="ot">&lt;-</span> j <span class="sc">-</span> i_diff <span class="sc">+</span> j_diff</span>
+<span id="cb95-64"><a href="#cb95-64" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb95-65"><a href="#cb95-65" aria-hidden="true" tabindex="-1"></a>  count <span class="ot">&lt;-</span> count <span class="sc">+</span> <span class="fu">sum</span>(</span>
+<span id="cb95-66"><a href="#cb95-66" aria-hidden="true" tabindex="-1"></a>      logicalMat[i_3 <span class="sc">+</span> (j_3 <span class="sc">-</span> <span class="dv">1</span>L) <span class="sc">*</span> nrows] <span class="sc">&amp;</span></span>
+<span id="cb95-67"><a href="#cb95-67" aria-hidden="true" tabindex="-1"></a>      logicalMat[i_4 <span class="sc">+</span> (j_4 <span class="sc">-</span> <span class="dv">1</span>L) <span class="sc">*</span> nrows]</span>
+<span id="cb95-68"><a href="#cb95-68" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb95-69"><a href="#cb95-69" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>44 ms (~0.04 s)</p>
 </section>
@@ -1638,9 +1636,12 @@ x_{5} &amp;= 5 - 6 \mod{6} = 5
 <span id="cb115-40"><a href="#cb115-40" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: microseconds
-                 expr     min      lq      mean   median      uq     max neval
- check_all_squares_v1 21228.4 21610.5 22235.316 22292.05 22642.7 24617.3   100
- check_all_squares_v2    59.0    60.2   114.347    64.65    70.1  4983.5   100</code></pre>
+                 expr     min       lq      mean   median       uq      max
+ check_all_squares_v1 21533.0 21813.50 23285.900 22412.45 22787.60 114207.8
+ check_all_squares_v2    58.5    60.35   117.168    68.50    71.65   5105.2
+ neval
+   100
+   100</code></pre>
 </div>
 </div>
 <p>Wow. It turns out that using a sparse matrix was actually slowing down my solution a lot (this version runs on my input in less than 0.1s), so this gives us our first solution that might be worth benchmarking.</p>
@@ -1832,10 +1833,10 @@ x_{5} &amp;= 5 - 6 \mod{6} = 5
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: milliseconds
         expr     min      lq     mean   median      uq      max neval
- solution_01 21.6902 22.0645 22.24048 22.17110 22.3929  23.7423    50
- solution_02 19.4582 21.5165 22.05286 22.11085 22.4706  25.6571    50
- solution_03 17.8578 19.6617 22.04169 20.19625 20.4728 113.4627    50
- solution_04  9.0240  9.2443 10.57221 10.24290 11.3458  17.8143    50</code></pre>
+ solution_01 21.6437 21.9027 22.22186 22.13555 22.2778  25.7860    50
+ solution_02 19.2908 21.2313 21.75385 21.79975 22.2034  25.2800    50
+ solution_03 17.7644 19.6390 20.21681 20.19675 20.6945  23.5167    50
+ solution_04  9.1979  9.5245 12.72154 10.89390 11.6634 104.2474    50</code></pre>
 </div>
 </div>
 <p>Looks like solution <code>04</code> is our best option so far. I think this is probably as fast as we can get this method to be, but I really don’t like checking every single square. I think my current implementation is probably quite good, but I’m curious if we can do better.</p>
@@ -1958,8 +1959,8 @@ x_{5} &amp;= 5 - 6 \mod{6} = 5
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: milliseconds
         expr     min      lq     mean  median      uq      max neval
- solution_04  9.0487  9.2890 10.18536 10.1725 10.3966  13.5015    50
- solution_05 19.8854 20.7862 22.80621 21.0108 21.2741 110.7310    50</code></pre>
+ solution_04  9.0794  9.3137 10.25361 10.2082 10.3465  14.7791    50
+ solution_05 19.6427 20.8741 22.91370 21.0568 21.3390 111.9564    50</code></pre>
 </div>
 </div>
 <p>Somewhat unsurprisingly this naive implementation is slower than the solution that checks all possible squares, but I think we can speed it up in a couple of ways.</p>
@@ -2095,10 +2096,10 @@ x_{5} &amp;= 5 - 6 \mod{6} = 5
 <span id="cb159-6"><a href="#cb159-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: milliseconds
-        expr     min      lq      mean   median      uq      max neval
- solution_04  9.0151  9.2175 10.160218 10.13060 10.4368  14.0672    50
- solution_05 19.7001 20.8115 22.942168 21.15295 21.4838 111.7479    50
- solution_06  8.7386  8.8675  9.014768  8.94100  9.0479  10.2932    50</code></pre>
+        expr     min      lq      mean   median      uq     max neval
+ solution_04  9.3315  9.6695 10.632084 10.57140 10.8874 13.8435    50
+ solution_05 20.2794 21.1785 21.576248 21.54815 21.9251 25.5139    50
+ solution_06  8.9634  9.1426  9.364768  9.23855  9.3163 12.0240    50</code></pre>
 </div>
 </div>
 <p>This is slightly quicker! <del>I think that’s enough optimising for part 1, let’s have a look at part 2.</del></p>
@@ -2670,8 +2671,8 @@ x_{5} &amp;= 5 - 6 \mod{6} = 5
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: milliseconds
                expr     min      lq     mean  median      uq      max neval
- check_all_trees_v5 29.6853 30.3356 34.42408 30.7921 31.4204 122.2982    50
- check_all_trees_v6 29.7832 30.3051 30.85548 30.5220 31.3746  33.3611    50</code></pre>
+ check_all_trees_v5 29.8878 30.2040 34.47897 30.4097 31.2952 123.1487    50
+ check_all_trees_v6 29.9918 30.3313 30.94940 30.7686 31.4836  33.6159    50</code></pre>
 </div>
 </div>
 <p>Let’s benchmark the full solutions and see what we’re working with.</p>
@@ -2777,47 +2778,45 @@ x_{5} &amp;= 5 - 6 \mod{6} = 5
 <span id="cb172-29"><a href="#cb172-29" aria-hidden="true" tabindex="-1"></a>  i <span class="ot">&lt;-</span> tree_rows[n]</span>
 <span id="cb172-30"><a href="#cb172-30" aria-hidden="true" tabindex="-1"></a>  j <span class="ot">&lt;-</span> tree_cols[n]</span>
 <span id="cb172-31"><a href="#cb172-31" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb172-32"><a href="#cb172-32" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb172-33"><a href="#cb172-33" aria-hidden="true" tabindex="-1"></a>  <span class="co"># NON-ROTATING SQUARES: same as part 1.</span></span>
-<span id="cb172-34"><a href="#cb172-34" aria-hidden="true" tabindex="-1"></a>  max_j <span class="ot">&lt;-</span> <span class="fu">min</span>(nrows <span class="sc">-</span> i <span class="sc">+</span> j, ncols)</span>
-<span id="cb172-35"><a href="#cb172-35" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb172-36"><a href="#cb172-36" aria-hidden="true" tabindex="-1"></a>  cols_to_check <span class="ot">&lt;-</span> <span class="fu">which</span>(logicalMat[i, (j <span class="sc">+</span> <span class="dv">1</span>L)<span class="sc">:</span>max_j]) <span class="sc">+</span> j</span>
-<span id="cb172-37"><a href="#cb172-37" aria-hidden="true" tabindex="-1"></a>  rows_to_check <span class="ot">&lt;-</span> i <span class="sc">+</span> cols_to_check <span class="sc">-</span> j</span>
-<span id="cb172-38"><a href="#cb172-38" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb172-39"><a href="#cb172-39" aria-hidden="true" tabindex="-1"></a>  count <span class="ot">&lt;-</span> count <span class="sc">+</span> <span class="fu">sum</span>(</span>
-<span id="cb172-40"><a href="#cb172-40" aria-hidden="true" tabindex="-1"></a>      logicalMat[rows_to_check <span class="sc">+</span> (j <span class="sc">-</span> <span class="dv">1</span>L) <span class="sc">*</span> nrows] <span class="sc">&amp;</span></span>
-<span id="cb172-41"><a href="#cb172-41" aria-hidden="true" tabindex="-1"></a>      logicalMat[rows_to_check <span class="sc">+</span> (cols_to_check <span class="sc">-</span> <span class="dv">1</span>L) <span class="sc">*</span> nrows]</span>
-<span id="cb172-42"><a href="#cb172-42" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb172-43"><a href="#cb172-43" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb172-44"><a href="#cb172-44" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb172-45"><a href="#cb172-45" aria-hidden="true" tabindex="-1"></a>  <span class="co"># ROTATING SQUARES</span></span>
-<span id="cb172-46"><a href="#cb172-46" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (i <span class="sc">&gt;</span> nrows <span class="sc">-</span> <span class="dv">2</span>L <span class="sc">||</span> j <span class="sc">==</span> <span class="dv">1</span>L) <span class="cf">next</span></span>
-<span id="cb172-47"><a href="#cb172-47" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb172-48"><a href="#cb172-48" aria-hidden="true" tabindex="-1"></a>  i_diff <span class="ot">&lt;-</span> all_tree_rows <span class="sc">-</span> i</span>
-<span id="cb172-49"><a href="#cb172-49" aria-hidden="true" tabindex="-1"></a>  j_diff <span class="ot">&lt;-</span> all_tree_cols <span class="sc">-</span> j</span>
-<span id="cb172-50"><a href="#cb172-50" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb172-51"><a href="#cb172-51" aria-hidden="true" tabindex="-1"></a>  valid <span class="ot">&lt;-</span> (</span>
-<span id="cb172-52"><a href="#cb172-52" aria-hidden="true" tabindex="-1"></a>    i_diff <span class="sc">&gt;</span> <span class="dv">0</span>L <span class="sc">&amp;</span></span>
-<span id="cb172-53"><a href="#cb172-53" aria-hidden="true" tabindex="-1"></a>      j_diff <span class="sc">&gt;</span> <span class="dv">0</span>L <span class="sc">&amp;</span></span>
-<span id="cb172-54"><a href="#cb172-54" aria-hidden="true" tabindex="-1"></a>      i_diff <span class="sc">&lt;</span> j <span class="sc">&amp;</span></span>
-<span id="cb172-55"><a href="#cb172-55" aria-hidden="true" tabindex="-1"></a>      i_diff <span class="sc">+</span> j_diff <span class="sc">&lt;=</span> nrows <span class="sc">-</span> i <span class="sc">&amp;</span></span>
-<span id="cb172-56"><a href="#cb172-56" aria-hidden="true" tabindex="-1"></a>      j_diff <span class="sc">-</span> i_diff <span class="sc">&lt;=</span> ncols <span class="sc">-</span> j</span>
-<span id="cb172-57"><a href="#cb172-57" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb172-58"><a href="#cb172-58" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb172-59"><a href="#cb172-59" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">any</span>(valid)) <span class="cf">next</span></span>
-<span id="cb172-60"><a href="#cb172-60" aria-hidden="true" tabindex="-1"></a>  i_diff <span class="ot">&lt;-</span> i_diff[valid]</span>
-<span id="cb172-61"><a href="#cb172-61" aria-hidden="true" tabindex="-1"></a>  j_diff <span class="ot">&lt;-</span> j_diff[valid]</span>
-<span id="cb172-62"><a href="#cb172-62" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb172-63"><a href="#cb172-63" aria-hidden="true" tabindex="-1"></a>  i_3 <span class="ot">&lt;-</span> i <span class="sc">+</span> j_diff</span>
-<span id="cb172-64"><a href="#cb172-64" aria-hidden="true" tabindex="-1"></a>  j_3 <span class="ot">&lt;-</span> j <span class="sc">-</span> i_diff</span>
-<span id="cb172-65"><a href="#cb172-65" aria-hidden="true" tabindex="-1"></a>  i_4 <span class="ot">&lt;-</span> i <span class="sc">+</span> j_diff <span class="sc">+</span> i_diff</span>
-<span id="cb172-66"><a href="#cb172-66" aria-hidden="true" tabindex="-1"></a>  j_4 <span class="ot">&lt;-</span> j <span class="sc">-</span> i_diff <span class="sc">+</span> j_diff</span>
-<span id="cb172-67"><a href="#cb172-67" aria-hidden="true" tabindex="-1"></a>  </span>
-<span id="cb172-68"><a href="#cb172-68" aria-hidden="true" tabindex="-1"></a>  count <span class="ot">&lt;-</span> count <span class="sc">+</span> <span class="fu">sum</span>(</span>
-<span id="cb172-69"><a href="#cb172-69" aria-hidden="true" tabindex="-1"></a>      logicalMat[i_3 <span class="sc">+</span> (j_3 <span class="sc">-</span> <span class="dv">1</span>L) <span class="sc">*</span> nrows] <span class="sc">&amp;</span></span>
-<span id="cb172-70"><a href="#cb172-70" aria-hidden="true" tabindex="-1"></a>      logicalMat[i_4 <span class="sc">+</span> (j_4 <span class="sc">-</span> <span class="dv">1</span>L) <span class="sc">*</span> nrows]</span>
-<span id="cb172-71"><a href="#cb172-71" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb172-72"><a href="#cb172-72" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb172-32"><a href="#cb172-32" aria-hidden="true" tabindex="-1"></a>  <span class="co"># NON-ROTATING SQUARES: same as part 1.</span></span>
+<span id="cb172-33"><a href="#cb172-33" aria-hidden="true" tabindex="-1"></a>  max_j <span class="ot">&lt;-</span> <span class="fu">min</span>(nrows <span class="sc">-</span> i <span class="sc">+</span> j, ncols)</span>
+<span id="cb172-34"><a href="#cb172-34" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb172-35"><a href="#cb172-35" aria-hidden="true" tabindex="-1"></a>  cols_to_check <span class="ot">&lt;-</span> <span class="fu">which</span>(logicalMat[i, (j <span class="sc">+</span> <span class="dv">1</span>L)<span class="sc">:</span>max_j]) <span class="sc">+</span> j</span>
+<span id="cb172-36"><a href="#cb172-36" aria-hidden="true" tabindex="-1"></a>  rows_to_check <span class="ot">&lt;-</span> i <span class="sc">+</span> cols_to_check <span class="sc">-</span> j</span>
+<span id="cb172-37"><a href="#cb172-37" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb172-38"><a href="#cb172-38" aria-hidden="true" tabindex="-1"></a>  count <span class="ot">&lt;-</span> count <span class="sc">+</span> <span class="fu">sum</span>(</span>
+<span id="cb172-39"><a href="#cb172-39" aria-hidden="true" tabindex="-1"></a>      logicalMat[rows_to_check <span class="sc">+</span> (j <span class="sc">-</span> <span class="dv">1</span>L) <span class="sc">*</span> nrows] <span class="sc">&amp;</span></span>
+<span id="cb172-40"><a href="#cb172-40" aria-hidden="true" tabindex="-1"></a>      logicalMat[rows_to_check <span class="sc">+</span> (cols_to_check <span class="sc">-</span> <span class="dv">1</span>L) <span class="sc">*</span> nrows]</span>
+<span id="cb172-41"><a href="#cb172-41" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb172-42"><a href="#cb172-42" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb172-43"><a href="#cb172-43" aria-hidden="true" tabindex="-1"></a>  <span class="co"># ROTATING SQUARES</span></span>
+<span id="cb172-44"><a href="#cb172-44" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (i <span class="sc">&gt;</span> nrows <span class="sc">-</span> <span class="dv">2</span>L <span class="sc">||</span> j <span class="sc">==</span> <span class="dv">1</span>L) <span class="cf">next</span></span>
+<span id="cb172-45"><a href="#cb172-45" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb172-46"><a href="#cb172-46" aria-hidden="true" tabindex="-1"></a>  i_diff <span class="ot">&lt;-</span> all_tree_rows <span class="sc">-</span> i</span>
+<span id="cb172-47"><a href="#cb172-47" aria-hidden="true" tabindex="-1"></a>  j_diff <span class="ot">&lt;-</span> all_tree_cols <span class="sc">-</span> j</span>
+<span id="cb172-48"><a href="#cb172-48" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb172-49"><a href="#cb172-49" aria-hidden="true" tabindex="-1"></a>  valid <span class="ot">&lt;-</span> (</span>
+<span id="cb172-50"><a href="#cb172-50" aria-hidden="true" tabindex="-1"></a>    i_diff <span class="sc">&gt;</span> <span class="dv">0</span>L <span class="sc">&amp;</span></span>
+<span id="cb172-51"><a href="#cb172-51" aria-hidden="true" tabindex="-1"></a>      j_diff <span class="sc">&gt;</span> <span class="dv">0</span>L <span class="sc">&amp;</span></span>
+<span id="cb172-52"><a href="#cb172-52" aria-hidden="true" tabindex="-1"></a>      i_diff <span class="sc">&lt;</span> j <span class="sc">&amp;</span></span>
+<span id="cb172-53"><a href="#cb172-53" aria-hidden="true" tabindex="-1"></a>      i_diff <span class="sc">+</span> j_diff <span class="sc">&lt;=</span> nrows <span class="sc">-</span> i <span class="sc">&amp;</span></span>
+<span id="cb172-54"><a href="#cb172-54" aria-hidden="true" tabindex="-1"></a>      j_diff <span class="sc">-</span> i_diff <span class="sc">&lt;=</span> ncols <span class="sc">-</span> j</span>
+<span id="cb172-55"><a href="#cb172-55" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb172-56"><a href="#cb172-56" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb172-57"><a href="#cb172-57" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">any</span>(valid)) <span class="cf">next</span></span>
+<span id="cb172-58"><a href="#cb172-58" aria-hidden="true" tabindex="-1"></a>  i_diff <span class="ot">&lt;-</span> i_diff[valid]</span>
+<span id="cb172-59"><a href="#cb172-59" aria-hidden="true" tabindex="-1"></a>  j_diff <span class="ot">&lt;-</span> j_diff[valid]</span>
+<span id="cb172-60"><a href="#cb172-60" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb172-61"><a href="#cb172-61" aria-hidden="true" tabindex="-1"></a>  i_3 <span class="ot">&lt;-</span> i <span class="sc">+</span> j_diff</span>
+<span id="cb172-62"><a href="#cb172-62" aria-hidden="true" tabindex="-1"></a>  j_3 <span class="ot">&lt;-</span> j <span class="sc">-</span> i_diff</span>
+<span id="cb172-63"><a href="#cb172-63" aria-hidden="true" tabindex="-1"></a>  i_4 <span class="ot">&lt;-</span> i <span class="sc">+</span> j_diff <span class="sc">+</span> i_diff</span>
+<span id="cb172-64"><a href="#cb172-64" aria-hidden="true" tabindex="-1"></a>  j_4 <span class="ot">&lt;-</span> j <span class="sc">-</span> i_diff <span class="sc">+</span> j_diff</span>
+<span id="cb172-65"><a href="#cb172-65" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb172-66"><a href="#cb172-66" aria-hidden="true" tabindex="-1"></a>  count <span class="ot">&lt;-</span> count <span class="sc">+</span> <span class="fu">sum</span>(</span>
+<span id="cb172-67"><a href="#cb172-67" aria-hidden="true" tabindex="-1"></a>      logicalMat[i_3 <span class="sc">+</span> (j_3 <span class="sc">-</span> <span class="dv">1</span>L) <span class="sc">*</span> nrows] <span class="sc">&amp;</span></span>
+<span id="cb172-68"><a href="#cb172-68" aria-hidden="true" tabindex="-1"></a>      logicalMat[i_4 <span class="sc">+</span> (j_4 <span class="sc">-</span> <span class="dv">1</span>L) <span class="sc">*</span> nrows]</span>
+<span id="cb172-69"><a href="#cb172-69" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb172-70"><a href="#cb172-70" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb173"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb173-1"><a href="#cb173-1" aria-hidden="true" tabindex="-1"></a>microbenchmark<span class="sc">::</span><span class="fu">microbenchmark</span>(</span>
@@ -2828,8 +2827,8 @@ x_{5} &amp;= 5 - 6 \mod{6} = 5
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: milliseconds
         expr     min      lq     mean   median      uq      max neval
- solution_01 41.2117 42.5278 43.14458 43.11610 43.6854  45.5057    50
- solution_02 41.5415 41.9646 46.38250 42.52945 43.4185 134.9746    50</code></pre>
+ solution_01 41.8839 42.8689 47.01993 43.47410 44.2112 133.9452    50
+ solution_02 41.8034 42.1615 42.78999 42.48985 43.1093  45.3539    50</code></pre>
 </div>
 </div>
 <p>I think both of these solutions are slower than I would like, but solution usually <code>02</code> seems to be the fastest.</p>
