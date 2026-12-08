@@ -14,6 +14,7 @@ quarto::check_newer_version()
 
 
 
+
 # 1. Packages, Location, & Options ----
 
 ## 1.1 Packages ----
@@ -38,15 +39,20 @@ logger::log_threshold(TRACE)
 
 
 
+
 # 2. Functions ----
 
-# Function to load the input data for the day from the local directory Inputs/.
+# Function to download the input for the day from adventofcode.com/ and save it
+# in the local Inputs/ directory as a .txt file.
 # 
 # If the data does not exist locally the function will attempt to download it
 # and save it in the appropriate folder. This requires saving a copy of the
 # adventofcode.com session cookie in your .Renviron - see README for more
 # details.
-get_input <- function(year = NULL, day = NULL, cookie = Sys.getenv("AdventOfCode_COOKIE"), user_agent = Sys.getenv("AdventOfCode_USER_AGENT")) {
+get_input <- function(year = NULL,
+                      day = NULL,
+                      cookie = Sys.getenv("AdventOfCode_COOKIE"),
+                      user_agent = Sys.getenv("AdventOfCode_USER_AGENT")) {
   
   # Arguments year and day should both be integer-ish.
   coll <- checkmate::makeAssertCollection()
@@ -54,30 +60,25 @@ get_input <- function(year = NULL, day = NULL, cookie = Sys.getenv("AdventOfCode
   checkmate::assertInt(x = day, lower = 1, upper = 25, null.ok = FALSE, coerce = FALSE, add = coll)
   checkmate::reportAssertions(collection = coll)
   
-  
   # Format strings for the year and day.
-  daystr <- sprintf(fmt = "%02d", day)
-  yearstr <- sprintf(fmt = "%04d", year)
+  day_str <- sprintf(fmt = "%02d", day)
+  year_str <- sprintf(fmt = "%04d", year)
   
   # Format file name and path.
-  input_name <- paste0(yearstr, "_", daystr, "_input.txt")
-  input_path <- here::here("Inputs", yearstr, input_name)
+  input_name <- paste0(year_str, "_", day_str, "_input.txt")
+  input_path <- here::here("Inputs", input_name)
   
-  
-  # If the input is not saved locally, we need to attempt to download it.
   if (!file.exists(input_path)) {
     
     # Check that there's an AOC cookie and User Agent. These should be at least
-    # 10 characters long I think?
+    # ~10 characters long I think?
     coll <- checkmate::makeAssertCollection()
     checkmate::assertCharacter(x = cookie, min.chars = 10, len = 1, null.ok = FALSE, add = coll)
     checkmate::assertCharacter(x = user_agent, min.chars = 10, len = 1, null.ok = FALSE, add = coll)
     checkmate::reportAssertions(collection = coll)
     
-    
     # Format for the input URL.
     input_url <- paste0("https://adventofcode.com/", as.integer(year), "/day/", as.integer(day), "/input")
-    
     
     # Download the input. This will throw an error if the page 404's.
     logger::log_debug("Downloading puzzle input for {year} day {day}...")
@@ -89,68 +90,57 @@ get_input <- function(year = NULL, day = NULL, cookie = Sys.getenv("AdventOfCode
       httr2::resp_body_string()
     logger::log_debug("Puzzle input for {year} day {day} downloaded. Saving to file...")
     
-    
     # We make sure a directory to save the input in exists.
     # Turn off warnings as these appear if the directory already exists.
     dir.create(path = here::here("Inputs"), showWarnings = FALSE)
-    dir.create(path = here::here("Inputs", yearstr), showWarnings = FALSE)
-    
     
     # Write the string to the file.
     local_txt_con <- file(input_path)
     writeLines(text = input_string, con = local_txt_con, sep = "")
     close(local_txt_con)
     
-    
     logger::log_debug("Puzzle input for {year} day {day} saved to: {input_path}")
   }
-  
-  # Load the file from the local directory.
-  # Turn off warnings about "incomplete final line found".
-  input <- readLines(input_path, warn = FALSE)
-  
-  return(input)
+  return(invisible(NULL))
 }
 
 
-
-
-# A small function to format the units output for microbenchmark results.
-fmt_microbenchmark_unit <- function(unit) {
-  dplyr::case_when(
+# Format the results from a microbenchmark object to strings.
+get_benchmark_res <- function(bench) {
+  
+  bench <- bench |> summary()
+  time <- bench$mean[1]
+  
+  unit <- attr(bench, "unit")
+  unit_fmt <- dplyr::case_when(
     unit == "nanoseconds" ~ "ns",
     unit == "microseconds" ~ "\U00B5s",
     unit == "milliseconds" ~ "ms",
     unit == "seconds" ~ "s",
     .default = unit
   )
-}
-
-# A small function to format the time strings for microbenchmark results.
-fmt_microbenchmark_strings <- function(benchmark) {
-  unit <- attr(benchmark, "unit")
   
-  p1_soln <- benchmark$mean[1] |> sprintf(fmt = "%.3g")
-  p1_soln_sec <- dplyr::case_when(
-    unit == "nanoseconds" ~ benchmark$mean[1]/1000000000,
-    unit == "microseconds" ~ benchmark$mean[1]/1000000,
-    unit == "milliseconds" ~ benchmark$mean[1]/1000,
-    unit == "seconds" ~ benchmark$mean[1],
-    .default = benchmark$mean[1]
-  ) |> sprintf(fmt = "%.1g")
-
-  p2_soln <- benchmark$mean[2] |> sprintf(fmt = "%.3g")
-  p2_soln_sec <- dplyr::case_when(
-    unit == "nanoseconds" ~ benchmark$mean[2]/1000000000,
-    unit == "microseconds" ~ benchmark$mean[2]/1000000,
-    unit == "milliseconds" ~ benchmark$mean[2]/1000,
-    unit == "seconds" ~ benchmark$mean[2],
-    .default = benchmark$mean[2]
-  ) |> sprintf(fmt = "%.1g")
+  time_fmt <- time |> janitor::round_half_up()
+  time_sec_fmt <- dplyr::case_when(
+    unit == "nanoseconds" ~ signif(time_fmt, digits = 1)/1000000000,
+    unit == "microseconds" ~ signif(time_fmt, digits = 1)/1000000,
+    unit == "milliseconds" ~ signif(time_fmt, digits = 1)/1000,
+    unit == "seconds" ~ signif(time_fmt, digits = 1),
+    .default = signif(time_fmt, digits = 1)
+  ) |> format(scientific = FALSE, trim = TRUE)
   
-  return(c(p1_soln, p1_soln_sec, p2_soln, p2_soln_sec))
+  return(c(time_fmt, unit_fmt, time_sec_fmt))
 }
 
 
+# Show microbenchmark results in a page.
+cat_benchmark_res <- function(total_bench) {
+  values <- get_benchmark_res(total_bench)
+  
+  text <- paste0(values[1], " ", values[2])
+  if (values[2] != "s") {
+    text <- paste0(text, " (~", values[3], " s)")
+  }
 
-
+  cat(text)
+}

@@ -2,32 +2,47 @@
 title: "2026"
 execute:
   freeze: false
+  # Chunks are :
+  #   - evaluated by default
+  #   - not shown by default
+  #   - output hidden by default
+  #   - show their warnings by default
+  #   - show their errors by default
   eval: true
   echo: false
   output: false
-  warning: false
-  error: false
+  warning: true
+  error: true
 ---
+
+```{r}
+#| eval: false
+#| warning: false
+#| error: false
+
+#TODO: Once this year is complete: Delete freeze in the yaml header on this page.
+#TODO: Once this year is complete: Change the number of times the day 3 solutions are benchmarked to 1000L.
+```
 
 ::: {.panel-tabset .tabs-12}
 
 # Day 1
 
-{{< include 2026/_2026_01.qmd >}}
+{{< include 2026/day-01/_2026_01.qmd >}}
 
 
 
 
 # Day 2
 
-{{< include 2026/_2026_02.qmd >}}
+{{< include 2026/day-02/_2026_02.qmd >}}
 
 
 
 
 # Day 3
 
-{{< include 2026/_2026_03.qmd >}}
+{{< include 2026/day-03/_2026_03.qmd >}}
 
 
 

@@ -4,7 +4,7 @@
 
 <!-- badge colours:
                  red:  <25%  / <13  /  <6
-             organge:   25%+ /  13+ /   6+
+              orange:   25%+ /  13+ /   6+
           lightgreen:   50%+ /  25+ /  12+
                green:   75%+ /  38+ /  18+
                 gold:  100%  /  50  /  24
@@ -32,7 +32,7 @@ Stuff to explain:
 
 `.Rprofile` stuff
 - The project uses `renv`
-- Some libraries are loaded in the `.Rprofile`
+- Some libraries are loaded in the `.Rprofile` - which ones?
 - Some other options and preferences are set in the `.Rprofile`
 - The `get_input` function in `.Rprofile` loads the input from `Inputs/` (not tracked with git), and will download it if it's not saved locally. Need to explain how to set session cookies for this function.
 
@@ -43,15 +43,18 @@ Quarto stuff
 
 
 Workflow/folders/year pages
-- For a new year of puzzles: add a folder, add a page, add a link in the navbar, etc.
+- For a new year of puzzles: add a folder, add a page, add a link in the navbar (in _quarto.yml), etc.
+- Add a thing that can download all the inputs to .Rprofile?
 
 Rendering
 - Can be rendered with "Render Website" in the Build tab, can run the `quarto::quarto_render()` command in the console, or can run `quarto render` in the terminal.
 - Rendered to `docs/`
+- How freeze works - need to remember to freeze a year page once all puzzles are done/stop working on it. After that it needs to be re-rendered manually with `quarto render 20YY.qmd`
 
 
 Publishing
 - Will eventually be published with GitHub pages on my personal site.
+- Add a page explaining the benchmarks
 
 
 

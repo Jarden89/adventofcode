@@ -1,0 +1,8 @@
+# Solution 03
+input_df <- data.frame(ids = here::here("Inputs", "2026_01_input.txt") |> readLines(), stringsAsFactors = TRUE) |>
+  dplyr::count(ids) |>
+  dplyr::arrange(n) |>
+  tail(3) |>
+  dplyr::mutate(ids = ids |> as.character() |> as.integer())
+
+prod(input_df$ids)

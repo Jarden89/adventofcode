@@ -1,0 +1,405 @@
+<!-- Chunks are : -->
+<!--   - evaluated by default -->
+<!--   - not shown by default -->
+<!--   - output hidden by default -->
+<!--   - show their warnings by default -->
+<!--   - show their errors by default -->
+
+<!-- ```{r Default Chunk Settings} -->
+<!-- #| eval: true -->
+<!-- #| echo: false -->
+<!-- #| output: false -->
+<!-- #| warning: true -->
+<!-- #| error: true -->
+<!-- #| code-fold: false -->
+<!-- #| code-summary:  -->
+<!-- ``` -->
+
+## Dusty Shed
+
+If you've not attempted this puzzle yet, do so [here](https://adventofcode.com/2026/day/1).
+
+```{r}
+get_input(2026, 1)
+```
+
+
+
+
+
+::: {.callout-note .no-style appearance=minimal collapse=true title="Click to see solutions"}
+
+### Part 1
+
+```{r}
+#| file: !expr here::here("2026", "day-01", "1.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| output: asis
+
+microbenchmark::microbenchmark(
+  source(here::here("2026", "day-01", "1.R")),
+  times = 1000L
+) |> cat_benchmark_res()
+```
+
+### Part 2
+
+```{r}
+#| file: !expr here::here("2026", "day-01", "2.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| output: asis
+
+microbenchmark::microbenchmark(
+  source(here::here("2026", "day-01", "2.R")),
+  times = 1000L
+) |> cat_benchmark_res()
+```
+
+:::
+
+
+
+
+
+::: {.callout-note .no-style appearance=minimal collapse=true title="Click to see discussion"}
+
+### Part 1 Tinkering
+
+The first thing I'm wondering is how many containers there are, and how many unique IDs we have.
+
+```{r}
+#| echo: true
+#| output: true
+
+input <- here::here("Inputs", "2026_01_input.txt") |> readLines()
+input |> unique() |> length()
+input |> length()
+```
+
+So we have 500 unique IDs and need to count how often each appears in a vector of 2012 values. Both of these numbers are actually a lot lower than I expected.
+
+We could make a data frame, then use `dplyr::mutate` and `stringr::str_count` to count the number of times each appears in the input? Feels like a slow and naive approach but probably unlikely to get the incorrect answer. Let's try it with the sample input first.
+
+```{r Load Sample}
+#| echo: true
+#| output: true
+#| code-fold: true
+#| code-summary: Load Sample
+
+sample <- c(
+  "57",
+  "57",
+  "55",
+  "57",
+  "76",
+  "78",
+  "57",
+  "45",
+  "43",
+  "78",
+  "43",
+  "76",
+  "43",
+  "78",
+  "57",
+  "45",
+  "57",
+  "76",
+  "43",
+  "43",
+  "76"
+)
+```
+
+```{r}
+#| echo: true
+#| output: true
+
+sample_test <- data.frame(ids = sample |> unique()) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(count = sum(stringr::str_count(sample, as.character(ids)))) |>
+  dplyr::arrange(desc(count)) |>
+  dplyr::mutate(ids = as.integer(ids))
+
+sample_test$ids[1] * sample_test$ids[2] * sample_test$ids[3]
+```
+
+This is an okay starting point, and gives us an initial solution to part 1:
+
+```{r}
+#| file: !expr here::here("2026", "day-01", "1-01.R")
+#| eval: false
+#| echo: true
+```
+
+But I'm pretty sure there are better ways to do this...
+
+Maybe we could use [factors](https://r4ds.hadley.nz/factors.html) seeing as `readLines` reads the input as characters.
+
+```{r}
+#| echo: true
+#| output: true
+
+sample_test <- data.frame(ids = sample, stringsAsFactors = TRUE) |>
+  dplyr::count(ids) |>
+  dplyr::arrange(desc(n)) |>
+  dplyr::mutate(ids = ids |> as.character() |> as.integer())
+
+sample_test$ids[1] * sample_test$ids[2] * sample_test$ids[3]
+```
+
+This feels a bit better seeing as we're not doing `rowwise` operations.
+
+Also I just remembered that `head`, `tail`, and `prod` exist.
+
+```{r}
+#| echo: true
+#| output: true
+
+sample_test <- data.frame(ids = sample, stringsAsFactors = TRUE) |>
+  dplyr::count(ids) |>
+  dplyr::arrange(desc(n)) |>
+  head(3) |>
+  dplyr::mutate(ids = ids |> as.character() |> as.integer())
+
+prod(sample_test$ids)
+```
+
+Now it feels like we're getting somewhere. This gives us a second solution to part 1:
+
+```{r}
+#| file: !expr here::here("2026", "day-01", "1-02.R")
+#| eval: false
+#| echo: true
+```
+
+Although I wonder if just using `dplyr::arrange` and `tail` would be faster, so this gives us solution `03`:
+
+```{r}
+#| file: !expr here::here("2026", "day-01", "1-03.R")
+#| eval: false
+#| echo: true
+```
+
+I think that the `table` function can also be used to count frequency of factors? We probably don't even need to construct a data frame actually...
+
+```{r}
+#| echo: true
+#| output: true
+
+sample |>
+  table() |>
+  sort()
+```
+
+Ooh this is probably much more efficient. In this case we can just use `table` on the input, but we need to take the `names` when calculating our answer. I assume that we want to use `tail`/`head` as soon as possible when doing this, which is going to be immediately after sorting. Unfortunately we have to convert to integer before using `prod` - was kind of hoping that coercion might work in our favour here.
+
+```{r}
+#| echo: true
+#| output: true
+
+sample |>
+  table() |>
+  sort() |>
+  tail(3) |>
+  names() |>
+  as.integer() |>
+  prod()
+```
+
+This actually gives us two more solutions, as I'm curious if there's any difference between `as.integer()` and `as.numeric()`.
+
+```{r}
+#| file: !expr here::here("2026", "day-01", "1-04.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| file: !expr here::here("2026", "day-01", "1-05.R")
+#| eval: false
+#| echo: true
+```
+
+Now for the fun reveal: was my first solution actually the quickest?
+
+```{r}
+#| echo: true
+#| output: true
+
+microbenchmark::microbenchmark(
+  solution_01 = source(here::here("2026", "day-01", "1-01.R")),
+  solution_02 = source(here::here("2026", "day-01", "1-02.R")),
+  solution_03 = source(here::here("2026", "day-01", "1-03.R")),
+  solution_04 = source(here::here("2026", "day-01", "1-04.R")),
+  solution_05 = source(here::here("2026", "day-01", "1-05.R")),
+  times = 100L
+)
+```
+
+Luckily we seem to have managed to improve at every step! I'm surprised that `as.numeric` is faster than `as.integer` - even though the differences are small (these solutions are actually close enough that it's possible either of them will be quickest when this page is rendered).
+
+I also want to check whether or not `scan` is faster than `readLines` for reading the input. I'm pretty sure that `readLines` is quite well optimised, but it's worth checking. I'm also curious to know how much of the time is taken up parsing the input. Either way we have a new solution to benchmark.
+
+```{r}
+#| file: !expr here::here("2026", "day-01", "1-06.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| echo: true
+#| output: true
+
+input_path <- here::here("Inputs", "2026_01_input.txt")
+
+microbenchmark::microbenchmark(
+  scan =  scan(input_path, quiet = TRUE),
+  readLines = readLines(input_path),
+  solution_05 = source(here::here("2026", "day-01", "1-05.R")),
+  solution_06 = source(here::here("2026", "day-01", "1-06.R")),
+  times = 100L
+)
+```
+
+These results are kind of perplexing to me - I don't really understand why the solution that uses `scan` (`06`) seems to be so much slower when reading the input with `scan` is *not* that much slower. I suppose it must be the difference between using `table` on a numeric vector versus a character vector?
+
+```{r}
+#| echo: true
+#| output: true
+
+microbenchmark::microbenchmark(
+  scan_table = scan(input_path, quiet = TRUE) |> table(),
+  readLines_table = readLines(input_path) |> table(),
+  solution_05 = source(here::here("2026", "day-01", "1-05.R")),
+  solution_06 = source(here::here("2026", "day-01", "1-06.R")),
+  times = 100L
+)
+```
+
+Okay it's definitely the difference in the `table` call for a character vector versus a numeric vector. The latter seems to be a *lot* slower. Fascinating!
+
+After doing a bit more reading on how `scan` works it looks like we might be able to get some improvements by specifying that the input is a list of integers? I don't think this will help but let's see.
+
+```{r}
+#| file: !expr here::here("2026", "day-01", "1-07.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| echo: true
+#| output: true
+
+microbenchmark::microbenchmark(
+  scan_table = scan(input_path, quiet = TRUE) |> table(),
+  scan_int_table = scan(input_path, what = integer(), quiet = TRUE) |> table(),
+  readLines_table = readLines(input_path) |> table(),
+  solution_05 = source(here::here("2026", "day-01", "1-05.R")),
+  solution_06 = source(here::here("2026", "day-01", "1-06.R")),
+  solution_07 = source(here::here("2026", "day-01", "1-07.R")),
+  times = 100L
+)
+```
+
+A small improvement!
+
+There is a slight catch, however. If any of the IDs in our input have leading zeroes, this might fail. For example, if we have two distinct product IDs of `078` and `78`, these will count as the same product ID in this solution, as they are read to integers. Similarly `0`, `00`, etc. will all count as the same product ID. 
+
+This isn't a problem in the example or in the input that I received, but is worth mentioning.
+
+The other thing I'm wondering is if we can use `tabulate` instead of `table` to improve our result. This solution would look something like this:
+
+```{r}
+#| echo: true
+#| output: true
+
+sample |>
+  as.integer() |>
+  tabulate() |>
+  order() |>
+  tail(3) |>
+  prod()
+```
+
+A solution with this method:
+
+```{r}
+#| file: !expr here::here("2026", "day-01", "1-08.R")
+#| eval: false
+#| echo: true
+```
+
+Let's see how this compares against our other solutions.
+
+```{r}
+#| echo: true
+#| output: true
+
+microbenchmark::microbenchmark(
+  solution_05 = source(here::here("2026", "day-01", "1-05.R")),
+  solution_07 = source(here::here("2026", "day-01", "1-07.R")),
+  solution_08 = source(here::here("2026", "day-01", "1-08.R")),
+  times = 100L
+)
+```
+
+This is a technically a faster solution, but there are a few catches. As mentioned before, this won't work if we have two product IDs that are the same when leading zeroes are ignored (e.g. `078` and `78`). This also won't work if `0` is one of the product IDs. If we have `0` as a product ID, we would need to add 1 to the input vector when passing it to `tabulate` (as tabulate only counts the number of appearances of positive integers) and would then need to do something like `prod(tail(ids_sorted, 3) - 1L)` after applying `order` which wouldn't be as clean.
+
+Regardless, this is our fastest solution so I'll keep it for now.
+
+
+
+
+
+### Part 2 Tinkering
+
+We have three solutions for part 2, based on our three best solutions for part 1 (`05`, `07`, and `08`).
+
+For solutions `05` and `07` we just need to change `tail` to `head`.
+
+```{r}
+#| file: !expr here::here("2026", "day-01", "2-01.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| file: !expr here::here("2026", "day-01", "2-02.R")
+#| eval: false
+#| echo: true
+```
+
+However for solution `08` we run in to problems. `tabulate` calculates the occurrences of every integer in a vector from 1 to whatever the maximum value is, and reports 0 for integers that don't appear. When we `order` these values we get a vector of the sorted indexes, starting with all the values that don't appear at all, so we can't simply use `head`, as this would just return `1`, `2`, and `3` (assuming these are not IDs in the input).
+
+There are a few ways to get around this, but one option is to first take the `tail` of the number of unique values in the input.
+
+```{r}
+#| file: !expr here::here("2026", "day-01", "2-03.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| echo: true
+#| output: true
+
+microbenchmark::microbenchmark(
+  solution_01 = source(here::here("2026", "day-01", "2-01.R")),
+  solution_02 = source(here::here("2026", "day-01", "2-02.R")),
+  solution_03 = source(here::here("2026", "day-01", "2-03.R")),
+  times = 100L
+)
+```
+
+This doesn't look as nice but is a faster solution, so we'll stick with it for now.
+
+:::
