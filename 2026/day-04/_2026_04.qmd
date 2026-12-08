@@ -1,0 +1,157 @@
+<!-- Chunks are : -->
+<!--   - evaluated by default -->
+<!--   - not shown by default -->
+<!--   - output hidden by default -->
+<!--   - show their warnings by default -->
+<!--   - show their errors by default -->
+
+<!-- ```{r Default Chunk Settings} -->
+<!-- #| eval: true -->
+<!-- #| echo: false -->
+<!-- #| output: false -->
+<!-- #| warning: true -->
+<!-- #| error: true -->
+<!-- #| code-fold: false -->
+<!-- #| code-summary:  -->
+<!-- ``` -->
+
+## Perilous Pier
+
+If you've not attempted this puzzle yet, do so [here](https://adventofcode.com/2026/day/4).
+
+```{r}
+get_input(2026, 4)
+```
+
+
+
+
+
+### Part 1 Tinkering
+
+I'm already scared about what part 2 might want me to do...
+
+```{r}
+#| echo: true
+#| output: true
+
+input <- here::here("Inputs", "2026_04_input.txt") |>
+  readLines()
+
+length(input)
+```
+
+Okay so we have 4,006 barcodes to process, and want to get a value for each of them, then sum those values.
+
+My first thought is that we essentially want to split each string in to every second character and see if all characters in each side are either the same or `?`. If this is the case, we should return 2. If this is not the case, we want to split the string in to every third character and do the same. We will need to keep doing this process until we get an answer.
+
+Let's have a go with the sample input.
+
+```{r}
+#| echo: true
+#| output: true
+
+sample_01 <- c(
+  "rgbrgbrgbr",
+  "?rv",
+  "o??v???y",
+  "??bg?v??",
+  "??b?????",
+  "???"
+)
+
+barcode_min <- function(input, damaged_int = charToRaw("?") |> as.integer()) {
+  barcode <- input |> charToRaw() |> as.integer()
+  barcode_len <- length(barcode)
+  
+  # If all values in the barcode are `?` or a single other character, we can
+  # return 1.
+  if (sum((barcode |> unique()) != damaged_int) <= 1) {
+    return(1L)
+  }
+  
+  # Otherwis, if the length of the barcode is 2, we can return 2.
+  if (barcode_len == 2L) {
+    return(2L)
+  }
+  
+  # Otherwise we iterate over the length of the barcode.
+  # We skip the last iteration, and will return the length of the barcode if no
+  # smaller solution has been found.
+  for (l in seq.int(from = 2L, to = (barcode_len - 1L), by = 1L)) {
+    
+    barcode_data <- barcode
+    
+    # If the barcode cannot be easily split in to `l` columns, we need to add
+    # in some number of the damaged character value.
+    len_missing <- barcode_len %% l
+    if (len_missing != 0) {
+      barcode_data <- c(barcode_data, rep.int(damaged_int, l - len_missing))
+    }
+    
+    # Construct a matrix, then check if all columns contain a single type of
+    # character (ignoring values for the damaged character).
+    res <- matrix(
+      data = barcode_data,
+      ncol = l,
+      byrow = TRUE
+    ) |>
+      apply(2, \(x) sum((x |> unique()) != damaged_int) <=1) |>
+      all()
+      
+    if (res) return(l)
+  }
+  
+  return(barcode_len)
+}
+
+barcode_min(sample_01[1], damaged_int = damaged) # expect 3
+barcode_min(sample_01[2], damaged_int = damaged) # expect 2
+barcode_min(sample_01[3], damaged_int = damaged) # expect 5
+barcode_min(sample_01[4], damaged_int = damaged) # expect 4
+barcode_min(sample_01[5], damaged_int = damaged) # expect 1
+barcode_min(sample_01[6], damaged_int = damaged) # expect 1
+sapply(sample_01, barcode_min, damaged_int = damaged) |> sum() # expect 16
+```
+
+This is a reasonable enough solution (`01`), and gives us the correct answer, but I'm wondering if we can improve it.
+
+```{r}
+#| file: !expr here::here("2026", "day-04", "1-01.R")
+#| eval: false
+#| echo: true
+```
+
+
+
+
+### Other Tinkering
+
+We need to get the length of each barcode. Is using `nchar` on the original string faster than using `length` on the integer representation?
+
+```{r}
+#| echo: true
+#| output: true
+
+test_input <- sample_01[1]
+test_barcode <- test_input |> charToRaw() |> as.integer()
+
+microbenchmark::microbenchmark(
+  nchar = nchar(test_input),
+  length = length(test_barcode),
+  times = 100L
+)
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
