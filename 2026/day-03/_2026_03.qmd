@@ -42,7 +42,7 @@ get_input(2026, 3)
 
 microbenchmark::microbenchmark(
   source(here::here("2026", "day-03", "1.R")),
-  times = 1000L
+  times = 50L
 ) |> cat_benchmark_res()
 ```
 
@@ -59,7 +59,7 @@ microbenchmark::microbenchmark(
 
 microbenchmark::microbenchmark(
   source(here::here("2026", "day-03", "2.R")),
-  times = 1000L
+  times = 50L
 ) |> cat_benchmark_res()
 ```
 
