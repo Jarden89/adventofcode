@@ -224,7 +224,7 @@ window.Quarto = {
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tail</span>(<span class="dv">3</span>) <span class="sc">|&gt;</span></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">prod</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>685 µs (~0.0007 s)</p>
+<p>670 µs (~0.0007 s)</p>
 </section>
 <section id="part-2" class="level3">
 <h3 class="anchored" data-anchor-id="part-2">Part 2</h3>
@@ -239,7 +239,7 @@ window.Quarto = {
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">3</span>) <span class="sc">|&gt;</span></span>
 <span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">prod</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>711 µs (~0.0007 s)</p>
+<p>678 µs (~0.0007 s)</p>
 </section>
 </div>
 </div>
@@ -433,12 +433,12 @@ window.Quarto = {
 <span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: milliseconds
-        expr       min        lq      mean    median        uq       max neval
- solution_01 43.493501 43.933801 44.937899 44.289751 44.988951 88.865102   100
- solution_02  5.212101  5.321301  5.464837  5.356751  5.429851  6.442202   100
- solution_03  5.225000  5.321751  5.487771  5.377152  5.453802  6.568302   100
- solution_04  1.293900  1.365701  1.429051  1.411450  1.441302  2.418201   100
- solution_05  1.289801  1.370851  1.445358  1.423001  1.466701  2.790501   100</code></pre>
+        expr     min       lq      mean   median       uq     max neval
+ solution_01 44.0022 44.34520 45.374189 44.59115 45.41685 91.5835   100
+ solution_02  5.1617  5.24890  5.385023  5.28700  5.35610  6.5537   100
+ solution_03  5.1986  5.26115  5.450940  5.30340  5.37515  6.7750   100
+ solution_04  1.3161  1.36170  1.419776  1.42350  1.44105  2.3183   100
+ solution_05  1.2967  1.35100  1.420996  1.41895  1.43795  2.4689   100</code></pre>
 </div>
 </div>
 <p>Luckily we seem to have managed to improve at every step! I’m surprised that <code>as.numeric</code> is faster than <code>as.integer</code> - even though the differences are small (these solutions are actually close enough that it’s possible either of them will be quickest when this page is rendered).</p>
@@ -466,11 +466,11 @@ window.Quarto = {
 <span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: microseconds
-        expr      min        lq      mean    median        uq      max neval
-        scan  167.901  184.2010  210.2010  205.6505  222.6005  364.901   100
-   readLines  101.601  117.9005  134.7889  130.2515  147.0510  243.101   100
- solution_05 1260.601 1314.8510 1390.0700 1335.7500 1423.5510 2508.500   100
- solution_06 2212.001 2266.5515 2334.4259 2339.3010 2366.6010 2820.501   100</code></pre>
+        expr    min      lq     mean  median      uq    max neval
+        scan  168.0  181.95  202.802  201.40  213.85  321.8   100
+   readLines  101.4  109.35  129.544  127.65  147.15  212.1   100
+ solution_05 1295.2 1322.10 1376.631 1340.35 1370.60 2940.5   100
+ solution_06 2228.2 2271.90 2330.839 2293.20 2361.75 3557.9   100</code></pre>
 </div>
 </div>
 <p>These results are kind of perplexing to me - I don’t really understand why the solution that uses <code>scan</code> (<code>06</code>) seems to be so much slower when reading the input with <code>scan</code> is <em>not</em> that much slower. I suppose it must be the difference between using <code>table</code> on a numeric vector versus a character vector?</p>
@@ -484,11 +484,11 @@ window.Quarto = {
 <span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: microseconds
-            expr      min        lq     mean   median        uq      max neval
-      scan_table 1628.401 1659.4010 1706.481 1677.651 1755.0010 1983.800   100
- readLines_table  688.601  716.9505  748.715  730.650  762.2515  883.401   100
-     solution_05 1269.201 1307.8010 1375.463 1347.751 1416.1510 2563.800   100
-     solution_06 2224.101 2257.8505 2335.377 2328.202 2366.5020 3691.202   100</code></pre>
+            expr    min      lq     mean  median      uq    max neval
+      scan_table 1610.5 1641.05 1656.259 1657.10 1668.70 1727.0   100
+ readLines_table  692.6  710.35  736.044  730.60  742.05 1094.1   100
+     solution_05 1287.3 1304.95 1329.920 1322.60 1338.45 1648.2   100
+     solution_06 2208.4 2237.60 2289.029 2252.85 2275.50 3723.1   100</code></pre>
 </div>
 </div>
 <p>Okay it’s definitely the difference in the <code>table</code> call for a character vector versus a numeric vector. The latter seems to be a <em>lot</em> slower. Fascinating!</p>
@@ -516,13 +516,13 @@ window.Quarto = {
 <span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: microseconds
-            expr      min       lq      mean    median        uq      max neval
-      scan_table 1629.902 1665.251 1709.2661 1684.0520 1745.3010 2346.900   100
-  scan_int_table  274.301  296.251  318.3810  311.6510  334.1015  463.102   100
- readLines_table  693.701  714.351  760.3319  734.6005  767.8010 1911.200   100
-     solution_05 1257.700 1301.251 1384.3359 1333.6510 1394.9010 2668.401   100
-     solution_06 2209.501 2266.601 2318.2660 2322.1505 2366.2510 2467.302   100
-     solution_07  882.002  915.901  957.2650  939.8505  987.7010 1172.801   100</code></pre>
+            expr    min      lq     mean  median      uq    max neval
+      scan_table 1615.4 1651.50 1670.756 1666.65 1686.90 1830.7   100
+  scan_int_table  280.0  297.05  311.161  312.55  317.90  393.3   100
+ readLines_table  687.9  719.20  745.227  738.90  757.60 1091.3   100
+     solution_05 1279.6 1306.25 1373.803 1325.45 1358.65 2950.0   100
+     solution_06 2212.8 2241.50 2264.779 2258.80 2281.25 2418.7   100
+     solution_07  876.9  907.65  935.137  929.85  946.35 1302.6   100</code></pre>
 </div>
 </div>
 <p>A small improvement!</p>
@@ -560,10 +560,10 @@ window.Quarto = {
 <span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: microseconds
-        expr      min        lq      mean    median       uq      max neval
- solution_05 1240.100 1273.1505 1325.9630 1298.5510 1338.001 2317.401   100
- solution_07  848.601  884.1515  927.8851  905.2015  933.551 2020.900   100
- solution_08  633.701  663.5505  694.7238  682.6015  706.151 1346.801   100</code></pre>
+        expr    min      lq     mean  median      uq    max neval
+ solution_05 1258.5 1308.75 1348.912 1339.45 1371.20 1781.5   100
+ solution_07  857.6  904.55  947.472  934.40  961.25 1889.2   100
+ solution_08  638.6  669.85  728.034  687.80  718.70 1850.2   100</code></pre>
 </div>
 </div>
 <p>This is a technically a faster solution, but there are a few catches. As mentioned before, this won’t work if we have two product IDs that are the same when leading zeroes are ignored (e.g.&nbsp;<code>078</code> and <code>78</code>). This also won’t work if <code>0</code> is one of the product IDs. If we have <code>0</code> as a product ID, we would need to add 1 to the input vector when passing it to <code>tabulate</code> (as tabulate only counts the number of appearances of positive integers) and would then need to do something like <code>prod(tail(ids_sorted, 3) - 1L)</code> after applying <code>order</code> which wouldn’t be as clean.</p>
@@ -618,10 +618,10 @@ window.Quarto = {
 <span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: microseconds
-        expr      min        lq      mean   median       uq      max neval
- solution_01 1253.601 1273.8010 1334.7659 1306.600 1331.851 2814.201   100
- solution_02  856.600  883.9010  930.2170  911.551  942.101 2090.601   100
- solution_03  675.701  706.0515  732.2601  722.451  752.801  971.601   100</code></pre>
+        expr    min      lq     mean  median      uq    max neval
+ solution_01 1270.9 1292.40 1326.375 1305.00 1320.20 2566.8   100
+ solution_02  870.3  884.85  918.505  894.45  905.05 2004.2   100
+ solution_03  676.2  699.25  713.589  710.95  720.10  869.7   100</code></pre>
 </div>
 </div>
 <p>This doesn’t look as nice but is a faster solution, so we’ll stick with it for now.</p>
@@ -678,7 +678,7 @@ window.Quarto = {
 <span id="cb43-11"><a href="#cb43-11" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb43-12"><a href="#cb43-12" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(res) <span class="sc">+</span> <span class="dv">6</span>L <span class="sc">*</span> <span class="fu">sum</span>(res <span class="sc">==</span> <span class="dv">0</span>L)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>625 µs (~0.0006 s)</p>
+<p>628 µs (~0.0006 s)</p>
 </section>
 <section id="part-2-1" class="level3">
 <h3 class="anchored" data-anchor-id="part-2-1">Part 2</h3>
@@ -697,7 +697,7 @@ window.Quarto = {
 <span id="cb44-12"><a href="#cb44-12" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb44-13"><a href="#cb44-13" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(res) <span class="sc">+</span> <span class="dv">6</span>L <span class="sc">*</span> <span class="fu">sum</span>(res <span class="sc">==</span> <span class="dv">0</span>L) <span class="sc">+</span> <span class="dv">6</span>L <span class="sc">*</span> <span class="fu">sum</span>(pos <span class="sc">==</span> <span class="dv">1</span>L)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>653 µs (~0.0007 s)</p>
+<p>674 µs (~0.0007 s)</p>
 </section>
 </div>
 </div>
@@ -969,12 +969,9 @@ x_{5} &amp;= 5 - 6 \mod{6} = 5
 <span id="cb74-19"><a href="#cb74-19" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: microseconds
-                  expr     min       lq     mean   median      uq      max
- without_preprocessing 228.002 233.3005 261.7461 239.1510 247.551 1674.300
-    with_preprocessing 228.001 233.9005 261.2919 239.7015 247.551 1600.701
- neval
-   100
-   100</code></pre>
+                  expr   min     lq    mean median     uq    max neval
+ without_preprocessing 229.3 233.85 256.390 237.55 241.05 1692.4   100
+    with_preprocessing 228.4 232.75 253.834 235.45 240.35 1681.6   100</code></pre>
 </div>
 </div>
 <p>When I render this site it’s a coin flip as to which is faster, so we’ll just keep the <code>lookup</code> length at <code>256</code>.</p>
@@ -1029,10 +1026,10 @@ x_{5} &amp;= 5 - 6 \mod{6} = 5
 <span id="cb76-35"><a href="#cb76-35" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: microseconds
-       expr    min     lq     mean median      uq      max neval
-     lookup  2.302  2.501 16.17106  2.602  2.8010 1318.001   100
- lookup_int  2.400  2.600 14.98804  2.651  2.7015 1231.901   100
-       keys 21.301 22.200 37.15392 23.451 28.1015 1155.200   100</code></pre>
+       expr  min   lq   mean median    uq    max neval
+     lookup  2.2  2.5 15.861    2.6  2.70 1315.1   100
+ lookup_int  2.3  2.5 15.192    2.6  2.75 1237.2   100
+       keys 21.5 22.3 36.493   24.0 26.70 1153.6   100</code></pre>
 </div>
 </div>
 <p>If we ignore the units then this method is a <em>lot</em> faster!</p>
@@ -1080,11 +1077,11 @@ x_{5} &amp;= 5 - 6 \mod{6} = 5
 <span id="cb80-7"><a href="#cb80-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: microseconds
-        expr     min       lq     mean   median       uq      max neval
- solution_01 613.401 626.5010 657.3231 637.7015 662.0010 1596.600   100
- solution_02 613.101 627.7510 652.9729 639.4005 663.1010 1013.901   100
- solution_03 578.301 593.5515 629.6710 604.4510 624.0515 1533.601   100
- solution_04 568.600 585.5515 615.0601 593.4505 613.8000 1602.801   100</code></pre>
+        expr   min     lq    mean median     uq    max neval
+ solution_01 613.0 622.40 635.122 629.05 637.90  979.9   100
+ solution_02 608.5 621.45 642.176 627.85 636.00 1610.8   100
+ solution_03 581.8 592.40 612.198 598.40 609.90 1529.4   100
+ solution_04 571.6 584.25 607.050 592.25 601.15 1639.6   100</code></pre>
 </div>
 </div>
 <p>Solution <code>04</code> seems to be the fastest - though all of these are very close. The last thing I want to try is to see if there’s any way to improve calculating the <code>res</code> vector. Maybe if we just do some indexing rather than calling <code>diff</code>?</p>
@@ -1114,9 +1111,9 @@ x_{5} &amp;= 5 - 6 \mod{6} = 5
 <span id="cb83-5"><a href="#cb83-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: microseconds
-        expr     min      lq     mean   median       uq      max neval
- solution_04 565.501 576.751 605.7330 582.4010 589.8005 1541.402   100
- solution_05 561.600 572.701 618.5561 578.4515 586.0510 4096.301   100</code></pre>
+        expr   min     lq    mean median    uq    max neval
+ solution_04 579.2 592.45 612.543 597.40 605.8 1568.7   100
+ solution_05 574.6 586.25 648.190 591.05 607.1 4124.6   100</code></pre>
 </div>
 </div>
 <p>This also seems to be a bit of a coin flip…</p>
@@ -1145,9 +1142,9 @@ x_{5} &amp;= 5 - 6 \mod{6} = 5
 <span id="cb86-5"><a href="#cb86-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: microseconds
-        expr     min       lq    mean   median       uq      max neval
- solution_04 566.800 579.2005 612.607 600.2015 622.5505 1019.201   100
- solution_06 559.802 577.2515 633.810 595.7510 628.4505 1666.901   100</code></pre>
+        expr   min     lq    mean median    uq    max neval
+ solution_04 571.7 586.50 622.873 598.55 619.3 1640.5   100
+ solution_06 568.0 578.05 604.617 590.90 603.6 1091.0   100</code></pre>
 </div>
 </div>
 <p>Not surprising that this is slower (it may be faster when this page is rendered), but I thought avoiding negatives for the modulus might improve things. Last one now - lets see if wrapping the code in a function is helping.</p>
@@ -1169,9 +1166,9 @@ x_{5} &amp;= 5 - 6 \mod{6} = 5
 <span id="cb89-5"><a href="#cb89-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: microseconds
-        expr     min       lq     mean   median       uq      max neval
- solution_04 562.901 590.5010 633.6939 607.1010 636.1515 1545.101   100
- solution_07 577.102 603.6515 637.5660 619.8515 647.3505 1449.201   100</code></pre>
+        expr   min     lq    mean median     uq    max neval
+ solution_04 571.9 580.90 603.192  586.1 593.10 1540.1   100
+ solution_07 585.9 594.65 615.540  603.2 610.15 1490.3   100</code></pre>
 </div>
 </div>
 <p>Again, this seems to be a coin flip. That’s probably enough testing for part 1. I’ll probably use the non-functionised version as my solution as it looks a bit cleaner.</p>
@@ -1206,9 +1203,9 @@ x_{5} &amp;= 5 - 6 \mod{6} = 5
 <span id="cb92-7"><a href="#cb92-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: microseconds
-      expr    min      lq     mean median     uq     max neval
-      scan 58.200 58.8015 64.47800 59.201 60.551 202.402   100
- readLines 53.201 54.0010 55.57902 54.700 55.601  74.101   100</code></pre>
+      expr  min   lq   mean median    uq   max neval
+      scan 57.7 58.5 61.386   59.0 59.80 218.0   100
+ readLines 52.9 53.9 55.391   54.3 55.45  72.9   100</code></pre>
 </div>
 </div>
 <p>Yep!</p>
@@ -1641,12 +1638,9 @@ x_{5} &amp;= 5 - 6 \mod{6} = 5
 <span id="cb115-40"><a href="#cb115-40" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: microseconds
-                 expr       min        lq      mean     median        uq
- check_all_squares_v1 22072.401 22507.401 23077.142 22959.4005 23486.551
- check_all_squares_v2    58.702    60.401   120.746    70.8515    72.801
-       max neval
- 25080.402   100
-  5149.001   100</code></pre>
+                 expr     min      lq      mean   median      uq     max neval
+ check_all_squares_v1 21228.4 21610.5 22235.316 22292.05 22642.7 24617.3   100
+ check_all_squares_v2    59.0    60.2   114.347    64.65    70.1  4983.5   100</code></pre>
 </div>
 </div>
 <p>Wow. It turns out that using a sparse matrix was actually slowing down my solution a lot (this version runs on my input in less than 0.1s), so this gives us our first solution that might be worth benchmarking.</p>
@@ -1837,11 +1831,11 @@ x_{5} &amp;= 5 - 6 \mod{6} = 5
 <span id="cb131-7"><a href="#cb131-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: milliseconds
-        expr       min        lq     mean   median      uq      max neval
- solution_01 21.898601 22.145400 22.49250 22.30180 22.5572  27.4674    50
- solution_02 19.423000 21.414201 22.11331 21.92045 22.7035  27.8570    50
- solution_03 17.651200 19.554801 21.85250 19.94945 20.7770 106.2860    50
- solution_04  9.229501  9.709401 11.21895 11.17075 11.7326  16.0745    50</code></pre>
+        expr     min      lq     mean   median      uq      max neval
+ solution_01 21.6902 22.0645 22.24048 22.17110 22.3929  23.7423    50
+ solution_02 19.4582 21.5165 22.05286 22.11085 22.4706  25.6571    50
+ solution_03 17.8578 19.6617 22.04169 20.19625 20.4728 113.4627    50
+ solution_04  9.0240  9.2443 10.57221 10.24290 11.3458  17.8143    50</code></pre>
 </div>
 </div>
 <p>Looks like solution <code>04</code> is our best option so far. I think this is probably as fast as we can get this method to be, but I really don’t like checking every single square. I think my current implementation is probably quite good, but I’m curious if we can do better.</p>
@@ -1963,9 +1957,9 @@ x_{5} &amp;= 5 - 6 \mod{6} = 5
 <span id="cb144-5"><a href="#cb144-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: milliseconds
-        expr       min      lq     mean   median      uq      max neval
- solution_04  9.392701  9.7430 10.76086 10.60795 11.0796  16.1896    50
- solution_05 20.345601 21.4449 23.63878 21.71110 22.2160 112.0827    50</code></pre>
+        expr     min      lq     mean  median      uq      max neval
+ solution_04  9.0487  9.2890 10.18536 10.1725 10.3966  13.5015    50
+ solution_05 19.8854 20.7862 22.80621 21.0108 21.2741 110.7310    50</code></pre>
 </div>
 </div>
 <p>Somewhat unsurprisingly this naive implementation is slower than the solution that checks all possible squares, but I think we can speed it up in a couple of ways.</p>
@@ -2101,10 +2095,10 @@ x_{5} &amp;= 5 - 6 \mod{6} = 5
 <span id="cb159-6"><a href="#cb159-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: milliseconds
-        expr       min        lq      mean    median        uq      max neval
- solution_04  9.330402  9.602701 12.358001 10.491401 10.816100 101.1025    50
- solution_05 20.185901 21.434401 21.733589 21.776901 22.016701  24.7622    50
- solution_06  9.000201  9.230802  9.493445  9.336251  9.541201  11.7934    50</code></pre>
+        expr     min      lq      mean   median      uq      max neval
+ solution_04  9.0151  9.2175 10.160218 10.13060 10.4368  14.0672    50
+ solution_05 19.7001 20.8115 22.942168 21.15295 21.4838 111.7479    50
+ solution_06  8.7386  8.8675  9.014768  8.94100  9.0479  10.2932    50</code></pre>
 </div>
 </div>
 <p>This is slightly quicker! <del>I think that’s enough optimising for part 1, let’s have a look at part 2.</del></p>
@@ -2675,9 +2669,9 @@ x_{5} &amp;= 5 - 6 \mod{6} = 5
 <span id="cb169-8"><a href="#cb169-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: milliseconds
-               expr     min      lq     mean   median      uq      max neval
- check_all_trees_v5 30.1082 30.5312 33.03601 30.82755 31.5923 121.9828    50
- check_all_trees_v6 30.2923 30.5348 34.90933 31.06050 31.8196 128.4315    50</code></pre>
+               expr     min      lq     mean  median      uq      max neval
+ check_all_trees_v5 29.6853 30.3356 34.42408 30.7921 31.4204 122.2982    50
+ check_all_trees_v6 29.7832 30.3051 30.85548 30.5220 31.3746  33.3611    50</code></pre>
 </div>
 </div>
 <p>Let’s benchmark the full solutions and see what we’re working with.</p>
@@ -2833,9 +2827,9 @@ x_{5} &amp;= 5 - 6 \mod{6} = 5
 <span id="cb173-5"><a href="#cb173-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Unit: milliseconds
-        expr     min      lq     mean  median      uq      max neval
- solution_01 42.4043 43.0767 45.67733 43.7069 44.4534 133.6636    50
- solution_02 41.8655 42.7005 44.98906 43.0315 43.9649 132.6808    50</code></pre>
+        expr     min      lq     mean   median      uq      max neval
+ solution_01 41.2117 42.5278 43.14458 43.11610 43.6854  45.5057    50
+ solution_02 41.5415 41.9646 46.38250 42.52945 43.4185 134.9746    50</code></pre>
 </div>
 </div>
 <p>I think both of these solutions are slower than I would like, but solution usually <code>02</code> seems to be the fastest.</p>
