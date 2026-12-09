@@ -1,15 +1,11 @@
 # Solution 01
-barcode_min <- function(input, damaged_int = charToRaw("?") |> as.integer()) {
+barcode_min <- function(input, damaged_int = 63L) {
   barcode <- input |> charToRaw() |> as.integer()
   barcode_len <- length(barcode)
   
-  if (sum((barcode |> unique()) != damaged_int) <= 1) {
-    return(1L)
-  }
+  if (sum((barcode |> unique()) != damaged_int) <= 1) return(1L)
   
-  if (barcode_len == 2L) {
-    return(2L)
-  }
+  if (barcode_len == 2L) return(2L)
   
   for (l in seq.int(from = 2L, to = (barcode_len - 1L), by = 1L)) {
     barcode_data <- barcode
@@ -33,5 +29,7 @@ barcode_min <- function(input, damaged_int = charToRaw("?") |> as.integer()) {
   return(barcode_len)
 }
 
-damaged <- charToRaw("?") |> as.integer()
-sapply(readLines(here::here("Inputs", "2026_04_input.txt")), barcode_min, damaged_int = damaged) |> sum()
+here::here("Inputs", "2026_04_input.txt") |>
+  readLines() |>
+  sapply(barcode_min) |>
+  sum()

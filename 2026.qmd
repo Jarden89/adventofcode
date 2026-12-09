@@ -20,8 +20,8 @@ execute:
 #| warning: false
 #| error: false
 
-#TODO: Once this year is complete: Delete freeze in the yaml header on this page.
-#TODO: Once this year is complete: Change the number of times the day 3 solutions are benchmarked to 1000L.
+# TODO: Once this year is complete: Comment out freeze in the yaml header on this page.
+# TODO: Once this year is complete: Review all microbenchmark times.
 ```
 
 ::: {.panel-tabset .tabs-12}
@@ -49,7 +49,7 @@ execute:
 
 # Day 4
 
-Day 4 placeholder.
+{{< include 2026/day-04/_2026_04.qmd >}}
 
 
 

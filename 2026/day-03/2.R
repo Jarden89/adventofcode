@@ -46,7 +46,7 @@ for (n in seq_len(length(tree_rows))) {
   j_diff <- all_tree_cols - j
   
   valid <- (
-    i_diff > 0L &
+      i_diff > 0L &
       j_diff > 0L &
       i_diff < j &
       i_diff + j_diff <= nrows - i &

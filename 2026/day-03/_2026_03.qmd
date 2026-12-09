@@ -5,15 +5,17 @@
 <!--   - show their warnings by default -->
 <!--   - show their errors by default -->
 
-<!-- ```{r Default Chunk Settings} -->
-<!-- #| eval: true -->
-<!-- #| echo: false -->
-<!-- #| output: false -->
-<!-- #| warning: true -->
-<!-- #| error: true -->
-<!-- #| code-fold: false -->
-<!-- #| code-summary:  -->
-<!-- ``` -->
+<!--
+```{r Default Chunk Settings}
+#| eval: true
+#| echo: false
+#| output: false
+#| warning: true
+#| error: true
+#| code-fold: false
+#| code-summary: NA
+```
+-->
 
 ## Foggy Forest
 

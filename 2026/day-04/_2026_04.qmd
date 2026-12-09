@@ -5,15 +5,17 @@
 <!--   - show their warnings by default -->
 <!--   - show their errors by default -->
 
-<!-- ```{r Default Chunk Settings} -->
-<!-- #| eval: true -->
-<!-- #| echo: false -->
-<!-- #| output: false -->
-<!-- #| warning: true -->
-<!-- #| error: true -->
-<!-- #| code-fold: false -->
-<!-- #| code-summary:  -->
-<!-- ``` -->
+<!--
+```{r Default Chunk Settings}
+#| eval: true
+#| echo: false
+#| output: false
+#| warning: true
+#| error: true
+#| code-fold: false
+#| code-summary: NA
+```
+-->
 
 ## Perilous Pier
 
@@ -26,6 +28,50 @@ get_input(2026, 4)
 
 
 
+
+::: {.callout-note .no-style appearance=minimal collapse=true title="Click to see solutions"}
+
+### Part 1
+
+```{r}
+#| file: !expr here::here("2026", "day-04", "1.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| output: asis
+
+microbenchmark::microbenchmark(
+  source(here::here("2026", "day-04", "1.R")),
+  times = 1000L
+) |> cat_benchmark_res()
+```
+
+### Part 2
+
+```{r}
+#| file: !expr here::here("2026", "day-04", "2.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| output: asis
+
+microbenchmark::microbenchmark(
+  source(here::here("2026", "day-04", "2.R")),
+  times = 1000L
+) |> cat_benchmark_res()
+```
+
+:::
+
+
+
+
+
+::: {.callout-note .no-style appearance=minimal collapse=true title="Click to see discussion"}
 
 ### Part 1 Tinkering
 
@@ -41,7 +87,7 @@ length(input)
 
 Okay so we have 4,006 barcodes to process, and want to get a value for each of them, then sum those values.
 
-My first thought is that we essentially want to split each string into every second character and see if all characters in each split are either the same or `?`. If this is the case, we should return 2. If this is not the case, we want to split the string into every third character and do the same. We will need to keep doing this process until we get an answer.
+My first thought is that we essentially want to split each string into every second character and see if all characters in each split are either the same or `?`. If this is the case, we should return 2. If this is not the case, we want to split the string into every third character and do the same. We will need to keep doing this process until we get a solution.
 
 Let's have a go with the sample input.
 
@@ -58,7 +104,8 @@ sample_01 <- c(
   "???"
 )
 
-barcode_min_v1 <- function(input, damaged_int = charToRaw("?") |> as.integer()) {
+# Note that char `charToRaw("?") |> as.integer()` gives `63L`.
+barcode_min_v1 <- function(input, damaged_int = 63L) {
   barcode <- input |> charToRaw() |> as.integer()
   barcode_len <- length(barcode)
   
@@ -76,7 +123,7 @@ barcode_min_v1 <- function(input, damaged_int = charToRaw("?") |> as.integer()) 
     barcode_data <- barcode
     
     # If the barcode cannot be easily split in to `l` columns, we need to add
-    # in some number of the damaged character value.
+    # in some number of the damaged character value to pad out the matrix.
     len_missing <- barcode_len %% l
     if (len_missing != 0) {
       barcode_data <- c(barcode_data, rep.int(damaged_int, l - len_missing))
@@ -98,14 +145,13 @@ barcode_min_v1 <- function(input, damaged_int = charToRaw("?") |> as.integer()) 
   return(barcode_len)
 }
 
-damaged <- charToRaw("?") |> as.integer()
-barcode_min_v1(sample_01[1], damaged_int = damaged) # expect 3
-barcode_min_v1(sample_01[2], damaged_int = damaged) # expect 2
-barcode_min_v1(sample_01[3], damaged_int = damaged) # expect 5
-barcode_min_v1(sample_01[4], damaged_int = damaged) # expect 4
-barcode_min_v1(sample_01[5], damaged_int = damaged) # expect 1
-barcode_min_v1(sample_01[6], damaged_int = damaged) # expect 1
-sapply(sample_01, barcode_min_v1, damaged_int = damaged) |> sum() # expect 16
+barcode_min_v1(sample_01[1]) # expect 3
+barcode_min_v1(sample_01[2]) # expect 2
+barcode_min_v1(sample_01[3]) # expect 5
+barcode_min_v1(sample_01[4]) # expect 4
+barcode_min_v1(sample_01[5]) # expect 1
+barcode_min_v1(sample_01[6]) # expect 1
+sapply(sample_01, barcode_min_v1) |> sum() # expect 16
 ```
 
 ```{r barcode_min_v1 - samples}
@@ -123,11 +169,14 @@ all(
 #| eval: false
 
 tictoc::tic()
-sapply(here::here("Inputs", "2026_04_input.txt") |> readLines(), barcode_min_v1, damaged_int = 63L) |> sum()
+here::here("Inputs", "2026_04_input.txt") |>
+  readLines() |>
+  sapply(barcode_min_v1, damaged_int = charToRaw("?") |> as.integer()) |>
+  sum() == 8148L
 tictoc::toc()
 ```
 
-This is a reasonable enough solution (`01`), and gives us the correct answer, but I'm wondering if we can improve it.
+This is a reasonable enough solution but I'm wondering if we can improve it.
 
 ```{r}
 #| file: !expr here::here("2026", "day-04", "1-01.R")
@@ -135,7 +184,7 @@ This is a reasonable enough solution (`01`), and gives us the correct answer, bu
 #| echo: true
 ```
 
-My first question is if a `while` loop would be better than a `for` loop.
+My first question is if a `while` loop would be better than a `for` loop. In this case we can skip checking if the length of the barcode is 2.
 
 ```{r}
 #| file: !expr here::here("2026", "day-04", "1-02.R")
@@ -150,7 +199,7 @@ My first question is if a `while` loop would be better than a `for` loop.
 microbenchmark::microbenchmark(
   solution_01 = source(here::here("2026", "day-04", "1-01.R")),
   solution_02 = source(here::here("2026", "day-04", "1-02.R")),
-  times = 100L
+  times = 50L
 )
 ```
 
@@ -188,7 +237,7 @@ non_damaged_ints <- barcode[non_damaged_locs]
 non_damaged_ints
 ```
 
-These are the values of those characters at the positions in `barcode`. `111` is the first `o`, `118` is the `v`, and `121` is the `y`. We'll skip all the conditions under which we would return 1 or 2 for now and enter the for loop.
+These are the values of those characters at the positions in `barcode`. `111` is the first `o`, `118` is the `v`, and `121` is the `y`. We'll skip all the conditions under which we would return 1 for now and enter the `for` loop.
 
 ```{r}
 #| echo: true
@@ -210,7 +259,9 @@ first_val <- match(non_damaged_cols, non_damaged_cols)
 first_val
 ```
 
-We can use `match` to find out what character first appears in each column. `1, 2, 2` tells us that the first non-damaged value to appear in the first column is the first character in our vector of non-damaged values, which is `o` - so we need to compare `o` against `o`. It also tells us that the first character to appear in the second column that we need to compare `v` against is the second character - which is `v`, and that we need to compare `y` against `v` as well. We can get a vector of the values we need to compare against with:
+We can use `match` to find out what character first appears in each column. `1, 2, 2` indicates that we need to compare each character against the 1^st^, 2^nd^, and 2^nd^ non-damaged characters as these are the first non-damaged characters that would appear in the same column as each character.
+
+From this, we can get a vector of the values we need to compare against with:
 
 ```{r}
 #| echo: true
@@ -228,7 +279,7 @@ This vector represents `o v v`, and we compare it against the non-damaged charac
 non_damaged_ints == non_damaged_ints[first_val]
 ```
 
-What this tells us is that we can't split this string in two as that would put our third character, `y` in the same column as another character (in this case `v`). So we increment `l` and continue.
+What this tells us is that we can't split this string in two as that would put our third character, `y`, in the same column as another character (in this case `v`). So we increment `l` and continue.
 
 
 ```{r}
@@ -278,9 +329,8 @@ As a function this solution would look something like:
 #| echo: true
 #| output: true
 
-barcode_min_v2 <- function(input, damaged_int = charToRaw("?") |> as.integer()) {
+barcode_min_v2 <- function(input, damaged_int = 63L) {
   barcode <- input |> charToRaw() |> as.integer()
-  
   non_damaged_locs <- which(barcode != damaged_int)
   
   # Skip if all damaged or only one letter appears.
@@ -291,11 +341,8 @@ barcode_min_v2 <- function(input, damaged_int = charToRaw("?") |> as.integer()) 
   # Skip if all values are the same.
   if (all(non_damaged_ints == non_damaged_ints[1L])) return(1L)
   
-  # Skip if barcode length is 2.
-  if (length(barcode) == 2L) return(2L)
-  
-  # The maximum length that a solution will be will be the last place a
-  # character appears in the barcode.
+  # The maximum length that a solution will be is the index of the last
+  # non-damaged character in the barcode.
   max_res <- non_damaged_locs[length(non_damaged_locs)]
   
   l <- 2L
@@ -325,8 +372,17 @@ all(
 #| eval: false
 
 tictoc::tic()
-sapply(here::here("Inputs", "2026_04_input.txt") |> readLines(), barcode_min_v2, damaged_int = 63L) |> sum()
+here::here("Inputs", "2026_04_input.txt") |>
+  readLines() |>
+  sapply(barcode_min_v1, damaged_int = charToRaw("?") |> as.integer()) |>
+  sum() == 8148L
 tictoc::toc()
+```
+
+```{r}
+#| file: !expr here::here("2026", "day-04", "1-03.R")
+#| eval: false
+#| echo: true
 ```
 
 ```{r}
@@ -336,64 +392,604 @@ tictoc::toc()
 microbenchmark::microbenchmark(
   solution_01 = source(here::here("2026", "day-04", "1-01.R")),
   solution_03 = source(here::here("2026", "day-04", "1-03.R")),
+  times = 50L
+)
+```
+
+Nice, this solution is ~9 times faster than our first solution.
+
+Is this faster if we use `tail` instead of using `length` to get the last element?
+
+```{r}
+#| file: !expr here::here("2026", "day-04", "1-04.R")
+#| eval: false
+#| echo: true
+```
+
+Would using an integer lookup be faster than `match` here?
+
+```{r}
+#| file: !expr here::here("2026", "day-04", "1-05.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| echo: true
+#| output: true
+
+microbenchmark::microbenchmark(
+  solution_03 = source(here::here("2026", "day-04", "1-03.R")),
+  solution_04 = source(here::here("2026", "day-04", "1-04.R")),
+  solution_05 = source(here::here("2026", "day-04", "1-05.R")),
+  times = 50L
+)
+```
+
+Looks like the answer to both of these questions is no. Oh well, let's have a look at part 2.
+
+
+
+
+
+### Part 2 Tinkering
+
+```{r}
+#| echo: true
+#| output: true
+
+sample_02 <- "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r"
+
+here::here("Inputs", "2026_04_input.txt") |>
+  readLines() |>
+  paste0(collapse = "") |>
+  nchar()
+```
+
+Okay part 2 is *much* nicer than I thought it might be. We just need to use our function on a very large input - a barcode with 20,000 characters.
+
+Let's see how our best solution from part 1 copes with this.
+
+```{r}
+#| file: !expr here::here("2026", "day-04", "2-01.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| echo: true
+#| output: true
+
+microbenchmark::microbenchmark(
+  solution_01 = source(here::here("2026", "day-04", "2-01.R")),
+  times = 50L
+)
+```
+
+This runs in about 0.15 s, which isn't great but also isn't terrible. If we have a large barcode like this one of the things we can try to do is eliminate some potential splits that we want to try.
+
+Suppose there are two different characters at positions `i` and `j` - for example in the sample input for part 2, we have an `r` at position 1, and a `b` at position 37. Any length `l` that divides the distance between these two `|i-j|` - in this case 36 - must be invalid, because those characters would occupy the same column when splitting the barcode into any of those factors.
+
+In this solution we do one pass of eliminating potential candidates - by checking the distances to the first non-damaged character.
+
+```{r barcode_min_v3}
+#| echo: true
+#| output: true
+
+barcode_min_v3 <- function(input, damaged_int = 63L) {
+  barcode <- input |> charToRaw() |> as.integer()
+  non_damaged_locs <- which(barcode != damaged_int)
+  
+  if (length(non_damaged_locs) <= 1L) return(1L)
+  
+  non_damaged_ints <- barcode[non_damaged_locs]
+  
+  if (all(non_damaged_ints == non_damaged_ints[1L])) return(1L)
+  if (length(barcode) == 2L) return(2L)
+  
+  max_res <- non_damaged_locs[length(non_damaged_locs)]
+  
+  # CANDIDATE CULLING
+  # Potential solutions to check.
+  candidates <- seq.int(2L, max_res - 1L)
+  
+  # These are the locations of the non-damaged characters that are different to
+  # the first non-damaged character.
+  differences <- non_damaged_locs[non_damaged_ints != non_damaged_ints[1L]]
+  
+  # These are the unique distances to the first non-damaged character.
+  distances <- unique(differences - non_damaged_locs[1L])
+  
+  # Iterate over these values and eliminate factors.
+  for (d in distances) {
+    candidates <- candidates[d %% candidates != 0L]
+  }
+  
+  # If there are no remaining candidates we return max_res.
+  if (!length(candidates)) return(max_res)
+  
+  # NORMAL PROCESS
+  # After culling some candidate lengths, we continue as normal - similar to
+  # part 1 except we're back to using a for loop.
+  for (l in candidates) {
+    non_damaged_cols <- non_damaged_locs %% l
+    first_char <- match(non_damaged_cols, non_damaged_cols)
+    if (all(non_damaged_ints == non_damaged_ints[first_char])) return(l)
+  }
+  
+  return(max_res)
+}
+
+barcode_min_v3(sample_02)
+```
+
+```{r barcode_min_v3 - samples}
+all(
+  barcode_min_v3(sample_01[1]) == 3,
+  barcode_min_v3(sample_01[2]) == 2,
+  barcode_min_v3(sample_01[3]) == 5,
+  barcode_min_v3(sample_01[4]) == 4,
+  barcode_min_v3(sample_01[5]) == 1,
+  barcode_min_v3(sample_01[6]) == 1,
+  barcode_min_v3(sample_02) == 16,
+  barcode_min_v3("roygbv") == 6
+)
+```
+
+```{r barcode_min_v3 - input}
+#| eval: false
+
+tictoc::tic()
+here::here("Inputs", "2026_04_input.txt") |>
+  readLines() |>
+  paste0(collapse = "") |>
+  barcode_min_v3() == 1705L
+tictoc::toc()
+```
+
+```{r}
+#| file: !expr here::here("2026", "day-04", "2-02.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| echo: true
+#| output: true
+
+microbenchmark::microbenchmark(
+  solution_01 = source(here::here("2026", "day-04", "2-01.R")),
+  solution_02 = source(here::here("2026", "day-04", "2-02.R")),
+  times = 50L
+)
+```
+
+Unfortunately this is slower... 
+
+If we eliminated candidate lengths based on the distances to the first occurrence of each character, we might get a better result?
+
+```{r barcode_min_v4}
+#| echo: true
+#| output: true
+
+barcode_min_v4 <- function(input, damaged_int = 63L) {
+  barcode <- input |> charToRaw() |> as.integer()
+  non_damaged_locs <- which(barcode != damaged_int)
+  
+  if (length(non_damaged_locs) <= 1L) return(1L)
+  
+  non_damaged_ints <- barcode[non_damaged_locs]
+  
+  if (all(non_damaged_ints == non_damaged_ints[1L])) return(1L)
+  if (length(barcode) == 2L) return(2L)
+  
+  max_res <- non_damaged_locs[length(non_damaged_locs)]
+  
+  # CANDIDATE CULLING
+  candidates <- seq.int(2L, max_res - 1L)
+  positions <- match(unique(non_damaged_ints), non_damaged_ints)
+  
+  for (p in positions) {
+    distances <- non_damaged_locs[non_damaged_ints != non_damaged_ints[p]] - non_damaged_locs[p] |>
+      abs() |>
+      unique()
+    
+    for (d in distances) {
+      candidates <- candidates[d %% candidates != 0L]
+    }
+    if (!length(candidates)) return(max_res)
+  }
+  
+  # NORMAL PROCESS
+  for (l in candidates) {
+    non_damaged_cols <- non_damaged_locs %% l
+    first_char <- match(non_damaged_cols, non_damaged_cols)
+    if (all(non_damaged_ints == non_damaged_ints[first_char])) return(l)
+  }
+  
+  return(max_res)
+}
+```
+
+```{r barcode_min_v4 - samples}
+all(
+  barcode_min_v4(sample_01[1]) == 3,
+  barcode_min_v4(sample_01[2]) == 2,
+  barcode_min_v4(sample_01[3]) == 5,
+  barcode_min_v4(sample_01[4]) == 4,
+  barcode_min_v4(sample_01[5]) == 1,
+  barcode_min_v4(sample_01[6]) == 1,
+  barcode_min_v4(sample_02) == 16,
+  barcode_min_v4("roygbv") == 6
+)
+```
+
+```{r barcode_min_v4 - input}
+#| eval: false
+
+tictoc::tic()
+here::here("Inputs", "2026_04_input.txt") |>
+  readLines() |>
+  paste0(collapse = "") |>
+  barcode_min_v4() == 1705L
+tictoc::toc()
+```
+
+```{r}
+#| file: !expr here::here("2026", "day-04", "2-03.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| echo: true
+#| output: true
+
+microbenchmark::microbenchmark(
+  solution_01 = source(here::here("2026", "day-04", "2-01.R")),
+  solution_03 = source(here::here("2026", "day-04", "2-03.R")),
+  times = 50L
+)
+```
+
+Nope - this is also slower.
+
+That's disappointing, I kind of like this approach. I wonder if we can reverse the way we're eliminating candidates somehow...
+
+Rather than trying to eliminate candidates by iterating over the distances maybe we can try and eliminate each candidate during the `for`/`while` loop from our original solution?
+
+Let's see if we can get a working version for the sample.
+
+```{r}
+#| echo: true
+#| output: true
+
+damaged_int <- charToRaw("?") |> as.integer()
+sample_02 <- "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r"
+
+barcode <- sample_02 |> charToRaw() |> as.integer()
+
+non_damaged_locs <- which(barcode != damaged_int)
+
+non_damaged_ints <- barcode[non_damaged_locs]
+
+positions <- match(unique(non_damaged_ints), non_damaged_ints)
+positions
+```
+
+First we get the first occurrence of each character.
+
+The next step is to get a vector of unique distances from the first occurrence of each character to every other character.
+
+We can get the distances to the first character with the following:
+
+```{r}
+#| echo: true
+#| output: true
+
+distances_01 <- abs(non_damaged_locs[non_damaged_ints != non_damaged_ints[1]] - non_damaged_locs[1])
+distances_01
+```
+
+And we can `lapply` a function to our `positions` to get all of the distances.
+
+```{r}
+#| echo: true
+#| output: true
+
+distances <- lapply(positions, function(p) {
+  abs(non_damaged_locs[non_damaged_ints != non_damaged_ints[p]] - non_damaged_locs[p])
+  }) |>
+  unlist() |>
+  unique()
+distances
+```
+
+This vector represents distances where two distinct characters occur.
+
+This doesn't necessarily tell us which lengths are valid, but we know that a length will *not* be valid if it divides any of these distances. In other words, a length is invalid if any of these distances are a multiple of that length.
+
+So if we're asking: is there a solution of length 2 for a given barcode? First we want to ask: does any multiple of 2 occur in `distances`?
+
+The easiest way to check this is by using a logical vector for the distances and using `seq.int` to generate the relevant multiples of each width.
+
+```{r}
+#| echo: true
+#| output: true
+
+max_dist <- max(distances)
+logi_distances <- rep(FALSE, max_dist)
+logi_distances[distances] <- TRUE
+
+l <- 2L
+
+l_multiples <- seq.int(from = l, to = max_dist, by = l)
+
+any(logi_distances[l_multiples])
+```
+
+We have values in `distances` that are multiples of 2. That means if we split the barcode in to two, we would have occurrences of different characters in each half, so 2 is not a valid solution.
+
+A function using this method would look something like this:
+
+```{r barcode_min_v5}
+#| echo: true
+#| output: true
+
+barcode_min_v5 <- function(input, damaged_int = charToRaw("?") |> as.integer()) {
+  barcode <- input |> charToRaw() |> as.integer()
+  non_damaged_locs <- which(barcode != damaged_int)
+  
+  if (length(non_damaged_locs) <= 1L) return(1L)
+  
+  non_damaged_ints <- barcode[non_damaged_locs]
+  
+  if (all(non_damaged_ints == non_damaged_ints[1L])) return(1L)
+  if (length(barcode) == 2L) return(2L)
+  
+  positions <- match(unique(non_damaged_ints), non_damaged_ints)
+  
+  distances <- lapply(positions, function(p) {
+    abs(non_damaged_locs[non_damaged_ints != non_damaged_ints[p]] - non_damaged_locs[p])
+    }) |>
+    unlist() |>
+    unique()
+  
+  max_dist <- max(distances)
+  # If the maximum distance between two different characters is 1, there must be
+  # a solution of length 2.
+  if (max_dist == 1L) return(2L)
+  
+  logi_distances <- rep(FALSE, max_dist)
+  logi_distances[distances] <- TRUE
+  
+  for (l in seq.int(from = 2L, to = max_dist, by = 1L)) {
+    # Here we do a pass to see if we can eliminate `l` as a potential length by
+    # checking if any multiples of `l` appear in `distances`.
+    if (!any(logi_distances[seq.int(from = l, to = max_dist, by = l)])) {
+      # This is the same method from part 1 to verify that `l` is a solution.
+      non_damaged_cols <- non_damaged_locs %% l
+      first_char <- match(non_damaged_cols, non_damaged_cols)
+      if (all(non_damaged_ints == non_damaged_ints[first_char])) return(l)
+    }
+  }
+  
+  # If we didn't find a solution in the above, we need to keep checking larger
+  # possible values of l.
+  max_res <- non_damaged_locs[length(non_damaged_locs)]
+  # If the maximum possible value is one higher than what we have already
+  # checked we can skip the `for` loop.
+  if (max_res == max_dist + 1L) return(max_res)
+
+  for (l in seq.int(from = max_dist + 1L, to = max_res - 1L, by = 1L)) {
+    non_damaged_cols <- non_damaged_locs %% l
+    first_char <- match(non_damaged_cols, non_damaged_cols)
+    if (all(non_damaged_ints == non_damaged_ints[first_char])) return(l)
+  }
+  
+  return(max_res)
+}
+
+barcode_min_v5(sample_02)
+```
+
+Notice that we still need to check if `l` is a valid soloution even if no multiples of `l` appear in `distances`. We could get around this by calculating the distance between all pairs of distinct characters, but I assume the overhead of calculating all these distances would outweigh the cost of checking if `l` is a valid solution.
+
+Note also that it's only worth attempting to cull potential `l` values up to the maximum distance, and we're not guaranteed to find a solution in that set. After using this method up to the maximum distance, we need to fall back on our original solution and keep checking all potential values of `l`.
+
+```{r barcode_min_v5 - samples}
+all(
+  barcode_min_v5(sample_01[1]) == 3,
+  barcode_min_v5(sample_01[2]) == 2,
+  barcode_min_v5(sample_01[3]) == 5,
+  barcode_min_v5(sample_01[4]) == 4,
+  barcode_min_v5(sample_01[5]) == 1,
+  barcode_min_v5(sample_01[6]) == 1,
+  barcode_min_v5(sample_02) == 16,
+  barcode_min_v5("roygbv") == 6
+)
+```
+
+```{r barcode_min_v5 - input}
+#| eval: false
+
+tictoc::tic()
+here::here("Inputs", "2026_04_input.txt") |>
+  readLines() |>
+  paste0(collapse = "") |>
+  barcode_min_v5() == 1705L
+tictoc::toc()
+```
+
+```{r}
+#| file: !expr here::here("2026", "day-04", "2-04.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| echo: true
+#| output: true
+
+microbenchmark::microbenchmark(
+  solution_01 = source(here::here("2026", "day-04", "2-01.R")),
+  solution_03 = source(here::here("2026", "day-04", "2-04.R")),
+  times = 50L
+)
+```
+
+Amazing! A solution that's actually reasonably fast!
+
+The last thing I want to check is if we can do a *little* more culling on the `l` values that we try in the first loop. We know that any value that appears in `distances` won't be a valid solution, so we only want to check values from 2 to `max_dist` that are not in `distances`.
+
+```{r barcode_min_v6}
+#| echo: true
+#| output: true
+
+barcode_min_v6 <- function(input, damaged_int = charToRaw("?") |> as.integer()) {
+  barcode <- input |> charToRaw() |> as.integer()
+  non_damaged_locs <- which(barcode != damaged_int)
+  
+  if (length(non_damaged_locs) <= 1L) return(1L)
+  
+  non_damaged_ints <- barcode[non_damaged_locs]
+  
+  if (all(non_damaged_ints == non_damaged_ints[1L])) return(1L)
+  if (length(barcode) == 2L) return(2L)
+  
+  positions <- match(unique(non_damaged_ints), non_damaged_ints)
+  
+  distances <- lapply(positions, function(p) {
+    abs(non_damaged_locs[non_damaged_ints != non_damaged_ints[p]] - non_damaged_locs[p])
+    }) |>
+    unlist() |>
+    unique()
+  
+  max_dist <- max(distances)
+  if (max_dist == 1L) return(2L)
+  
+  logi_distances <- rep(FALSE, max_dist)
+  logi_distances[distances] <- TRUE
+  # Don't check 1.
+  logi_distances[1] <- TRUE
+  
+  # Get rid of candidates that we know can't be solutions.
+  candidates <- seq.int(from = 1L, to = max_dist, by = 1L)
+  candidates <- candidates[which(!logi_distances)]
+  
+  for (l in candidates) {
+    if (!any(logi_distances[seq.int(from = l, to = max_dist, by = l)])) {
+      non_damaged_cols <- non_damaged_locs %% l
+      first_char <- match(non_damaged_cols, non_damaged_cols)
+      if (all(non_damaged_ints == non_damaged_ints[first_char])) return(l)
+    }
+  }
+  
+  max_res <- non_damaged_locs[length(non_damaged_locs)]
+  if (max_res == max_dist + 1L) return(max_res)
+
+  for (l in seq.int(from = max_dist + 1L, to = max_res - 1L, by = 1L)) {
+    non_damaged_cols <- non_damaged_locs %% l
+    first_char <- match(non_damaged_cols, non_damaged_cols)
+    if (all(non_damaged_ints == non_damaged_ints[first_char])) return(l)
+  }
+  
+  return(max_res)
+}
+
+barcode_min_v6(sample_02)
+```
+
+```{r barcode_min_v6 - samples}
+all(
+  barcode_min_v6(sample_01[1]) == 3,
+  barcode_min_v6(sample_01[2]) == 2,
+  barcode_min_v6(sample_01[3]) == 5,
+  barcode_min_v6(sample_01[4]) == 4,
+  barcode_min_v6(sample_01[5]) == 1,
+  barcode_min_v6(sample_01[6]) == 1,
+  barcode_min_v6(sample_02) == 16,
+  barcode_min_v6("roygbv") == 6
+)
+```
+
+```{r barcode_min_v6 - input}
+#| eval: false
+
+tictoc::tic()
+here::here("Inputs", "2026_04_input.txt") |>
+  readLines() |>
+  paste0(collapse = "") |>
+  barcode_min_v6() == 1705L
+tictoc::toc()
+```
+
+```{r}
+#| file: !expr here::here("2026", "day-04", "2-05.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| echo: true
+#| output: true
+
+microbenchmark::microbenchmark(
+  solution_04 = source(here::here("2026", "day-04", "2-04.R")),
+  solution_05 = source(here::here("2026", "day-04", "2-05.R")),
   times = 100L
 )
 ```
 
-Nice, this solution is ~10 times faster than our first solution.
+This small optimisation is a bit of a toss up as well. I like it a lot, so we'll keep it for now.
 
 
 
 
 
+### Returning to Part 1
 
+Is our Part 2 solution better than our part 1 solution with lots of small barcodes?
 
+```{r}
+#| file: !expr here::here("2026", "day-04", "1-06.R")
+#| eval: false
+#| echo: true
+```
 
+```{r}
+#| echo: true
+#| output: true
 
+microbenchmark::microbenchmark(
+  solution_03 = source(here::here("2026", "day-04", "1-03.R")),
+  solution_06 = source(here::here("2026", "day-04", "1-06.R")),
+  times = 100L
+)
+```
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+Good to know.
 
 
 
 
 
 ### Other Tinkering
+
+Testing `scan` vs `readLines` again.
+
+```{r}
+#| echo: true
+#| output: true
+
+input_path <- here::here("Inputs", "2026_04_input.txt")
+
+microbenchmark::microbenchmark(
+  scan = scan(input_path, what = character(), quiet = TRUE),
+  readLines = readLines(input_path),
+  times = 1000L
+)
+```
 
 We need to get the length of each barcode. Is using `nchar` on the original string faster than using `length` on the integer representation?
 
@@ -437,5 +1033,4 @@ microbenchmark::microbenchmark(
 
 Weird - `charToRaw |> as.integer` is faster on large inputs.
 
-
-
+:::

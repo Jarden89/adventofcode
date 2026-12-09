@@ -1,0 +1,230 @@
+<!-- Chunks are : -->
+<!--   - evaluated by default -->
+<!--   - not shown by default -->
+<!--   - output hidden by default -->
+<!--   - show their warnings by default -->
+<!--   - show their errors by default -->
+
+<!--
+```{r Default Chunk Settings}
+#| eval: true
+#| echo: false
+#| output: false
+#| warning: true
+#| error: true
+#| code-fold: false
+#| code-summary: NA
+```
+-->
+
+## Rhythmic Factory
+
+If you've not attempted this puzzle yet, do so [here](https://adventofcode.com/2026/day/5).
+
+```{r}
+get_input(2026, 5)
+```
+
+
+
+
+
+
+```{r}
+parse_instruction <- function(value, instruction) {
+  instruction_chars <- instruction |>
+    strsplit(split = "") |>
+    unlist()
+  
+  if (instruction == "[oct]") {
+    return(value |> as.octmode() |> as.character() |> as.integer())
+  }
+  
+  if (instruction == "[bksp]") {
+    return(as.integer(value / 10))
+  }
+  
+  if ("*" %in% instruction_chars) {
+    num <- instruction |>
+      strsplit(split = "*", fixed = TRUE) |>
+      unlist()
+    num <- num[2]
+    num <- num |>
+      strsplit(split = "]", fixed = TRUE) |>
+      unlist() |>
+      as.integer()
+    return(as.integer(value*num))
+  }
+  
+  if ("/" %in% instruction_chars) {
+    num <- instruction |>
+      strsplit(split = "/", fixed = TRUE) |>
+      unlist()
+    num <- num[2]
+    num <- num |>
+      strsplit(split = "]", fixed = TRUE) |>
+      unlist() |>
+      as.integer()
+    return(as.integer(value/num))
+  }
+  
+  if (">" %in% instruction_chars) {
+    from <- instruction |>
+      strsplit(split = "-", fixed = TRUE) |>
+      unlist()
+    from <- from[1]
+    from <- from |>
+      strsplit(split = "[", fixed = TRUE) |>
+      unlist() |>
+      as.integer() |>
+      as.character()
+    from <- from[2]
+    
+    conv_to <- instruction |>
+      strsplit(split = ">", fixed = TRUE) |>
+      unlist()
+    conv_to <- conv_to[2] |>
+      strsplit(split = "]", fixed = TRUE) |>
+      unlist() |>
+      as.integer() |>
+      as.character()
+    
+    value <- value |>
+      as.character() |>
+      strsplit(split = "") |>
+      unlist()
+    
+    value[which(value == from)] <- conv_to
+    return(value |> paste0(collapse = "") |> as.integer())
+  }
+  
+  
+  num <- instruction |>
+    strsplit(split = "]", fixed = TRUE) |>
+    unlist() |>
+    strsplit(split = "[", fixed = TRUE) |>
+    unlist()
+  num <- num[2] |>
+    as.integer()
+  
+  return(as.integer((value*10) + num))
+}
+
+parse_instruction(123L, "[oct]") == 173L
+parse_instruction(173L, "[oct]") == 255L
+
+parse_instruction(123L, "[bksp]") == 12L
+parse_instruction(178L, "[bksp]") == 17L
+parse_instruction(3L, "[bksp]") == 0L
+parse_instruction(26L, "[bksp]") == 2L
+parse_instruction(2L, "[bksp]") == 0L
+parse_instruction(0L, "[bksp]") == 0L
+
+parse_instruction(0L, "[*11]") == 0L
+parse_instruction(123L, "[*11]") == 1353L
+
+
+parse_instruction(118L, "[/7]") == 16L
+parse_instruction(16L, "[/7]") == 2L
+
+parse_instruction(101L, "[1->8]") == 808L
+
+all_instructions <- here::here("Inputs", "2026_05_input.txt") |>
+  readLines() |>
+  strsplit(split = " ") |>
+  unlist()
+
+
+
+
+
+level_0 <- c(0L)
+level_1 <- integer(0)
+
+for (inst in all_instructions) {
+  for (i in level_0) {
+    level_1 <- c(
+      level_1, parse_instruction(i, inst)
+    )
+  }
+}
+
+level_1 <- unique(level_1)
+level_2 <- integer(0)
+
+for (inst in all_instructions) {
+  for (i in level_1) {
+    level_2 <- c(
+      level_2, parse_instruction(i, inst)
+    )
+  }
+}
+
+level_2 <- unique(level_2)
+level_3 <- integer(0)
+
+for (inst in all_instructions) {
+  for (i in level_2) {
+    level_3 <- c(
+      level_3, parse_instruction(i, inst)
+    )
+  }
+}
+
+level_3 <- unique(level_3)
+
+all_res <- c(level_0, level_1, level_2, level_3) |> unique()
+
+all_res |> sum()
+
+
+
+
+
+
+
+
+
+
+
+existing_values <- c(0L)
+level <- 1L
+new_vals <- integer(0)
+
+for (inst in all_instructions) {
+  for (i in existing_values) {
+    new_num <- parse_instruction(i, inst)
+    if (new_num > 9999) next
+    new_vals <- c(new_vals, new_num)
+  }
+}
+new_vals <- unique(new_vals)
+
+while (any(!(new_vals %in% existing_values)) && length(new_vals) > 0L) {
+  level <- level + 1L
+  print(paste0("Calculating level: ", level))
+  
+  existing_values <- c(existing_values, new_vals)
+  existing_values <- unique(existing_values)
+  new_vals <- integer(0)
+  
+  for (inst in all_instructions) {
+    for (i in existing_values) {
+      new_num <- parse_instruction(i, inst)
+      if (new_num > 9999) next
+      new_vals <- c(new_vals, new_num)
+    }
+  }
+}
+
+existing_values <- c(existing_values, new_vals)
+existing_values <- unique(existing_values)
+sum(existing_values)
+```
+
+
+
+
+
+
+
