@@ -1,11 +1,13 @@
-<!-- Chunks are : -->
-<!--   - evaluated by default -->
-<!--   - not shown by default -->
-<!--   - output hidden by default -->
-<!--   - show their warnings by default -->
-<!--   - show their errors by default -->
-
 <!--
+Chunks are:
+  - evaluated by default
+  - not shown by default
+  - output hidden by default
+  - show warnings by default
+  - show errors by default
+  - have no folding by default
+  - not cached by default
+
 ```{r Default Chunk Settings}
 #| eval: true
 #| echo: false
@@ -14,6 +16,7 @@
 #| error: true
 #| code-fold: false
 #| code-summary: NA
+#| cache: false
 ```
 -->
 
@@ -39,8 +42,9 @@ get_input(2026, 4)
 #| echo: true
 ```
 
-```{r}
+```{r mb_04_01}
 #| output: asis
+#| cache: true
 
 microbenchmark::microbenchmark(
   source(here::here("2026", "day-04", "1.R")),
@@ -56,8 +60,9 @@ microbenchmark::microbenchmark(
 #| echo: true
 ```
 
-```{r}
+```{r mb_04_02}
 #| output: asis
+#| cache: true
 
 microbenchmark::microbenchmark(
   source(here::here("2026", "day-04", "2.R")),
@@ -192,9 +197,10 @@ My first question is if a `while` loop would be better than a `for` loop. In thi
 #| echo: true
 ```
 
-```{r}
+```{r mb_04_03}
 #| echo: true
 #| output: true
+#| cache: true
 
 microbenchmark::microbenchmark(
   solution_01 = source(here::here("2026", "day-04", "1-01.R")),
@@ -385,9 +391,10 @@ tictoc::toc()
 #| echo: true
 ```
 
-```{r}
+```{r mb_04_04}
 #| echo: true
 #| output: true
+#| cache: true
 
 microbenchmark::microbenchmark(
   solution_01 = source(here::here("2026", "day-04", "1-01.R")),
@@ -414,9 +421,10 @@ Would using an integer lookup be faster than `match` here?
 #| echo: true
 ```
 
-```{r}
+```{r mb_04_05}
 #| echo: true
 #| output: true
+#| cache: true
 
 microbenchmark::microbenchmark(
   solution_03 = source(here::here("2026", "day-04", "1-03.R")),
@@ -456,9 +464,10 @@ Let's see how our best solution from part 1 copes with this.
 #| echo: true
 ```
 
-```{r}
+```{r mb_04_06}
 #| echo: true
 #| output: true
+#| cache: true
 
 microbenchmark::microbenchmark(
   solution_01 = source(here::here("2026", "day-04", "2-01.R")),
@@ -553,9 +562,10 @@ tictoc::toc()
 #| echo: true
 ```
 
-```{r}
+```{r mb_04_07}
 #| echo: true
 #| output: true
+#| cache: true
 
 microbenchmark::microbenchmark(
   solution_01 = source(here::here("2026", "day-04", "2-01.R")),
@@ -641,9 +651,10 @@ tictoc::toc()
 #| echo: true
 ```
 
-```{r}
+```{r mb_04_08}
 #| echo: true
 #| output: true
+#| cache: true
 
 microbenchmark::microbenchmark(
   solution_01 = source(here::here("2026", "day-04", "2-01.R")),
@@ -827,9 +838,10 @@ tictoc::toc()
 #| echo: true
 ```
 
-```{r}
+```{r mb_04_09}
 #| echo: true
 #| output: true
+#| cache: true
 
 microbenchmark::microbenchmark(
   solution_01 = source(here::here("2026", "day-04", "2-01.R")),
@@ -930,9 +942,10 @@ tictoc::toc()
 #| echo: true
 ```
 
-```{r}
+```{r mb_04_10}
 #| echo: true
 #| output: true
+#| cache: true
 
 microbenchmark::microbenchmark(
   solution_04 = source(here::here("2026", "day-04", "2-04.R")),
@@ -957,9 +970,10 @@ Is our Part 2 solution better than our part 1 solution with lots of small barcod
 #| echo: true
 ```
 
-```{r}
+```{r mb_04_11}
 #| echo: true
 #| output: true
+#| cache: true
 
 microbenchmark::microbenchmark(
   solution_03 = source(here::here("2026", "day-04", "1-03.R")),
@@ -978,9 +992,10 @@ Good to know.
 
 Testing `scan` vs `readLines` again.
 
-```{r}
+```{r mb_04_12}
 #| echo: true
 #| output: true
+#| cache: true
 
 input_path <- here::here("Inputs", "2026_04_input.txt")
 
@@ -993,9 +1008,10 @@ microbenchmark::microbenchmark(
 
 We need to get the length of each barcode. Is using `nchar` on the original string faster than using `length` on the integer representation?
 
-```{r}
+```{r mb_04_13}
 #| echo: true
 #| output: true
+#| cache: true
 
 test_input <- sample_01[1]
 test_barcode <- test_input |> charToRaw() |> as.integer()
@@ -1009,9 +1025,10 @@ microbenchmark::microbenchmark(
 
 Is `utf8ToInt` faster than `charToRaw |> as.integer`?
 
-```{r}
+```{r mb_04_14}
 #| echo: true
 #| output: true
+#| cache: true
 
 microbenchmark::microbenchmark(
   utf8ToInt = sample_01[1] |> utf8ToInt(),

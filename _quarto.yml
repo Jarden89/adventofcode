@@ -7,7 +7,7 @@ website:
   search: false
   navbar:
     left:
-      - href: 2026.qmd
+      - href: /2026/
         text: "2026"
 
 format:

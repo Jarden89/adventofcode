@@ -1,6 +1,5 @@
 # Solution 04
 parse_instruction <- function(value, instruction) {
-  
   if (instruction == "[oct]") {
     return(sprintf(fmt = "%o", value) |> as.integer())
     
@@ -36,7 +35,7 @@ input <- here::here("Inputs", "2026_05_input.txt") |>
   strsplit(split = " ") |>
   unlist()
 
-existing_values <- c(0L)
+existing_values <- 0L
 
 for (i in 1:3) {
   i_vals <- integer(0)

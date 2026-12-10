@@ -1,11 +1,13 @@
-<!-- Chunks are : -->
-<!--   - evaluated by default -->
-<!--   - not shown by default -->
-<!--   - output hidden by default -->
-<!--   - show their warnings by default -->
-<!--   - show their errors by default -->
-
 <!--
+Chunks are:
+  - evaluated by default
+  - not shown by default
+  - output hidden by default
+  - show warnings by default
+  - show errors by default
+  - have no folding by default
+  - not cached by default
+
 ```{r Default Chunk Settings}
 #| eval: true
 #| echo: false
@@ -14,6 +16,7 @@
 #| error: true
 #| code-fold: false
 #| code-summary: NA
+#| cache: false
 ```
 -->
 
@@ -39,8 +42,9 @@ get_input(2026, 1)
 #| echo: true
 ```
 
-```{r}
+```{r mb_01_01}
 #| output: asis
+#| cache: true
 
 microbenchmark::microbenchmark(
   source(here::here("2026", "day-01", "1.R")),
@@ -56,8 +60,9 @@ microbenchmark::microbenchmark(
 #| echo: true
 ```
 
-```{r}
+```{r mb_01_02}
 #| output: asis
+#| cache: true
 
 microbenchmark::microbenchmark(
   source(here::here("2026", "day-01", "2.R")),
@@ -233,9 +238,10 @@ This actually gives us two more solutions, as I'm curious if there's any differe
 
 Now for the fun reveal: was my first solution actually the quickest?
 
-```{r}
+```{r mb_01_03}
 #| echo: true
 #| output: true
+#| cache: true
 
 microbenchmark::microbenchmark(
   solution_01 = source(here::here("2026", "day-01", "1-01.R")),
@@ -257,9 +263,10 @@ I also want to check whether or not `scan` is faster than `readLines` for readin
 #| echo: true
 ```
 
-```{r}
+```{r mb_01_04}
 #| echo: true
 #| output: true
+#| cache: true
 
 input_path <- here::here("Inputs", "2026_01_input.txt")
 
@@ -274,9 +281,10 @@ microbenchmark::microbenchmark(
 
 These results are kind of perplexing to me - I don't really understand why the solution that uses `scan` (`06`) seems to be so much slower when reading the input with `scan` is *not* that much slower. I suppose it must be the difference between using `table` on a numeric vector versus a character vector?
 
-```{r}
+```{r mb_01_05}
 #| echo: true
 #| output: true
+#| cache: true
 
 microbenchmark::microbenchmark(
   scan_table = scan(input_path, quiet = TRUE) |> table(),
@@ -297,9 +305,10 @@ After doing a bit more reading on how `scan` works it looks like we might be abl
 #| echo: true
 ```
 
-```{r}
+```{r mb_01_06}
 #| echo: true
 #| output: true
+#| cache: true
 
 microbenchmark::microbenchmark(
   scan_table = scan(input_path, quiet = TRUE) |> table(),
@@ -342,9 +351,10 @@ A solution with this method:
 
 Let's see how this compares against our other solutions.
 
-```{r}
+```{r mb_01_07}
 #| echo: true
 #| output: true
+#| cache: true
 
 microbenchmark::microbenchmark(
   solution_05 = source(here::here("2026", "day-01", "1-05.R")),
@@ -390,9 +400,10 @@ There are a few ways to get around this, but one option is to first take the `ta
 #| echo: true
 ```
 
-```{r}
+```{r mb_01_08}
 #| echo: true
 #| output: true
+#| cache: true
 
 microbenchmark::microbenchmark(
   solution_01 = source(here::here("2026", "day-01", "2-01.R")),

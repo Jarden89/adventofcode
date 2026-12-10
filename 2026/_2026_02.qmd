@@ -1,11 +1,13 @@
-<!-- Chunks are : -->
-<!--   - evaluated by default -->
-<!--   - not shown by default -->
-<!--   - output hidden by default -->
-<!--   - show their warnings by default -->
-<!--   - show their errors by default -->
-
 <!--
+Chunks are:
+  - evaluated by default
+  - not shown by default
+  - output hidden by default
+  - show warnings by default
+  - show errors by default
+  - have no folding by default
+  - not cached by default
+
 ```{r Default Chunk Settings}
 #| eval: true
 #| echo: false
@@ -14,6 +16,7 @@
 #| error: true
 #| code-fold: false
 #| code-summary: NA
+#| cache: false
 ```
 -->
 
@@ -39,8 +42,9 @@ get_input(2026, 2)
 #| echo: true
 ```
 
-```{r}
+```{r mb_02_01}
 #| output: asis
+#| cache: true
 
 microbenchmark::microbenchmark(
   source(here::here("2026", "day-02", "1.R")),
@@ -56,8 +60,9 @@ microbenchmark::microbenchmark(
 #| echo: true
 ```
 
-```{r}
+```{r mb_02_02}
 #| output: asis
+#| cache: true
 
 microbenchmark::microbenchmark(
   source(here::here("2026", "day-02", "2.R")),
@@ -311,9 +316,10 @@ lookup[charToRaw("obbvb") |> as.integer()]
 
 The only other optimisation that we *could* try is making `lookup` be a slightly smaller vector by checking what our maximum index is going to be first. I don't like doing this, as I think it counts as pre-processing the data, and should count towards the total time it takes to get a solution. Nevertheless, we can check if this saves any time. We can see above that our maximum index is `121` (for `y`), so we'll use that as our vector length.
 
-```{r}
+```{r mb_02_03}
 #| echo: true
 #| output: true
+#| cache: true
 
 encode_v1 <- function(input) {
   lookup <- integer(256)
@@ -358,9 +364,10 @@ There are two main reasons why this is faster than using a `key` in combination 
 
 We can check how much faster this is.
 
-```{r}
+```{r mb_02_04}
 #| echo: true
 #| output: true
+#| cache: true
 
 get_pos_v1 <- function(input) {
   lookup <- integer(256)
@@ -417,9 +424,10 @@ This gives us a new solution to benchmark, as well as one that produces and uses
 
 Four solutions feels like a reasonable time to start benchmarking.
 
-```{r}
+```{r mb_02_05}
 #| echo: true
 #| output: true
+#| cache: true
 
 microbenchmark::microbenchmark(
   solution_01 = source(here::here("2026", "day-02", "1-01.R")),
@@ -440,9 +448,10 @@ Solution `04` seems to be the fastest - though all of these are very close. The 
 
 Let's see if this is any improvement.
 
-```{r}
+```{r mb_02_06}
 #| echo: true
 #| output: true
+#| cache: true
 
 microbenchmark::microbenchmark(
   solution_04 = source(here::here("2026", "day-02", "1-04.R")),
@@ -461,9 +470,10 @@ I'll try one more.
 #| echo: true
 ```
 
-```{r}
+```{r mb_02_07}
 #| echo: true
 #| output: true
+#| cache: true
 
 microbenchmark::microbenchmark(
   solution_04 = source(here::here("2026", "day-02", "1-04.R")),
@@ -480,9 +490,10 @@ Not surprising that this is slower (it may be faster when this page is rendered)
 #| echo: true
 ```
 
-```{r}
+```{r mb_02_08}
 #| echo: true
 #| output: true
+#| cache: true
 
 microbenchmark::microbenchmark(
   solution_04 = source(here::here("2026", "day-02", "1-04.R")),
@@ -519,9 +530,10 @@ This is probably fast enough for now.
 
 Is `scan` slower than `readLines` for this type of input?
 
-```{r}
+```{r mb_02_09}
 #| echo: true
 #| output: true
+#| cache: true
 
 input_path <- here::here("Inputs", "2026_02_input.txt")
 

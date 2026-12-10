@@ -1,11 +1,13 @@
-<!-- Chunks are : -->
-<!--   - evaluated by default -->
-<!--   - not shown by default -->
-<!--   - output hidden by default -->
-<!--   - show their warnings by default -->
-<!--   - show their errors by default -->
-
 <!--
+Chunks are:
+  - evaluated by default
+  - not shown by default
+  - output hidden by default
+  - show warnings by default
+  - show errors by default
+  - have no folding by default
+  - not cached by default
+
 ```{r Default Chunk Settings}
 #| eval: true
 #| echo: false
@@ -14,6 +16,7 @@
 #| error: true
 #| code-fold: false
 #| code-summary: NA
+#| cache: false
 ```
 -->
 
@@ -39,8 +42,9 @@ get_input(2026, 5)
 #| echo: true
 ```
 
-```{r}
+```{r mb_05_01}
 #| output: asis
+#| cache: true
 
 microbenchmark::microbenchmark(
   source(here::here("2026", "day-05", "1.R")),
@@ -56,8 +60,9 @@ microbenchmark::microbenchmark(
 #| echo: true
 ```
 
-```{r}
+```{r mb_05_02}
 #| output: asis
+#| cache: true
 
 microbenchmark::microbenchmark(
   source(here::here("2026", "day-05", "2.R")),
@@ -219,9 +224,10 @@ Can we get an improvement by using `grepl` and avoiding splitting the instructio
 #| echo: true
 ```
 
-```{r}
+```{r mb_05_03}
 #| echo: true
 #| output: true
+#| cache: true
 
 microbenchmark::microbenchmark(
   solution_01 = source(here::here("2026", "day-05", "1-01.R")),
@@ -240,9 +246,10 @@ Can we get an improvement by using `sprintf` instead of `as.octmode`?
 #| echo: true
 ```
 
-```{r}
+```{r mb_05_04}
 #| echo: true
 #| output: true
+#| cache: true
 
 microbenchmark::microbenchmark(
   solution_01 = source(here::here("2026", "day-05", "1-01.R")),
@@ -260,9 +267,10 @@ Can we improve on the final instruction by using `paste0`?
 #| echo: true
 ```
 
-```{r}
+```{r mb_05_05}
 #| echo: true
 #| output: true
+#| cache: true
 
 microbenchmark::microbenchmark(
   solution_01 = source(here::here("2026", "day-05", "1-01.R")),
@@ -283,9 +291,10 @@ Maybe `startsWith` is better than `grepl`?
 #| echo: true
 ```
 
-```{r}
+```{r mb_05_06}
 #| echo: true
 #| output: true
+#| cache: true
 
 microbenchmark::microbenchmark(
   solution_01 = source(here::here("2026", "day-05", "1-01.R")),
@@ -305,9 +314,10 @@ Can I just get rid of all these `else` statements?
 #| echo: true
 ```
 
-```{r}
+```{r mb_05_07}
 #| echo: true
 #| output: true
+#| cache: true
 
 microbenchmark::microbenchmark(
   solution_05 = source(here::here("2026", "day-05", "1-05.R")),
@@ -326,9 +336,10 @@ Is `substring` better than `stringi::stri_extract`?
 #| echo: true
 ```
 
-```{r}
+```{r mb_05_08}
 #| echo: true
 #| output: true
+#| cache: true
 
 microbenchmark::microbenchmark(
   solution_06 = source(here::here("2026", "day-05", "1-06.R")),
@@ -345,9 +356,10 @@ Much better. Can we improve the `[A->B]` instruction too?
 #| echo: true
 ```
 
-```{r}
+```{r mb_05_09}
 #| echo: true
 #| output: true
+#| cache: true
 
 microbenchmark::microbenchmark(
   solution_07 = source(here::here("2026", "day-05", "1-07.R")),
@@ -364,9 +376,10 @@ You may have noticed that our function is now vectorised too, so we can simplify
 #| echo: true
 ```
 
-```{r}
+```{r mb_05_10}
 #| echo: true
 #| output: true
+#| cache: true
 
 microbenchmark::microbenchmark(
   solution_08 = source(here::here("2026", "day-05", "1-08.R")),
@@ -383,9 +396,10 @@ This is pretty good. We've improved quite a bit on our original solution. We pro
 #| echo: true
 ```
 
-```{r}
+```{r mb_05_11}
 #| echo: true
 #| output: true
+#| cache: true
 
 microbenchmark::microbenchmark(
   solution_08 = source(here::here("2026", "day-05", "1-09.R")),
@@ -404,9 +418,10 @@ The only other thing to check is if we can make any gains by only applying the i
 #| echo: true
 ```
 
-```{r}
+```{r mb_05_12}
 #| echo: true
 #| output: true
+#| cache: true
 
 microbenchmark::microbenchmark(
   solution_09 = source(here::here("2026", "day-05", "1-09.R")),
@@ -433,9 +448,10 @@ We can just modify the loops in our solutions for part 1 for this. We'll need to
 #| echo: true
 ```
 
-```{r}
+```{r mb_05_13}
 #| echo: true
 #| output: true
+#| cache: true
 
 microbenchmark::microbenchmark(
   solution_01 = source(here::here("2026", "day-05", "2-01.R")),
@@ -456,9 +472,10 @@ I wonder if we can improve this a little.
 #| echo: true
 ```
 
-```{r}
+```{r mb_05_14}
 #| echo: true
 #| output: true
+#| cache: true
 
 microbenchmark::microbenchmark(
   solution_03 = source(here::here("2026", "day-05", "2-03.R")),
@@ -474,32 +491,14 @@ Looks like this is a slight improvement. I'll take it.
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ### Other Tinkering
 
 Some `grepl` testing.
 
-```{r}
+```{r mb_05_15}
 #| echo: true
 #| output: true
+#| cache: true
 
 instruction <- "[oct]"
 
@@ -513,9 +512,10 @@ microbenchmark::microbenchmark(
 )
 ```
 
-```{r}
+```{r mb_05_16}
 #| echo: true
 #| output: true
+#| cache: true
 
 instruction <- "[*11]"
 instruction_chars <- instruction |> strsplit(split = "") |> unlist()

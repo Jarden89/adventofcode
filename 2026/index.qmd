@@ -2,18 +2,33 @@
 title: "2026"
 execute:
   freeze: false
-  # Chunks are :
-  #   - evaluated by default
-  #   - not shown by default
-  #   - output hidden by default
-  #   - show their warnings by default
-  #   - show their errors by default
   eval: true
   echo: false
   output: false
   warning: true
   error: true
 ---
+
+<!--
+Chunks are:
+  - evaluated by default
+  - not shown by default
+  - output hidden by default
+  - show warnings by default
+  - show errors by default
+  - have no folding by default
+  - not cached by default
+```{r Default Chunk Settings}
+#| eval: true
+#| echo: false
+#| output: false
+#| warning: true
+#| error: true
+#| code-fold: false
+#| code-summary: NA
+#| cache: false
+```
+-->
 
 ```{r}
 #| eval: false
@@ -28,37 +43,27 @@ execute:
 
 # Day 1
 
-{{< include 2026/day-01/_2026_01.qmd >}}
-
-
+{{< include _2026_01.qmd >}}
 
 
 # Day 2
 
-{{< include 2026/day-02/_2026_02.qmd >}}
-
-
+{{< include _2026_02.qmd >}}
 
 
 # Day 3
 
-{{< include 2026/day-03/_2026_03.qmd >}}
-
-
+{{< include _2026_03.qmd >}}
 
 
 # Day 4
 
-{{< include 2026/day-04/_2026_04.qmd >}}
-
-
+{{< include _2026_04.qmd >}}
 
 
 # Day 5
 
-Day 5 placeholder.
-
-
+{{< include _2026_05.qmd >}}
 
 
 # Day 6
@@ -66,13 +71,9 @@ Day 5 placeholder.
 Day 6 placeholder.
 
 
-
-
 # Day 7
 
 Day 7 placeholder.
-
-
 
 
 # Day 8
@@ -80,13 +81,9 @@ Day 7 placeholder.
 Day 8 placeholder.
 
 
-
-
 # Day 9
 
 Day 9 placeholder.
-
-
 
 
 # Day 10
@@ -94,20 +91,13 @@ Day 9 placeholder.
 Day 10 placeholder.
 
 
-
-
 # Day 11
 
 Day 11 placeholder.
-
 
 
 # Day 12
 
 Day 12 placeholder.
 
-
 :::
-
-
-
