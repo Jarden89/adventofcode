@@ -18,6 +18,7 @@ Chunks are:
   - show errors by default
   - have no folding by default
   - not cached by default
+
 ```{r Default Chunk Settings}
 #| eval: true
 #| echo: false

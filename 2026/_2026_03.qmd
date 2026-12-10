@@ -758,29 +758,6 @@ This is slightly quicker! ~~I think that's enough optimising for part 1, let's h
 #| eval: false
 #| echo: true
 #| code-fold: true
-#| code-summary: A bunch more testing...
-#| cache: true
-
-microbenchmark::microbenchmark(
-  solution_04 = source(here::here("2026", "day-03", "1-04.R")),
-  solution_05 = source(here::here("2026", "day-03", "1-05.R")),
-  solution_06 = source(here::here("2026", "day-03", "1-06.R")),
-  solution_07 = source(here::here("2026", "day-03", "1-07.R")),
-  solution_08 = source(here::here("2026", "day-03", "1-08.R")),
-  solution_09 = source(here::here("2026", "day-03", "1-09.R")),
-  solution_10 = source(here::here("2026", "day-03", "1-10.R")),
-  solution_11 = source(here::here("2026", "day-03", "1-11.R")),
-  solution_12 = source(here::here("2026", "day-03", "1-12.R")),
-  solution_13 = source(here::here("2026", "day-03", "1-13.R")),
-  solution_14 = source(here::here("2026", "day-03", "1-14.R")),
-  times = 1000L
-)
-```
-
-```{r mb_03_08}
-#| eval: false
-#| echo: true
-#| code-fold: true
 #| code-summary: Even more testing...
 #| cache: true
 
@@ -944,6 +921,27 @@ microbenchmark::microbenchmark(
   solution_08 = check_all_trees_v08(original_input),
   solution_13 = check_all_trees_v13(original_input),
   solution_14 = check_all_trees_v14(original_input),
+  times = 1000L
+)
+```
+
+```{r mb_03_08}
+#| echo: true
+#| output: true
+#| cache: true
+
+microbenchmark::microbenchmark(
+  solution_04 = source(here::here("2026", "day-03", "1-04.R")),
+  solution_05 = source(here::here("2026", "day-03", "1-05.R")),
+  solution_06 = source(here::here("2026", "day-03", "1-06.R")),
+  solution_07 = source(here::here("2026", "day-03", "1-07.R")),
+  solution_08 = source(here::here("2026", "day-03", "1-08.R")),
+  solution_09 = source(here::here("2026", "day-03", "1-09.R")),
+  solution_10 = source(here::here("2026", "day-03", "1-10.R")),
+  solution_11 = source(here::here("2026", "day-03", "1-11.R")),
+  solution_12 = source(here::here("2026", "day-03", "1-12.R")),
+  solution_13 = source(here::here("2026", "day-03", "1-13.R")),
+  solution_14 = source(here::here("2026", "day-03", "1-14.R")),
   times = 1000L
 )
 ```
