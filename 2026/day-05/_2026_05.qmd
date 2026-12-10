@@ -29,202 +29,505 @@ get_input(2026, 5)
 
 
 
+::: {.callout-note .no-style appearance=minimal collapse=true title="Click to see solutions"}
+
+### Part 1
 
 ```{r}
-parse_instruction <- function(value, instruction) {
-  instruction_chars <- instruction |>
-    strsplit(split = "") |>
-    unlist()
-  
-  if (instruction == "[oct]") {
-    return(value |> as.octmode() |> as.character() |> as.integer())
-  }
-  
-  if (instruction == "[bksp]") {
-    return(as.integer(value / 10))
-  }
-  
-  if ("*" %in% instruction_chars) {
-    num <- instruction |>
-      strsplit(split = "*", fixed = TRUE) |>
-      unlist()
-    num <- num[2]
-    num <- num |>
-      strsplit(split = "]", fixed = TRUE) |>
-      unlist() |>
-      as.integer()
-    return(as.integer(value*num))
-  }
-  
-  if ("/" %in% instruction_chars) {
-    num <- instruction |>
-      strsplit(split = "/", fixed = TRUE) |>
-      unlist()
-    num <- num[2]
-    num <- num |>
-      strsplit(split = "]", fixed = TRUE) |>
-      unlist() |>
-      as.integer()
-    return(as.integer(value/num))
-  }
-  
-  if (">" %in% instruction_chars) {
-    from <- instruction |>
-      strsplit(split = "-", fixed = TRUE) |>
-      unlist()
-    from <- from[1]
-    from <- from |>
-      strsplit(split = "[", fixed = TRUE) |>
-      unlist() |>
-      as.integer() |>
-      as.character()
-    from <- from[2]
-    
-    conv_to <- instruction |>
-      strsplit(split = ">", fixed = TRUE) |>
-      unlist()
-    conv_to <- conv_to[2] |>
-      strsplit(split = "]", fixed = TRUE) |>
-      unlist() |>
-      as.integer() |>
-      as.character()
-    
-    value <- value |>
-      as.character() |>
-      strsplit(split = "") |>
-      unlist()
-    
-    value[which(value == from)] <- conv_to
-    return(value |> paste0(collapse = "") |> as.integer())
-  }
-  
-  
-  num <- instruction |>
-    strsplit(split = "]", fixed = TRUE) |>
-    unlist() |>
-    strsplit(split = "[", fixed = TRUE) |>
-    unlist()
-  num <- num[2] |>
-    as.integer()
-  
-  return(as.integer((value*10) + num))
-}
+#| file: !expr here::here("2026", "day-05", "1.R")
+#| eval: false
+#| echo: true
+```
 
-parse_instruction(123L, "[oct]") == 173L
-parse_instruction(173L, "[oct]") == 255L
+```{r}
+#| output: asis
 
-parse_instruction(123L, "[bksp]") == 12L
-parse_instruction(178L, "[bksp]") == 17L
-parse_instruction(3L, "[bksp]") == 0L
-parse_instruction(26L, "[bksp]") == 2L
-parse_instruction(2L, "[bksp]") == 0L
-parse_instruction(0L, "[bksp]") == 0L
+microbenchmark::microbenchmark(
+  source(here::here("2026", "day-05", "1.R")),
+  times = 1000L
+) |> cat_benchmark_res()
+```
 
-parse_instruction(0L, "[*11]") == 0L
-parse_instruction(123L, "[*11]") == 1353L
+### Part 2
+
+```{r}
+#| file: !expr here::here("2026", "day-05", "2.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| output: asis
+
+microbenchmark::microbenchmark(
+  source(here::here("2026", "day-05", "2.R")),
+  times = 1000L
+) |> cat_benchmark_res()
+```
+
+:::
 
 
-parse_instruction(118L, "[/7]") == 16L
-parse_instruction(16L, "[/7]") == 2L
 
-parse_instruction(101L, "[1->8]") == 808L
 
-all_instructions <- here::here("Inputs", "2026_05_input.txt") |>
+
+::: {.callout-note .no-style appearance=minimal collapse=true title="Click to see discussion"}
+
+### Part 1 Tinkering
+
+```{r}
+#| echo: true
+#| output: true
+
+sample_01 <- c(
+  "[9]",
+  "[*9]",
+  "[/2]",
+  "[1->9]",
+  "[oct]",
+  "[bksp]"
+)
+
+input <- here::here("Inputs", "2026_05_input.txt") |>
   readLines() |>
   strsplit(split = " ") |>
   unlist()
 
+length(input)
+```
 
+I suspect this problem will not be challenging, but may result in some code that I'm not particularly proud of.
 
+The first step is going to be to write a function that can take a value and an instruction and return the new value displayed on the microwave screen. We have six possible types of instruction to parse, each of which helpfully contain unique symbols that we can check for.
 
+I suppose it's also worth mentioning that we are only dealing with positive integer values - as far as I can tell there's no way to get the microwave to display a negative value.
 
-level_0 <- c(0L)
-level_1 <- integer(0)
+```{r parse_instruction_v1}
+#| echo: true
+#| output: true
 
-for (inst in all_instructions) {
-  for (i in level_0) {
-    level_1 <- c(
-      level_1, parse_instruction(i, inst)
-    )
-  }
-}
-
-level_1 <- unique(level_1)
-level_2 <- integer(0)
-
-for (inst in all_instructions) {
-  for (i in level_1) {
-    level_2 <- c(
-      level_2, parse_instruction(i, inst)
-    )
-  }
-}
-
-level_2 <- unique(level_2)
-level_3 <- integer(0)
-
-for (inst in all_instructions) {
-  for (i in level_2) {
-    level_3 <- c(
-      level_3, parse_instruction(i, inst)
-    )
-  }
-}
-
-level_3 <- unique(level_3)
-
-all_res <- c(level_0, level_1, level_2, level_3) |> unique()
-
-all_res |> sum()
-
-
-
-
-
-
-
-
-
-
-
-existing_values <- c(0L)
-level <- 1L
-new_vals <- integer(0)
-
-for (inst in all_instructions) {
-  for (i in existing_values) {
-    new_num <- parse_instruction(i, inst)
-    if (new_num > 9999) next
-    new_vals <- c(new_vals, new_num)
-  }
-}
-new_vals <- unique(new_vals)
-
-while (any(!(new_vals %in% existing_values)) && length(new_vals) > 0L) {
-  level <- level + 1L
-  print(paste0("Calculating level: ", level))
+parse_instruction_v1 <- function(value, instruction) {
+  instruction_chars <- instruction |>
+    strsplit(split = "") |>
+    unlist()
   
-  existing_values <- c(existing_values, new_vals)
-  existing_values <- unique(existing_values)
-  new_vals <- integer(0)
-  
-  for (inst in all_instructions) {
-    for (i in existing_values) {
-      new_num <- parse_instruction(i, inst)
-      if (new_num > 9999) next
-      new_vals <- c(new_vals, new_num)
-    }
+  # [oct] is fairly easy. We do need to convert the result to a character before
+  # converting back to an integer though, which hurts a little.
+  if (instruction == "[oct]") {
+    return(value |> as.octmode() |> as.character() |> as.integer())
+    
+  # [bksp] is also fairly easy - `as.integer` will just ignore the decimal.
+  } else if (instruction == "[bksp]") {
+    return(as.integer(value / 10))
+    
+  # [*A] can get the number with `stringi` and just multiply
+  } else if ("*" %in% instruction_chars) {
+    x <- stringi::stri_extract(instruction, regex = "\\d+") |> as.integer()
+    return(value*x)
+    
+  # [/A] same as above - need to pass the result to `as.integer` to drop the
+  # decimal though.
+  } else if ("/" %in% instruction_chars) {
+    x <- stringi::stri_extract(instruction, regex = "\\d+") |> as.integer()
+    return(as.integer(value / x))
+    
+  # [A->B] this is the only trick one really. I'm sure there's a better way to
+  # do this but let's just implement the first idea that comes to mind for now.
+  } else if ("-" %in% instruction_chars) {
+    x <- stringi::stri_extract(instruction, regex = "\\d+", mode = "first")
+    y <- stringi::stri_extract(instruction, regex = "\\d+", mode = "last")
+    value_chars <- value |>
+      as.character() |>
+      strsplit(split = "") |>
+      unlist()
+    value_chars[which(value_chars == x)] <- y
+    return(value_chars |> paste0(collapse = "") |> as.integer())
+    
+  # [A] I think this just works? We'll see.
+  } else {
+    x <- stringi::stri_extract(instruction, regex = "\\d+") |> as.integer()
+    return(as.integer((value * 10) + x))
   }
 }
-
-existing_values <- c(existing_values, new_vals)
-existing_values <- unique(existing_values)
-sum(existing_values)
 ```
 
 
+```{r parse_instruction_v1 - samples}
+#| echo: true
+#| output: true
+
+all(
+  parse_instruction_v1(123L, "[oct]") == 173L,
+  parse_instruction_v1(173L, "[oct]") == 255L,
+  parse_instruction_v1(123L, "[bksp]") == 12L,
+  parse_instruction_v1(178L, "[bksp]") == 17L,
+  parse_instruction_v1(3L, "[bksp]") == 0L,
+  parse_instruction_v1(26L, "[bksp]") == 2L,
+  parse_instruction_v1(2L, "[bksp]") == 0L,
+  parse_instruction_v1(0L, "[bksp]") == 0L,
+  parse_instruction_v1(0L, "[*11]") == 0L,
+  parse_instruction_v1(123L, "[*11]") == 1353L,
+  parse_instruction_v1(118L, "[/7]") == 16L,
+  parse_instruction_v1(16L, "[/7]") == 2L,
+  parse_instruction_v1(101L, "[1->8]") == 808L,
+  parse_instruction_v1(101L, "[0->8]") == 181L,
+  parse_instruction_v1(0L, "[0->8]") == 8L,
+  parse_instruction_v1(21L, "[0->8]") == 21L,
+  parse_instruction_v1(0L, "[3]") == 3L,
+  parse_instruction_v1(3L, "[3]") == 33L,
+  parse_instruction_v1(19L, "[7]") == 197L
+)
+```
+
+This initial attempt seems to work fine. Let's write a loop and see if we can replicate the sample solution before looking at potential optimisations.
+
+```{r}
+#| echo: true
+#| output: true
+
+existing_values <- 0L
+
+for (i in 1:3) {
+  i_vals <- integer(0)
+  for (inst in sample_01) {
+    new_vals <- sapply(existing_values, parse_instruction_v1, instruction = inst)
+    i_vals <- unique(c(i_vals, new_vals))
+  }
+  existing_values <- unique(c(existing_values, i_vals))
+}
+
+sum(existing_values)
+```
+
+Sure, this works as an initial solution.
+
+```{r}
+#| file: !expr here::here("2026", "day-05", "1-01.R")
+#| eval: false
+#| echo: true
+```
+
+There's clearly two distinct parts to try and optimise here - parsing and executing the instructions, and the loop.
+
+Let's take a look at `parse_instruction` first.
+
+Can we get an improvement by using `grepl` and avoiding splitting the instruction string?
+
+```{r}
+#| file: !expr here::here("2026", "day-05", "1-02.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| echo: true
+#| output: true
+
+microbenchmark::microbenchmark(
+  solution_01 = source(here::here("2026", "day-05", "1-01.R")),
+  solution_02 = source(here::here("2026", "day-05", "1-02.R")),
+  times = 1000L
+)
+```
+
+This is a slight improvement. I'll take it.
+
+Can we get an improvement by using `sprintf` instead of `as.octmode`?
+
+```{r}
+#| file: !expr here::here("2026", "day-05", "1-03.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| echo: true
+#| output: true
+
+microbenchmark::microbenchmark(
+  solution_01 = source(here::here("2026", "day-05", "1-01.R")),
+  solution_02 = source(here::here("2026", "day-05", "1-02.R")),
+  solution_03 = source(here::here("2026", "day-05", "1-03.R")),
+  times = 1000L
+)
+```
+
+Can we improve on the final instruction by using `paste0`?
+
+```{r}
+#| file: !expr here::here("2026", "day-05", "1-04.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| echo: true
+#| output: true
+
+microbenchmark::microbenchmark(
+  solution_01 = source(here::here("2026", "day-05", "1-01.R")),
+  solution_02 = source(here::here("2026", "day-05", "1-02.R")),
+  solution_03 = source(here::here("2026", "day-05", "1-03.R")),
+  solution_04 = source(here::here("2026", "day-05", "1-04.R")),
+  times = 1000L
+)
+```
+
+Surprisingly, yes.
+
+Maybe `startsWith` is better than `grepl`?
+
+```{r}
+#| file: !expr here::here("2026", "day-05", "1-05.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| echo: true
+#| output: true
+
+microbenchmark::microbenchmark(
+  solution_01 = source(here::here("2026", "day-05", "1-01.R")),
+  solution_02 = source(here::here("2026", "day-05", "1-02.R")),
+  solution_03 = source(here::here("2026", "day-05", "1-03.R")),
+  solution_04 = source(here::here("2026", "day-05", "1-04.R")),
+  solution_05 = source(here::here("2026", "day-05", "1-05.R")),
+  times = 1000L
+)
+```
+
+Can I just get rid of all these `else` statements?
+
+```{r}
+#| file: !expr here::here("2026", "day-05", "1-06.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| echo: true
+#| output: true
+
+microbenchmark::microbenchmark(
+  solution_05 = source(here::here("2026", "day-05", "1-05.R")),
+  solution_06 = source(here::here("2026", "day-05", "1-06.R")),
+  times = 1000L
+)
+```
+
+Possibly faster - definitely looks nicer.
+
+Is `substring` better than `stringi::stri_extract`?
+
+```{r}
+#| file: !expr here::here("2026", "day-05", "1-07.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| echo: true
+#| output: true
+
+microbenchmark::microbenchmark(
+  solution_06 = source(here::here("2026", "day-05", "1-06.R")),
+  solution_07 = source(here::here("2026", "day-05", "1-07.R")),
+  times = 1000L
+)
+```
+
+Much better. Can we improve the `[A->B]` instruction too?
+
+```{r}
+#| file: !expr here::here("2026", "day-05", "1-08.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| echo: true
+#| output: true
+
+microbenchmark::microbenchmark(
+  solution_07 = source(here::here("2026", "day-05", "1-07.R")),
+  solution_08 = source(here::here("2026", "day-05", "1-08.R")),
+  times = 1000L
+)
+```
+
+You may have noticed that our function is now vectorised too, so we can simplify our `for` loop quite a bit.
+
+```{r}
+#| file: !expr here::here("2026", "day-05", "1-09.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| echo: true
+#| output: true
+
+microbenchmark::microbenchmark(
+  solution_08 = source(here::here("2026", "day-05", "1-08.R")),
+  solution_09 = source(here::here("2026", "day-05", "1-09.R")),
+  times = 1000L
+)
+```
+
+This is pretty good. We've improved quite a bit on our original solution. We probably couldn't do any better without doing something unhinged...
+
+```{r}
+#| file: !expr here::here("2026", "day-05", "1-10.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| echo: true
+#| output: true
+
+microbenchmark::microbenchmark(
+  solution_08 = source(here::here("2026", "day-05", "1-09.R")),
+  solution_09 = source(here::here("2026", "day-05", "1-10.R")),
+  times = 1000L
+)
+```
+
+That's unfortunate, I really thought that compiling the instructions to functions would be faster than parsing them each time.
+
+The only other thing to check is if we can make any gains by only applying the instructions to numbers we've not visited before. May as well see what this looks like for solutions `09` and `10`.
+
+```{r}
+#| file: !expr here::here("2026", "day-05", "1-11.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| echo: true
+#| output: true
+
+microbenchmark::microbenchmark(
+  solution_09 = source(here::here("2026", "day-05", "1-09.R")),
+  solution_10 = source(here::here("2026", "day-05", "1-10.R")),
+  solution_11 = source(here::here("2026", "day-05", "1-11.R")),
+  solution_12 = source(here::here("2026", "day-05", "1-12.R")),
+  times = 1000L
+)
+```
+
+Looks like this doesn't really help - probably because we're only doing three iterations and not visiting that many values...
 
 
 
 
 
+### Part 2 Tinkering
+
+We can just modify the loops in our solutions for part 1 for this. We'll need to use a `while` loop and ensure we're only returning values less than 10,000.
+
+```{r}
+#| file: !expr here::here("2026", "day-05", "2-01.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| echo: true
+#| output: true
+
+microbenchmark::microbenchmark(
+  solution_01 = source(here::here("2026", "day-05", "2-01.R")),
+  solution_02 = source(here::here("2026", "day-05", "2-02.R")),
+  solution_03 = source(here::here("2026", "day-05", "2-03.R")),
+  solution_04 = source(here::here("2026", "day-05", "2-04.R")),
+  times = 1000L
+)
+```
+
+Unfortunately compiling our instructions in advance doesn't seem to help here either, but keeping track of numbers we have visited definitely does help.
+
+I wonder if we can improve this a little.
+
+```{r}
+#| file: !expr here::here("2026", "day-05", "2-05.R")
+#| eval: false
+#| echo: true
+```
+
+```{r}
+#| echo: true
+#| output: true
+
+microbenchmark::microbenchmark(
+  solution_03 = source(here::here("2026", "day-05", "2-03.R")),
+  solution_05 = source(here::here("2026", "day-05", "2-05.R")),
+  solution_06 = source(here::here("2026", "day-05", "2-06.R")),
+  times = 1000L
+)
+```
+
+Looks like this is a slight improvement. I'll take it.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+### Other Tinkering
+
+Some `grepl` testing.
+
+```{r}
+#| echo: true
+#| output: true
+
+instruction <- "[oct]"
+
+microbenchmark::microbenchmark(
+  comp = instruction == "[oct]",
+  grepl_01 = grepl("oct", x = instruction),
+  grepl_02 = grepl("o", x = instruction),
+  grepl_03 = grepl("\\[oct\\]", x = instruction),
+  startsWith = startsWith(instruction, "[o"),
+  times = 1000L
+)
+```
+
+```{r}
+#| echo: true
+#| output: true
+
+instruction <- "[*11]"
+instruction_chars <- instruction |> strsplit(split = "") |> unlist()
+
+
+microbenchmark::microbenchmark(
+  in_bench = "*" %in% instruction_chars,
+  grepl_01 = grepl("\\*", x = instruction),
+  grepl_02 = grepl("\\[\\*\\d+\\]", x = instruction),
+  startsWith = startsWith(instruction, "[*"),
+  times = 1000L
+)
+```
+
+:::

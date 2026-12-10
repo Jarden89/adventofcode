@@ -44,7 +44,7 @@ get_input(2026, 3)
 
 microbenchmark::microbenchmark(
   source(here::here("2026", "day-03", "1.R")),
-  times = 50L
+  times = 1000L
 ) |> cat_benchmark_res()
 ```
 
@@ -61,7 +61,7 @@ microbenchmark::microbenchmark(
 
 microbenchmark::microbenchmark(
   source(here::here("2026", "day-03", "2.R")),
-  times = 50L
+  times = 1000L
 ) |> cat_benchmark_res()
 ```
 
@@ -347,7 +347,7 @@ part_1_samples <- list(sample_01, sample_02, sample_03, sample_04, sample_05, sa
 microbenchmark::microbenchmark(
   check_all_squares_v1 = lapply(part_1_samples, check_all_squares_v1),
   check_all_squares_v2 = lapply(part_1_samples, check_all_squares_v2),
-  times = 100L
+  times = 1000L
 )
 ```
 
@@ -496,7 +496,7 @@ microbenchmark::microbenchmark(
   solution_02 = source(here::here("2026", "day-03", "1-02.R")),
   solution_03 = source(here::here("2026", "day-03", "1-03.R")),
   solution_04 = source(here::here("2026", "day-03", "1-04.R")),
-  times = 50L
+  times = 1000L
 )
 ```
 
@@ -606,7 +606,7 @@ Let's see if it's any faster.
 microbenchmark::microbenchmark(
   solution_04 = source(here::here("2026", "day-03", "1-04.R")),
   solution_05 = source(here::here("2026", "day-03", "1-05.R")),
-  times = 50L
+  times = 1000L
 )
 ```
 
@@ -739,7 +739,7 @@ microbenchmark::microbenchmark(
   solution_04 = source(here::here("2026", "day-03", "1-04.R")),
   solution_05 = source(here::here("2026", "day-03", "1-05.R")),
   solution_06 = source(here::here("2026", "day-03", "1-06.R")),
-  times = 50L
+  times = 1000L
 )
 ```
 
@@ -763,7 +763,7 @@ microbenchmark::microbenchmark(
   solution_12 = source(here::here("2026", "day-03", "1-12.R")),
   solution_13 = source(here::here("2026", "day-03", "1-13.R")),
   solution_14 = source(here::here("2026", "day-03", "1-14.R")),
-  times = 50L
+  times = 1000L
 )
 ```
 
@@ -933,7 +933,7 @@ microbenchmark::microbenchmark(
   solution_08 = check_all_trees_v08(original_input),
   solution_13 = check_all_trees_v13(original_input),
   solution_14 = check_all_trees_v14(original_input),
-  times = 50L
+  times = 1000L
 )
 ```
 
@@ -1434,7 +1434,7 @@ original_input <- here::here("Inputs", "2026_03_input.txt") |>
 microbenchmark::microbenchmark(
   check_all_trees_v5 = check_all_trees_v5(original_input),
   check_all_trees_v6 = check_all_trees_v6(original_input),
-  times = 50L
+  times = 1000L
 )
 ```
 
@@ -1459,7 +1459,7 @@ Let's benchmark the full solutions and see what we're working with.
 microbenchmark::microbenchmark(
   solution_01 = source(here::here("2026", "day-03", "2-01.R")),
   solution_02 = source(here::here("2026", "day-03", "2-02.R")),
-  times = 50L
+  times = 1000L
 )
 ```
 

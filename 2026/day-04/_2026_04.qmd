@@ -199,7 +199,7 @@ My first question is if a `while` loop would be better than a `for` loop. In thi
 microbenchmark::microbenchmark(
   solution_01 = source(here::here("2026", "day-04", "1-01.R")),
   solution_02 = source(here::here("2026", "day-04", "1-02.R")),
-  times = 50L
+  times = 1000L
 )
 ```
 
@@ -392,7 +392,7 @@ tictoc::toc()
 microbenchmark::microbenchmark(
   solution_01 = source(here::here("2026", "day-04", "1-01.R")),
   solution_03 = source(here::here("2026", "day-04", "1-03.R")),
-  times = 50L
+  times = 1000L
 )
 ```
 
@@ -422,7 +422,7 @@ microbenchmark::microbenchmark(
   solution_03 = source(here::here("2026", "day-04", "1-03.R")),
   solution_04 = source(here::here("2026", "day-04", "1-04.R")),
   solution_05 = source(here::here("2026", "day-04", "1-05.R")),
-  times = 50L
+  times = 1000L
 )
 ```
 
@@ -462,7 +462,7 @@ Let's see how our best solution from part 1 copes with this.
 
 microbenchmark::microbenchmark(
   solution_01 = source(here::here("2026", "day-04", "2-01.R")),
-  times = 50L
+  times = 1000L
 )
 ```
 
@@ -560,7 +560,7 @@ tictoc::toc()
 microbenchmark::microbenchmark(
   solution_01 = source(here::here("2026", "day-04", "2-01.R")),
   solution_02 = source(here::here("2026", "day-04", "2-02.R")),
-  times = 50L
+  times = 1000L
 )
 ```
 
@@ -648,7 +648,7 @@ tictoc::toc()
 microbenchmark::microbenchmark(
   solution_01 = source(here::here("2026", "day-04", "2-01.R")),
   solution_03 = source(here::here("2026", "day-04", "2-03.R")),
-  times = 50L
+  times = 1000L
 )
 ```
 
@@ -834,7 +834,7 @@ tictoc::toc()
 microbenchmark::microbenchmark(
   solution_01 = source(here::here("2026", "day-04", "2-01.R")),
   solution_03 = source(here::here("2026", "day-04", "2-04.R")),
-  times = 50L
+  times = 1000L
 )
 ```
 
@@ -937,7 +937,7 @@ tictoc::toc()
 microbenchmark::microbenchmark(
   solution_04 = source(here::here("2026", "day-04", "2-04.R")),
   solution_05 = source(here::here("2026", "day-04", "2-05.R")),
-  times = 100L
+  times = 1000L
 )
 ```
 
@@ -964,7 +964,7 @@ Is our Part 2 solution better than our part 1 solution with lots of small barcod
 microbenchmark::microbenchmark(
   solution_03 = source(here::here("2026", "day-04", "1-03.R")),
   solution_06 = source(here::here("2026", "day-04", "1-06.R")),
-  times = 100L
+  times = 1000L
 )
 ```
 
@@ -1003,7 +1003,7 @@ test_barcode <- test_input |> charToRaw() |> as.integer()
 microbenchmark::microbenchmark(
   nchar = nchar(test_input),
   length = length(test_barcode),
-  times = 100L
+  times = 1000L
 )
 ```
 
