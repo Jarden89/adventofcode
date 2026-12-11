@@ -22,7 +22,7 @@
 <!-- ![2023](https://img.shields.io/badge/2023%20%E2%AD%90%EF%B8%8F-0%2F50-red) -->
 <!-- ![2024](https://img.shields.io/badge/2024%20%E2%AD%90%EF%B8%8F-0%2F50-red) -->
 <!-- ![2025](https://img.shields.io/badge/2025%20%E2%AD%90%EF%B8%8F-24%2F24-gold) -->
-![2026](https://img.shields.io/badge/2026%20%E2%AD%90%EF%B8%8F-10%2F24-orange)
+![2026](https://img.shields.io/badge/2026%20%E2%AD%90%EF%B8%8F-12%2F24-lightgreen)
 
 ---
 
@@ -61,6 +61,7 @@ Rendering
 Publishing
 - Will eventually be published with GitHub pages on my personal site.
 - Add a page explaining the benchmarks
+
 
 Other stuff to do: link the badges to the webpages.
 

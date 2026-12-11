@@ -1,0 +1,358 @@
+<!--
+Chunks are:
+  - evaluated by default
+  - not shown by default
+  - output hidden by default
+  - show warnings by default
+  - show errors by default
+  - have no folding by default
+  - not cached by default
+
+```{r Default Chunk Settings}
+#| eval: true
+#| echo: false
+#| output: false
+#| warning: true
+#| error: true
+#| code-fold: false
+#| code-summary: NA
+#| cache: false
+```
+-->
+
+## Obscured Airfield
+
+If you've not attempted this puzzle yet, do so [here](https://adventofcode.com/2026/day/6).
+
+
+
+
+
+::: {.callout-note .no-style appearance=minimal collapse=true title="Click to see solutions"}
+
+### Part 1
+
+```{r}
+#| file: !expr here::here("2026", "day-06", "1.R")
+#| eval: false
+#| echo: true
+```
+
+```{r mb_06_01}
+#| output: asis
+#| cache: true
+
+microbenchmark::microbenchmark(
+  source(here::here("2026", "day-06", "1.R")),
+  times = 1000L
+) |> cat_benchmark_res()
+```
+
+### Part 2
+
+```{r}
+#| file: !expr here::here("2026", "day-06", "2.R")
+#| eval: false
+#| echo: true
+```
+
+```{r mb_06_02}
+#| output: asis
+#| cache: true
+
+microbenchmark::microbenchmark(
+  source(here::here("2026", "day-06", "2.R")),
+  times = 1000L
+) |> cat_benchmark_res()
+```
+
+:::
+
+
+
+
+
+::: {.callout-note .no-style appearance=minimal collapse=true title="Click to see discussion"}
+
+### Part 1 Tinkering
+
+```{r}
+get_input(2026, 6)
+```
+```{r}
+#| echo: true
+#| output: true
+
+sample_01 <- c(
+  "7-8",
+  "6-9,8",
+  "1-4,6",
+  "5-7,6,2",
+  "9-2,4",
+  "3-1",
+  "8-3"
+)
+
+input <- here::here("Inputs", "2026_06_input.txt") |>
+  readLines()
+
+values <- lapply(input, strsplit, split = "-|,") |>
+  unlist() |>
+  unique() |>
+  as.integer() |>
+  sort()
+
+values |> length()
+values |> length() |> sqrt()
+
+all(values == seq_len(values |> length()))
+which(values != seq_len(values |> length()))
+values[1681]
+```
+
+Sneaky! Anyway, we've got a 41 by 41 grid of lights, and 1681 individual lights (numbered 1 to 1680, and 2026). All of the light IDs are integers, which is nice.
+
+The first step is going to be to figure out all the connections we have. I'm thinking we create a list for 1 to 1681 and put a vector in each of the other IDs that light is connected to? We'll use IDs based on sort order seeing as we don't know if, say, there are $n$ IDs that they will be the numbers 1 to n.
+
+I am a little concerned that the instructions may be incomplete - that we may be missing connections and will have to figure the missing connections out. I'm going to assume that's not the case, but we're going to want to check that all the connections are described.
+
+```{r}
+#| echo: true
+#| output: true
+
+all_edges <- strsplit(sample_01, split = "-|,") |>
+  lapply(as.integer)
+
+original_ids <- all_edges |>
+  unlist() |>
+  unique() |>
+  sort()
+
+num_ids <- length(original_ids)
+all_edges <- lapply(all_edges, \(x) match(x, original_ids))
+
+connections <- vector("list", num_ids)
+
+for (edge in all_edges) {
+  from <- edge[1]
+  to <- edge[-1]
+  connections[[from]] <- c(connections[[from]], to)
+  for (y in to) {
+    connections[[y]] <- c(connections[[y]], from)
+  }
+}
+
+connections <- lapply(connections, unique)
+
+num_connections <- (connections |> unlist() |> length())/2
+expected_connections <- 2L*sqrt(num_ids)*(sqrt(num_ids) - 1L)
+
+if (!(num_connections == expected_connections)) {
+  stop("Instructions are incomplete.")
+}
+```
+
+Now that we have a list of connections, we can find the corners - these are the vectors with only two elements.
+
+```{r}
+#| echo: true
+#| output: true
+
+corners <- which(lengths(connections) == 2)
+```
+
+We can construct a grid from the connections and the corners by implementing a [breadth-first search](https://en.wikipedia.org/wiki/Breadth-first_search) to find the distances for every point to the corners.
+
+What we want to do is pick one of these two corners and set that to be at $(1, 1)$ - call this point $A$. We then need to determine which of the three remaining corners could be at $(1, n)$, and choose one of them - call this point $B$. This sets the orientation of the grid (which doesn't matter for part 1, seeing as we're only interested at the ID in the centre).
+
+Then we calculate the shortest distance from every other ID to each corner. For any light at position $(r, c)$, the distances to $A$ - $d_{A}$ - and $B$ - $d_{B}$ - are:
+
+$$
+\begin{align}
+d_{A} &= r + c - 2 \\
+d_{B} &= r + n - c - 1
+\end{align}
+$$
+
+We can rearrange these to get expressions for $r$ and $c$:
+
+$$
+\begin{align*}
+r &= \frac{d_{A} + d_{b} - n + 3}{2} & c &= \frac{d_{A} - d_{b} + n + 1}{2}
+\end{align*}
+$$
+
+```{r}
+#| echo: true
+#| output: true
+
+bfs <- function(start) {
+  distance <- rep.int(-1L, num_ids)
+  distance[start] <- 0L
+  
+  queue <- integer(num_ids)
+  queue[1] <- start
+  
+  head <- 1L
+  tail <- 1L
+  
+  while (head <= tail) {
+    current <- queue[head]
+    head <- head + 1L
+    
+    for (next_id in connections[[current]]) {
+      if (distance[next_id] == -1L) {
+        distance[next_id] <- distance[current] + 1L
+        tail <- tail + 1L
+        queue[tail] <- next_id
+      }
+    }
+  }
+  return(distance)
+}
+
+d1 <- bfs(corners[1])
+d1
+```
+
+This gives us the shortes distances to each ID from the corner 2. We can then select the other corner like so:
+
+```{r}
+#| echo: true
+#| output: true
+
+d2 <- corners[which(d1[corners] == sqrt(num_ids) - 1L)][1]
+```
+And simply pass this argument to `bfs`.
+
+```{r}
+#| echo: true
+#| output: true
+
+d2 <- corners[which(d1[corners] == sqrt(num_ids) - 1L)][1] |>
+  bfs()
+```
+
+Now we can construct the pairs of coordinates using the formulae above.
+
+```{r}
+#| echo: true
+#| output: true
+
+row_coords <- (d1 + d2 - sqrt(num_ids) + 3L)/2
+col_coords <- (d1 - d2 + sqrt(num_ids) + 1L)/2
+```
+
+Then we construct a matrix.
+
+```{r}
+#| echo: true
+#| output: true
+
+grid <- matrix(NA_integer_, sqrt(num_ids), sqrt(num_ids))
+grid[cbind(row_coords, col_coords)] <- original_ids[seq_len(num_ids)]
+grid
+```
+
+Finally, we return the value at the middle.
+
+```{r}
+#| echo: true
+#| output: true
+
+grid[(sqrt(num_ids) + 1L)/2, (sqrt(num_ids) + 1L)/2]
+```
+
+As a full solution, this would look like this:
+
+```{r}
+#| file: !expr here::here("2026", "day-06", "1-01.R")
+#| eval: false
+#| echo: true
+```
+
+```{r mb_06_03}
+#| echo: true
+#| output: true
+#| cache: true
+
+microbenchmark::microbenchmark(
+  solution_01 = source(here::here("2026", "day-06", "1-01.R")),
+  times = 1000L
+)
+```
+
+We can improve this slightly by not constructing the grid at the end - we can find the middle ID just from the distances to each corner.
+
+```{r}
+#| file: !expr here::here("2026", "day-06", "1-02.R")
+#| eval: false
+#| echo: true
+```
+
+```{r mb_06_04}
+#| echo: true
+#| output: true
+#| cache: true
+
+microbenchmark::microbenchmark(
+  solution_01 = source(here::here("2026", "day-06", "1-01.R")),
+  solution_02 = source(here::here("2026", "day-06", "1-02.R")),
+  times = 1000L
+)
+```
+
+A small gain. Can we improve our `bfs` implementation a little?
+
+```{r}
+#| file: !expr here::here("2026", "day-06", "1-03.R")
+#| eval: false
+#| echo: true
+```
+
+```{r mb_06_05}
+#| echo: true
+#| output: true
+#| cache: true
+
+microbenchmark::microbenchmark(
+  solution_02 = source(here::here("2026", "day-06", "1-02.R")),
+  solution_03 = source(here::here("2026", "day-06", "1-03.R")),
+  times = 1000L
+)
+```
+
+Doesn't look like it. We'll stick with solution `02` for now.
+
+
+
+
+
+### Part 2 Tinkering
+
+The orientation of our grid depends entirely on the IDs we pick to be at the corners $A$ and $B$. There are eight orientations in total as we have 4 corners to choose from for $A$, and then two corners to choose from for $B$. In order to find the correct coordinate of 2026 we could construct the grid and then start flipping and rotating it until we find the correct orientation, but there is a slightly easier way.
+
+If we compare the coordinates of IDs 1 and 2, $(47, 30)$ and $(29, 59)$, we know that the vector to get from 1 to 2 is $(-18, 29)$. If we get the coordinates of IDs 1 and 2 in our grid and find the vector between the two, we'll see something similar. Depending on how our grid is oriented our values might be reversed and one or both of them might be negative - these represent the rotations and flips that we would need to do to orient our grid the same as the solution.
+
+However, we can also calculate the vector to 2026 in our grid. Any numbers that need to be flipped or multiplied by -1 in our vector from 1 to 2 will also need to be flipped and multiplied in this vector. Then we can just apply this vector to the coordinate of light 1 in the solution - $(47, 30)$.
+
+```{r}
+#| file: !expr here::here("2026", "day-06", "2-01.R")
+#| eval: false
+#| echo: true
+```
+
+```{r mb_06_06}
+#| echo: true
+#| output: true
+#| cache: true
+
+microbenchmark::microbenchmark(
+  solution_02 = source(here::here("2026", "day-06", "2-01.R")),
+  times = 1000L
+)
+```
+
+I may come back to this at some point and try to optimise it, but this will do for now.
+
+:::

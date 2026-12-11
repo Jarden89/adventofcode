@@ -69,7 +69,7 @@ Chunks are:
 
 # Day 6
 
-Day 6 placeholder.
+{{< include _2026_06.qmd >}}
 
 
 # Day 7

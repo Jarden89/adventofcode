@@ -5374,7 +5374,756 @@ Chunks are:
 </section>
 </div>
 <div id="tabset-1-6" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-6-tab">
-<p>Day 6 placeholder.</p>
+<!--
+Chunks are:
+  - evaluated by default
+  - not shown by default
+  - output hidden by default
+  - show warnings by default
+  - show errors by default
+  - have no folding by default
+  - not cached by default
+
+
+::: {.cell}
+
+:::
+
+-->
+<section id="obscured-airfield" class="level2">
+<h2 class="anchored" data-anchor-id="obscured-airfield">Obscured Airfield</h2>
+<p>If you’ve not attempted this puzzle yet, do so <a href="https://adventofcode.com/2026/day/6">here</a>.</p>
+<div class="no-style callout callout-style-simple callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Click to see solutions
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<section id="part-1-5" class="level3">
+<h3 class="anchored" data-anchor-id="part-1-5">Part 1</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb317"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb317-1"><a href="#cb317-1" aria-hidden="true" tabindex="-1"></a>get_middle_id <span class="ot">&lt;-</span> <span class="cf">function</span>(input) {</span>
+<span id="cb317-2"><a href="#cb317-2" aria-hidden="true" tabindex="-1"></a>  all_edges <span class="ot">&lt;-</span> <span class="fu">strsplit</span>(input, <span class="at">split =</span> <span class="st">"-|,"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb317-3"><a href="#cb317-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">lapply</span>(as.integer)</span>
+<span id="cb317-4"><a href="#cb317-4" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb317-5"><a href="#cb317-5" aria-hidden="true" tabindex="-1"></a>  original_ids <span class="ot">&lt;-</span> all_edges <span class="sc">|&gt;</span></span>
+<span id="cb317-6"><a href="#cb317-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">unlist</span>() <span class="sc">|&gt;</span></span>
+<span id="cb317-7"><a href="#cb317-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">unique</span>() <span class="sc">|&gt;</span></span>
+<span id="cb317-8"><a href="#cb317-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sort</span>()</span>
+<span id="cb317-9"><a href="#cb317-9" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb317-10"><a href="#cb317-10" aria-hidden="true" tabindex="-1"></a>  num_ids <span class="ot">&lt;-</span> <span class="fu">length</span>(original_ids)</span>
+<span id="cb317-11"><a href="#cb317-11" aria-hidden="true" tabindex="-1"></a>  square_n <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(num_ids) <span class="sc">|&gt;</span> <span class="fu">as.integer</span>()</span>
+<span id="cb317-12"><a href="#cb317-12" aria-hidden="true" tabindex="-1"></a>  all_edges <span class="ot">&lt;-</span> <span class="fu">lapply</span>(all_edges, \(x) <span class="fu">match</span>(x, original_ids))</span>
+<span id="cb317-13"><a href="#cb317-13" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb317-14"><a href="#cb317-14" aria-hidden="true" tabindex="-1"></a>  connections <span class="ot">&lt;-</span> <span class="fu">vector</span>(<span class="st">"list"</span>, num_ids)</span>
+<span id="cb317-15"><a href="#cb317-15" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (edge <span class="cf">in</span> all_edges) {</span>
+<span id="cb317-16"><a href="#cb317-16" aria-hidden="true" tabindex="-1"></a>    from <span class="ot">&lt;-</span> edge[<span class="dv">1</span>]</span>
+<span id="cb317-17"><a href="#cb317-17" aria-hidden="true" tabindex="-1"></a>    to <span class="ot">&lt;-</span> edge[<span class="sc">-</span><span class="dv">1</span>]</span>
+<span id="cb317-18"><a href="#cb317-18" aria-hidden="true" tabindex="-1"></a>    connections[[from]] <span class="ot">&lt;-</span> <span class="fu">c</span>(connections[[from]], to)</span>
+<span id="cb317-19"><a href="#cb317-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (y <span class="cf">in</span> to) {</span>
+<span id="cb317-20"><a href="#cb317-20" aria-hidden="true" tabindex="-1"></a>      connections[[y]] <span class="ot">&lt;-</span> <span class="fu">c</span>(connections[[y]], from)</span>
+<span id="cb317-21"><a href="#cb317-21" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb317-22"><a href="#cb317-22" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb317-23"><a href="#cb317-23" aria-hidden="true" tabindex="-1"></a>  connections <span class="ot">&lt;-</span> <span class="fu">lapply</span>(connections, unique)</span>
+<span id="cb317-24"><a href="#cb317-24" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb317-25"><a href="#cb317-25" aria-hidden="true" tabindex="-1"></a>  num_connections <span class="ot">&lt;-</span> (connections <span class="sc">|&gt;</span> <span class="fu">unlist</span>() <span class="sc">|&gt;</span> <span class="fu">length</span>())<span class="sc">/</span><span class="dv">2</span></span>
+<span id="cb317-26"><a href="#cb317-26" aria-hidden="true" tabindex="-1"></a>  expected_connections <span class="ot">&lt;-</span> <span class="dv">2</span>L<span class="sc">*</span><span class="fu">sqrt</span>(num_ids)<span class="sc">*</span>(<span class="fu">sqrt</span>(num_ids) <span class="sc">-</span> <span class="dv">1</span>L)</span>
+<span id="cb317-27"><a href="#cb317-27" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span>(num_connections <span class="sc">==</span> expected_connections)) {</span>
+<span id="cb317-28"><a href="#cb317-28" aria-hidden="true" tabindex="-1"></a>    <span class="fu">stop</span>(<span class="st">"Instructions are incomplete."</span>)</span>
+<span id="cb317-29"><a href="#cb317-29" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb317-30"><a href="#cb317-30" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb317-31"><a href="#cb317-31" aria-hidden="true" tabindex="-1"></a>  bfs <span class="ot">&lt;-</span> <span class="cf">function</span>(start) {</span>
+<span id="cb317-32"><a href="#cb317-32" aria-hidden="true" tabindex="-1"></a>    distance <span class="ot">&lt;-</span> <span class="fu">rep.int</span>(<span class="sc">-</span><span class="dv">1</span>L, num_ids)</span>
+<span id="cb317-33"><a href="#cb317-33" aria-hidden="true" tabindex="-1"></a>    distance[start] <span class="ot">&lt;-</span> <span class="dv">0</span>L</span>
+<span id="cb317-34"><a href="#cb317-34" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb317-35"><a href="#cb317-35" aria-hidden="true" tabindex="-1"></a>    queue <span class="ot">&lt;-</span> <span class="fu">integer</span>(num_ids)</span>
+<span id="cb317-36"><a href="#cb317-36" aria-hidden="true" tabindex="-1"></a>    queue[<span class="dv">1</span>] <span class="ot">&lt;-</span> start</span>
+<span id="cb317-37"><a href="#cb317-37" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb317-38"><a href="#cb317-38" aria-hidden="true" tabindex="-1"></a>    head <span class="ot">&lt;-</span> <span class="dv">1</span>L</span>
+<span id="cb317-39"><a href="#cb317-39" aria-hidden="true" tabindex="-1"></a>    tail <span class="ot">&lt;-</span> <span class="dv">1</span>L</span>
+<span id="cb317-40"><a href="#cb317-40" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb317-41"><a href="#cb317-41" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> (head <span class="sc">&lt;=</span> tail) {</span>
+<span id="cb317-42"><a href="#cb317-42" aria-hidden="true" tabindex="-1"></a>      current <span class="ot">&lt;-</span> queue[head]</span>
+<span id="cb317-43"><a href="#cb317-43" aria-hidden="true" tabindex="-1"></a>      head <span class="ot">&lt;-</span> head <span class="sc">+</span> <span class="dv">1</span>L</span>
+<span id="cb317-44"><a href="#cb317-44" aria-hidden="true" tabindex="-1"></a>      </span>
+<span id="cb317-45"><a href="#cb317-45" aria-hidden="true" tabindex="-1"></a>      <span class="cf">for</span> (next_id <span class="cf">in</span> connections[[current]]) {</span>
+<span id="cb317-46"><a href="#cb317-46" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> (distance[next_id] <span class="sc">==</span> <span class="sc">-</span><span class="dv">1</span>L) {</span>
+<span id="cb317-47"><a href="#cb317-47" aria-hidden="true" tabindex="-1"></a>          distance[next_id] <span class="ot">&lt;-</span> distance[current] <span class="sc">+</span> <span class="dv">1</span>L</span>
+<span id="cb317-48"><a href="#cb317-48" aria-hidden="true" tabindex="-1"></a>          tail <span class="ot">&lt;-</span> tail <span class="sc">+</span> <span class="dv">1</span>L</span>
+<span id="cb317-49"><a href="#cb317-49" aria-hidden="true" tabindex="-1"></a>          queue[tail] <span class="ot">&lt;-</span> next_id</span>
+<span id="cb317-50"><a href="#cb317-50" aria-hidden="true" tabindex="-1"></a>        }</span>
+<span id="cb317-51"><a href="#cb317-51" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb317-52"><a href="#cb317-52" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb317-53"><a href="#cb317-53" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(distance)</span>
+<span id="cb317-54"><a href="#cb317-54" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb317-55"><a href="#cb317-55" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb317-56"><a href="#cb317-56" aria-hidden="true" tabindex="-1"></a>  corners <span class="ot">&lt;-</span> <span class="fu">which</span>(<span class="fu">lengths</span>(connections) <span class="sc">==</span> <span class="dv">2</span>)</span>
+<span id="cb317-57"><a href="#cb317-57" aria-hidden="true" tabindex="-1"></a>  d1 <span class="ot">&lt;-</span> <span class="fu">bfs</span>(corners[<span class="dv">1</span>])</span>
+<span id="cb317-58"><a href="#cb317-58" aria-hidden="true" tabindex="-1"></a>  d2 <span class="ot">&lt;-</span> corners[<span class="fu">which</span>(d1[corners] <span class="sc">==</span> <span class="fu">sqrt</span>(num_ids) <span class="sc">-</span> <span class="dv">1</span>L)][<span class="dv">1</span>] <span class="sc">|&gt;</span></span>
+<span id="cb317-59"><a href="#cb317-59" aria-hidden="true" tabindex="-1"></a>    <span class="fu">bfs</span>()</span>
+<span id="cb317-60"><a href="#cb317-60" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb317-61"><a href="#cb317-61" aria-hidden="true" tabindex="-1"></a>  original_ids[<span class="fu">which</span>(d1 <span class="sc">==</span> square_n <span class="sc">-</span> <span class="dv">1</span>L <span class="sc">&amp;</span> d2 <span class="sc">==</span> square_n <span class="sc">-</span> <span class="dv">1</span>L)]</span>
+<span id="cb317-62"><a href="#cb317-62" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb317-63"><a href="#cb317-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb317-64"><a href="#cb317-64" aria-hidden="true" tabindex="-1"></a>here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"Inputs"</span>, <span class="st">"2026_06_input.txt"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb317-65"><a href="#cb317-65" aria-hidden="true" tabindex="-1"></a>  <span class="fu">readLines</span>() <span class="sc">|&gt;</span></span>
+<span id="cb317-66"><a href="#cb317-66" aria-hidden="true" tabindex="-1"></a>  <span class="fu">get_middle_id</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>19 ms (~0.02 s)</p>
+</section>
+<section id="part-2-5" class="level3">
+<h3 class="anchored" data-anchor-id="part-2-5">Part 2</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb318"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb318-1"><a href="#cb318-1" aria-hidden="true" tabindex="-1"></a>get_2026_loc <span class="ot">&lt;-</span> <span class="cf">function</span>(input) {</span>
+<span id="cb318-2"><a href="#cb318-2" aria-hidden="true" tabindex="-1"></a>  all_edges <span class="ot">&lt;-</span> <span class="fu">strsplit</span>(input, <span class="at">split =</span> <span class="st">"-|,"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb318-3"><a href="#cb318-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">lapply</span>(as.integer)</span>
+<span id="cb318-4"><a href="#cb318-4" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb318-5"><a href="#cb318-5" aria-hidden="true" tabindex="-1"></a>  original_ids <span class="ot">&lt;-</span> all_edges <span class="sc">|&gt;</span></span>
+<span id="cb318-6"><a href="#cb318-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">unlist</span>() <span class="sc">|&gt;</span></span>
+<span id="cb318-7"><a href="#cb318-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">unique</span>() <span class="sc">|&gt;</span></span>
+<span id="cb318-8"><a href="#cb318-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sort</span>()</span>
+<span id="cb318-9"><a href="#cb318-9" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb318-10"><a href="#cb318-10" aria-hidden="true" tabindex="-1"></a>  num_ids <span class="ot">&lt;-</span> <span class="fu">length</span>(original_ids)</span>
+<span id="cb318-11"><a href="#cb318-11" aria-hidden="true" tabindex="-1"></a>  square_n <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(num_ids) <span class="sc">|&gt;</span> <span class="fu">as.integer</span>()</span>
+<span id="cb318-12"><a href="#cb318-12" aria-hidden="true" tabindex="-1"></a>  all_edges <span class="ot">&lt;-</span> <span class="fu">lapply</span>(all_edges, \(x) <span class="fu">match</span>(x, original_ids))</span>
+<span id="cb318-13"><a href="#cb318-13" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb318-14"><a href="#cb318-14" aria-hidden="true" tabindex="-1"></a>  connections <span class="ot">&lt;-</span> <span class="fu">vector</span>(<span class="st">"list"</span>, num_ids)</span>
+<span id="cb318-15"><a href="#cb318-15" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (edge <span class="cf">in</span> all_edges) {</span>
+<span id="cb318-16"><a href="#cb318-16" aria-hidden="true" tabindex="-1"></a>    from <span class="ot">&lt;-</span> edge[<span class="dv">1</span>]</span>
+<span id="cb318-17"><a href="#cb318-17" aria-hidden="true" tabindex="-1"></a>    to <span class="ot">&lt;-</span> edge[<span class="sc">-</span><span class="dv">1</span>]</span>
+<span id="cb318-18"><a href="#cb318-18" aria-hidden="true" tabindex="-1"></a>    connections[[from]] <span class="ot">&lt;-</span> <span class="fu">c</span>(connections[[from]], to)</span>
+<span id="cb318-19"><a href="#cb318-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (y <span class="cf">in</span> to) {</span>
+<span id="cb318-20"><a href="#cb318-20" aria-hidden="true" tabindex="-1"></a>      connections[[y]] <span class="ot">&lt;-</span> <span class="fu">c</span>(connections[[y]], from)</span>
+<span id="cb318-21"><a href="#cb318-21" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb318-22"><a href="#cb318-22" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb318-23"><a href="#cb318-23" aria-hidden="true" tabindex="-1"></a>  connections <span class="ot">&lt;-</span> <span class="fu">lapply</span>(connections, unique)</span>
+<span id="cb318-24"><a href="#cb318-24" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb318-25"><a href="#cb318-25" aria-hidden="true" tabindex="-1"></a>  num_connections <span class="ot">&lt;-</span> (connections <span class="sc">|&gt;</span> <span class="fu">unlist</span>() <span class="sc">|&gt;</span> <span class="fu">length</span>())<span class="sc">/</span><span class="dv">2</span></span>
+<span id="cb318-26"><a href="#cb318-26" aria-hidden="true" tabindex="-1"></a>  expected_connections <span class="ot">&lt;-</span> <span class="dv">2</span>L<span class="sc">*</span><span class="fu">sqrt</span>(num_ids)<span class="sc">*</span>(<span class="fu">sqrt</span>(num_ids) <span class="sc">-</span> <span class="dv">1</span>L)</span>
+<span id="cb318-27"><a href="#cb318-27" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span>(num_connections <span class="sc">==</span> expected_connections)) {</span>
+<span id="cb318-28"><a href="#cb318-28" aria-hidden="true" tabindex="-1"></a>    <span class="fu">stop</span>(<span class="st">"Instructions are incomplete."</span>)</span>
+<span id="cb318-29"><a href="#cb318-29" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb318-30"><a href="#cb318-30" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb318-31"><a href="#cb318-31" aria-hidden="true" tabindex="-1"></a>  bfs <span class="ot">&lt;-</span> <span class="cf">function</span>(start) {</span>
+<span id="cb318-32"><a href="#cb318-32" aria-hidden="true" tabindex="-1"></a>    distance <span class="ot">&lt;-</span> <span class="fu">rep.int</span>(<span class="sc">-</span><span class="dv">1</span>L, num_ids)</span>
+<span id="cb318-33"><a href="#cb318-33" aria-hidden="true" tabindex="-1"></a>    distance[start] <span class="ot">&lt;-</span> <span class="dv">0</span>L</span>
+<span id="cb318-34"><a href="#cb318-34" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb318-35"><a href="#cb318-35" aria-hidden="true" tabindex="-1"></a>    queue <span class="ot">&lt;-</span> <span class="fu">integer</span>(num_ids)</span>
+<span id="cb318-36"><a href="#cb318-36" aria-hidden="true" tabindex="-1"></a>    queue[<span class="dv">1</span>] <span class="ot">&lt;-</span> start</span>
+<span id="cb318-37"><a href="#cb318-37" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb318-38"><a href="#cb318-38" aria-hidden="true" tabindex="-1"></a>    head <span class="ot">&lt;-</span> <span class="dv">1</span>L</span>
+<span id="cb318-39"><a href="#cb318-39" aria-hidden="true" tabindex="-1"></a>    tail <span class="ot">&lt;-</span> <span class="dv">1</span>L</span>
+<span id="cb318-40"><a href="#cb318-40" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb318-41"><a href="#cb318-41" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> (head <span class="sc">&lt;=</span> tail) {</span>
+<span id="cb318-42"><a href="#cb318-42" aria-hidden="true" tabindex="-1"></a>      current <span class="ot">&lt;-</span> queue[head]</span>
+<span id="cb318-43"><a href="#cb318-43" aria-hidden="true" tabindex="-1"></a>      head <span class="ot">&lt;-</span> head <span class="sc">+</span> <span class="dv">1</span>L</span>
+<span id="cb318-44"><a href="#cb318-44" aria-hidden="true" tabindex="-1"></a>      </span>
+<span id="cb318-45"><a href="#cb318-45" aria-hidden="true" tabindex="-1"></a>      <span class="cf">for</span> (next_id <span class="cf">in</span> connections[[current]]) {</span>
+<span id="cb318-46"><a href="#cb318-46" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> (distance[next_id] <span class="sc">==</span> <span class="sc">-</span><span class="dv">1</span>L) {</span>
+<span id="cb318-47"><a href="#cb318-47" aria-hidden="true" tabindex="-1"></a>          distance[next_id] <span class="ot">&lt;-</span> distance[current] <span class="sc">+</span> <span class="dv">1</span>L</span>
+<span id="cb318-48"><a href="#cb318-48" aria-hidden="true" tabindex="-1"></a>          tail <span class="ot">&lt;-</span> tail <span class="sc">+</span> <span class="dv">1</span>L</span>
+<span id="cb318-49"><a href="#cb318-49" aria-hidden="true" tabindex="-1"></a>          queue[tail] <span class="ot">&lt;-</span> next_id</span>
+<span id="cb318-50"><a href="#cb318-50" aria-hidden="true" tabindex="-1"></a>        }</span>
+<span id="cb318-51"><a href="#cb318-51" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb318-52"><a href="#cb318-52" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb318-53"><a href="#cb318-53" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(distance)</span>
+<span id="cb318-54"><a href="#cb318-54" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb318-55"><a href="#cb318-55" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb318-56"><a href="#cb318-56" aria-hidden="true" tabindex="-1"></a>  corners <span class="ot">&lt;-</span> <span class="fu">which</span>(<span class="fu">lengths</span>(connections) <span class="sc">==</span> <span class="dv">2</span>)</span>
+<span id="cb318-57"><a href="#cb318-57" aria-hidden="true" tabindex="-1"></a>  d1 <span class="ot">&lt;-</span> <span class="fu">bfs</span>(corners[<span class="dv">1</span>])</span>
+<span id="cb318-58"><a href="#cb318-58" aria-hidden="true" tabindex="-1"></a>  d2 <span class="ot">&lt;-</span> corners[<span class="fu">which</span>(d1[corners] <span class="sc">==</span> <span class="fu">sqrt</span>(num_ids) <span class="sc">-</span> <span class="dv">1</span>L)][<span class="dv">1</span>] <span class="sc">|&gt;</span></span>
+<span id="cb318-59"><a href="#cb318-59" aria-hidden="true" tabindex="-1"></a>    <span class="fu">bfs</span>()</span>
+<span id="cb318-60"><a href="#cb318-60" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb318-61"><a href="#cb318-61" aria-hidden="true" tabindex="-1"></a>  row_coords <span class="ot">&lt;-</span> (d1 <span class="sc">+</span> d2 <span class="sc">-</span> square_n <span class="sc">+</span> <span class="dv">3</span>L)<span class="sc">/</span><span class="dv">2</span></span>
+<span id="cb318-62"><a href="#cb318-62" aria-hidden="true" tabindex="-1"></a>  col_coords <span class="ot">&lt;-</span> (d1 <span class="sc">-</span> d2 <span class="sc">+</span> square_n <span class="sc">+</span> <span class="dv">1</span>L)<span class="sc">/</span><span class="dv">2</span></span>
+<span id="cb318-63"><a href="#cb318-63" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb318-64"><a href="#cb318-64" aria-hidden="true" tabindex="-1"></a>  grid <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="cn">NA_integer_</span>, square_n, square_n)</span>
+<span id="cb318-65"><a href="#cb318-65" aria-hidden="true" tabindex="-1"></a>  grid[<span class="fu">cbind</span>(row_coords, col_coords)] <span class="ot">&lt;-</span> original_ids[<span class="fu">seq_len</span>(num_ids)]</span>
+<span id="cb318-66"><a href="#cb318-66" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb318-67"><a href="#cb318-67" aria-hidden="true" tabindex="-1"></a>  p_01_valid <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">47</span>L, <span class="dv">30</span>L)</span>
+<span id="cb318-68"><a href="#cb318-68" aria-hidden="true" tabindex="-1"></a>  v01_02_valid <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">29</span>L, <span class="dv">59</span>L) <span class="sc">-</span> p_01_valid</span>
+<span id="cb318-69"><a href="#cb318-69" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb318-70"><a href="#cb318-70" aria-hidden="true" tabindex="-1"></a>  p_01 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">which</span>(grid <span class="sc">==</span> <span class="dv">1</span>L, <span class="at">arr.ind =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb318-71"><a href="#cb318-71" aria-hidden="true" tabindex="-1"></a>  v01_02 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">which</span>(grid <span class="sc">==</span> <span class="dv">2</span>L, <span class="at">arr.ind =</span> <span class="cn">TRUE</span>)) <span class="sc">-</span> p_01</span>
+<span id="cb318-72"><a href="#cb318-72" aria-hidden="true" tabindex="-1"></a>  v01_2026 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">which</span>(grid <span class="sc">==</span> <span class="dv">2026</span>L, <span class="at">arr.ind =</span> <span class="cn">TRUE</span>)) <span class="sc">-</span> p_01</span>
+<span id="cb318-73"><a href="#cb318-73" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb318-74"><a href="#cb318-74" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">all</span>(<span class="fu">abs</span>(v01_02) <span class="sc">==</span> <span class="fu">abs</span>(v01_02_valid))) {</span>
+<span id="cb318-75"><a href="#cb318-75" aria-hidden="true" tabindex="-1"></a>    v01_02[<span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>)] <span class="ot">&lt;-</span> v01_02[<span class="fu">c</span>(<span class="dv">2</span>,<span class="dv">1</span>)]</span>
+<span id="cb318-76"><a href="#cb318-76" aria-hidden="true" tabindex="-1"></a>    v01_2026[<span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>)] <span class="ot">&lt;-</span> v01_2026[<span class="fu">c</span>(<span class="dv">2</span>,<span class="dv">1</span>)]</span>
+<span id="cb318-77"><a href="#cb318-77" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb318-78"><a href="#cb318-78" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb318-79"><a href="#cb318-79" aria-hidden="true" tabindex="-1"></a>  v01_2026[<span class="fu">which</span>(v01_02 <span class="sc">!=</span> v01_02_valid)] <span class="ot">&lt;-</span> <span class="sc">-</span>v01_2026[<span class="fu">which</span>(v01_02 <span class="sc">!=</span> v01_02_valid)]</span>
+<span id="cb318-80"><a href="#cb318-80" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb318-81"><a href="#cb318-81" aria-hidden="true" tabindex="-1"></a>  v01_2026_valid <span class="ot">&lt;-</span> (p_01_valid <span class="sc">+</span> v01_2026) <span class="sc">|&gt;</span></span>
+<span id="cb318-82"><a href="#cb318-82" aria-hidden="true" tabindex="-1"></a>    <span class="fu">paste0</span>(<span class="at">collapse =</span> <span class="st">","</span>)</span>
+<span id="cb318-83"><a href="#cb318-83" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb318-84"><a href="#cb318-84" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span>(v01_2026_valid)</span>
+<span id="cb318-85"><a href="#cb318-85" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb318-86"><a href="#cb318-86" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb318-87"><a href="#cb318-87" aria-hidden="true" tabindex="-1"></a>here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"Inputs"</span>, <span class="st">"2026_06_input.txt"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb318-88"><a href="#cb318-88" aria-hidden="true" tabindex="-1"></a>  <span class="fu">readLines</span>() <span class="sc">|&gt;</span></span>
+<span id="cb318-89"><a href="#cb318-89" aria-hidden="true" tabindex="-1"></a>  <span class="fu">get_2026_loc</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>20 ms (~0.02 s)</p>
+</section>
+</div>
+</div>
+</div>
+<div class="no-style callout callout-style-simple callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Click to see discussion
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<section id="part-1-tinkering-5" class="level3">
+<h3 class="anchored" data-anchor-id="part-1-tinkering-5">Part 1 Tinkering</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb319"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb319-1"><a href="#cb319-1" aria-hidden="true" tabindex="-1"></a>sample_01 <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb319-2"><a href="#cb319-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"7-8"</span>,</span>
+<span id="cb319-3"><a href="#cb319-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"6-9,8"</span>,</span>
+<span id="cb319-4"><a href="#cb319-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"1-4,6"</span>,</span>
+<span id="cb319-5"><a href="#cb319-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">"5-7,6,2"</span>,</span>
+<span id="cb319-6"><a href="#cb319-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"9-2,4"</span>,</span>
+<span id="cb319-7"><a href="#cb319-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">"3-1"</span>,</span>
+<span id="cb319-8"><a href="#cb319-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">"8-3"</span></span>
+<span id="cb319-9"><a href="#cb319-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb319-10"><a href="#cb319-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb319-11"><a href="#cb319-11" aria-hidden="true" tabindex="-1"></a>input <span class="ot">&lt;-</span> here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"Inputs"</span>, <span class="st">"2026_06_input.txt"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb319-12"><a href="#cb319-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">readLines</span>()</span>
+<span id="cb319-13"><a href="#cb319-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb319-14"><a href="#cb319-14" aria-hidden="true" tabindex="-1"></a>values <span class="ot">&lt;-</span> <span class="fu">lapply</span>(input, strsplit, <span class="at">split =</span> <span class="st">"-|,"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb319-15"><a href="#cb319-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">unlist</span>() <span class="sc">|&gt;</span></span>
+<span id="cb319-16"><a href="#cb319-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">unique</span>() <span class="sc">|&gt;</span></span>
+<span id="cb319-17"><a href="#cb319-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.integer</span>() <span class="sc">|&gt;</span></span>
+<span id="cb319-18"><a href="#cb319-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sort</span>()</span>
+<span id="cb319-19"><a href="#cb319-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb319-20"><a href="#cb319-20" aria-hidden="true" tabindex="-1"></a>values <span class="sc">|&gt;</span> <span class="fu">length</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1681</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb321"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb321-1"><a href="#cb321-1" aria-hidden="true" tabindex="-1"></a>values <span class="sc">|&gt;</span> <span class="fu">length</span>() <span class="sc">|&gt;</span> <span class="fu">sqrt</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 41</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb323"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb323-1"><a href="#cb323-1" aria-hidden="true" tabindex="-1"></a><span class="fu">all</span>(values <span class="sc">==</span> <span class="fu">seq_len</span>(values <span class="sc">|&gt;</span> <span class="fu">length</span>()))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] FALSE</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb325"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb325-1"><a href="#cb325-1" aria-hidden="true" tabindex="-1"></a><span class="fu">which</span>(values <span class="sc">!=</span> <span class="fu">seq_len</span>(values <span class="sc">|&gt;</span> <span class="fu">length</span>()))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1681</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb327"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb327-1"><a href="#cb327-1" aria-hidden="true" tabindex="-1"></a>values[<span class="dv">1681</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 2026</code></pre>
+</div>
+</div>
+<p>Sneaky! Anyway, we’ve got a 41 by 41 grid of lights, and 1681 individual lights (numbered 1 to 1680, and 2026). All of the light IDs are integers, which is nice.</p>
+<p>The first step is going to be to figure out all the connections we have. I’m thinking we create a list for 1 to 1681 and put a vector in each of the other IDs that light is connected to? We’ll use IDs based on sort order seeing as we don’t know if, say, there are <span class="math inline">\(n\)</span> IDs that they will be the numbers 1 to n.</p>
+<p>I am a little concerned that the instructions may be incomplete - that we may be missing connections and will have to figure the missing connections out. I’m going to assume that’s not the case, but we’re going to want to check that all the connections are described.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb329"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb329-1"><a href="#cb329-1" aria-hidden="true" tabindex="-1"></a>all_edges <span class="ot">&lt;-</span> <span class="fu">strsplit</span>(sample_01, <span class="at">split =</span> <span class="st">"-|,"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb329-2"><a href="#cb329-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">lapply</span>(as.integer)</span>
+<span id="cb329-3"><a href="#cb329-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb329-4"><a href="#cb329-4" aria-hidden="true" tabindex="-1"></a>original_ids <span class="ot">&lt;-</span> all_edges <span class="sc">|&gt;</span></span>
+<span id="cb329-5"><a href="#cb329-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">unlist</span>() <span class="sc">|&gt;</span></span>
+<span id="cb329-6"><a href="#cb329-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">unique</span>() <span class="sc">|&gt;</span></span>
+<span id="cb329-7"><a href="#cb329-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sort</span>()</span>
+<span id="cb329-8"><a href="#cb329-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb329-9"><a href="#cb329-9" aria-hidden="true" tabindex="-1"></a>num_ids <span class="ot">&lt;-</span> <span class="fu">length</span>(original_ids)</span>
+<span id="cb329-10"><a href="#cb329-10" aria-hidden="true" tabindex="-1"></a>all_edges <span class="ot">&lt;-</span> <span class="fu">lapply</span>(all_edges, \(x) <span class="fu">match</span>(x, original_ids))</span>
+<span id="cb329-11"><a href="#cb329-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb329-12"><a href="#cb329-12" aria-hidden="true" tabindex="-1"></a>connections <span class="ot">&lt;-</span> <span class="fu">vector</span>(<span class="st">"list"</span>, num_ids)</span>
+<span id="cb329-13"><a href="#cb329-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb329-14"><a href="#cb329-14" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (edge <span class="cf">in</span> all_edges) {</span>
+<span id="cb329-15"><a href="#cb329-15" aria-hidden="true" tabindex="-1"></a>  from <span class="ot">&lt;-</span> edge[<span class="dv">1</span>]</span>
+<span id="cb329-16"><a href="#cb329-16" aria-hidden="true" tabindex="-1"></a>  to <span class="ot">&lt;-</span> edge[<span class="sc">-</span><span class="dv">1</span>]</span>
+<span id="cb329-17"><a href="#cb329-17" aria-hidden="true" tabindex="-1"></a>  connections[[from]] <span class="ot">&lt;-</span> <span class="fu">c</span>(connections[[from]], to)</span>
+<span id="cb329-18"><a href="#cb329-18" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (y <span class="cf">in</span> to) {</span>
+<span id="cb329-19"><a href="#cb329-19" aria-hidden="true" tabindex="-1"></a>    connections[[y]] <span class="ot">&lt;-</span> <span class="fu">c</span>(connections[[y]], from)</span>
+<span id="cb329-20"><a href="#cb329-20" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb329-21"><a href="#cb329-21" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb329-22"><a href="#cb329-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb329-23"><a href="#cb329-23" aria-hidden="true" tabindex="-1"></a>connections <span class="ot">&lt;-</span> <span class="fu">lapply</span>(connections, unique)</span>
+<span id="cb329-24"><a href="#cb329-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb329-25"><a href="#cb329-25" aria-hidden="true" tabindex="-1"></a>num_connections <span class="ot">&lt;-</span> (connections <span class="sc">|&gt;</span> <span class="fu">unlist</span>() <span class="sc">|&gt;</span> <span class="fu">length</span>())<span class="sc">/</span><span class="dv">2</span></span>
+<span id="cb329-26"><a href="#cb329-26" aria-hidden="true" tabindex="-1"></a>expected_connections <span class="ot">&lt;-</span> <span class="dv">2</span>L<span class="sc">*</span><span class="fu">sqrt</span>(num_ids)<span class="sc">*</span>(<span class="fu">sqrt</span>(num_ids) <span class="sc">-</span> <span class="dv">1</span>L)</span>
+<span id="cb329-27"><a href="#cb329-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb329-28"><a href="#cb329-28" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span>(num_connections <span class="sc">==</span> expected_connections)) {</span>
+<span id="cb329-29"><a href="#cb329-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stop</span>(<span class="st">"Instructions are incomplete."</span>)</span>
+<span id="cb329-30"><a href="#cb329-30" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Now that we have a list of connections, we can find the corners - these are the vectors with only two elements.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb330"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb330-1"><a href="#cb330-1" aria-hidden="true" tabindex="-1"></a>corners <span class="ot">&lt;-</span> <span class="fu">which</span>(<span class="fu">lengths</span>(connections) <span class="sc">==</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>We can construct a grid from the connections and the corners by implementing a <a href="https://en.wikipedia.org/wiki/Breadth-first_search">breadth-first search</a> to find the distances for every point to the corners.</p>
+<p>What we want to do is pick one of these two corners and set that to be at <span class="math inline">\((1, 1)\)</span> - call this point <span class="math inline">\(A\)</span>. We then need to determine which of the three remaining corners could be at <span class="math inline">\((1, n)\)</span>, and choose one of them - call this point <span class="math inline">\(B\)</span>. This sets the orientation of the grid (which doesn’t matter for part 1, seeing as we’re only interested at the ID in the centre).</p>
+<p>Then we calculate the shortest distance from every other ID to each corner. For any light at position <span class="math inline">\((r, c)\)</span>, the distances to <span class="math inline">\(A\)</span> - <span class="math inline">\(d_{A}\)</span> - and <span class="math inline">\(B\)</span> - <span class="math inline">\(d_{B}\)</span> - are:</p>
+<p><span class="math display">\[
+\begin{align}
+d_{A} &amp;= r + c - 2 \\
+d_{B} &amp;= r + n - c - 1
+\end{align}
+\]</span></p>
+<p>We can rearrange these to get expressions for <span class="math inline">\(r\)</span> and <span class="math inline">\(c\)</span>:</p>
+<p><span class="math display">\[
+\begin{align*}
+r &amp;= \frac{d_{A} + d_{b} - n + 3}{2} &amp; c &amp;= \frac{d_{A} - d_{b} + n + 1}{2}
+\end{align*}
+\]</span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb331"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb331-1"><a href="#cb331-1" aria-hidden="true" tabindex="-1"></a>bfs <span class="ot">&lt;-</span> <span class="cf">function</span>(start) {</span>
+<span id="cb331-2"><a href="#cb331-2" aria-hidden="true" tabindex="-1"></a>  distance <span class="ot">&lt;-</span> <span class="fu">rep.int</span>(<span class="sc">-</span><span class="dv">1</span>L, num_ids)</span>
+<span id="cb331-3"><a href="#cb331-3" aria-hidden="true" tabindex="-1"></a>  distance[start] <span class="ot">&lt;-</span> <span class="dv">0</span>L</span>
+<span id="cb331-4"><a href="#cb331-4" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb331-5"><a href="#cb331-5" aria-hidden="true" tabindex="-1"></a>  queue <span class="ot">&lt;-</span> <span class="fu">integer</span>(num_ids)</span>
+<span id="cb331-6"><a href="#cb331-6" aria-hidden="true" tabindex="-1"></a>  queue[<span class="dv">1</span>] <span class="ot">&lt;-</span> start</span>
+<span id="cb331-7"><a href="#cb331-7" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb331-8"><a href="#cb331-8" aria-hidden="true" tabindex="-1"></a>  head <span class="ot">&lt;-</span> <span class="dv">1</span>L</span>
+<span id="cb331-9"><a href="#cb331-9" aria-hidden="true" tabindex="-1"></a>  tail <span class="ot">&lt;-</span> <span class="dv">1</span>L</span>
+<span id="cb331-10"><a href="#cb331-10" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb331-11"><a href="#cb331-11" aria-hidden="true" tabindex="-1"></a>  <span class="cf">while</span> (head <span class="sc">&lt;=</span> tail) {</span>
+<span id="cb331-12"><a href="#cb331-12" aria-hidden="true" tabindex="-1"></a>    current <span class="ot">&lt;-</span> queue[head]</span>
+<span id="cb331-13"><a href="#cb331-13" aria-hidden="true" tabindex="-1"></a>    head <span class="ot">&lt;-</span> head <span class="sc">+</span> <span class="dv">1</span>L</span>
+<span id="cb331-14"><a href="#cb331-14" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb331-15"><a href="#cb331-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (next_id <span class="cf">in</span> connections[[current]]) {</span>
+<span id="cb331-16"><a href="#cb331-16" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (distance[next_id] <span class="sc">==</span> <span class="sc">-</span><span class="dv">1</span>L) {</span>
+<span id="cb331-17"><a href="#cb331-17" aria-hidden="true" tabindex="-1"></a>        distance[next_id] <span class="ot">&lt;-</span> distance[current] <span class="sc">+</span> <span class="dv">1</span>L</span>
+<span id="cb331-18"><a href="#cb331-18" aria-hidden="true" tabindex="-1"></a>        tail <span class="ot">&lt;-</span> tail <span class="sc">+</span> <span class="dv">1</span>L</span>
+<span id="cb331-19"><a href="#cb331-19" aria-hidden="true" tabindex="-1"></a>        queue[tail] <span class="ot">&lt;-</span> next_id</span>
+<span id="cb331-20"><a href="#cb331-20" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb331-21"><a href="#cb331-21" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb331-22"><a href="#cb331-22" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb331-23"><a href="#cb331-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span>(distance)</span>
+<span id="cb331-24"><a href="#cb331-24" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb331-25"><a href="#cb331-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb331-26"><a href="#cb331-26" aria-hidden="true" tabindex="-1"></a>d1 <span class="ot">&lt;-</span> <span class="fu">bfs</span>(corners[<span class="dv">1</span>])</span>
+<span id="cb331-27"><a href="#cb331-27" aria-hidden="true" tabindex="-1"></a>d1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 3 0 4 2 1 2 2 3 1</code></pre>
+</div>
+</div>
+<p>This gives us the shortes distances to each ID from the corner 2. We can then select the other corner like so:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb333"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb333-1"><a href="#cb333-1" aria-hidden="true" tabindex="-1"></a>d2 <span class="ot">&lt;-</span> corners[<span class="fu">which</span>(d1[corners] <span class="sc">==</span> <span class="fu">sqrt</span>(num_ids) <span class="sc">-</span> <span class="dv">1</span>L)][<span class="dv">1</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>And simply pass this argument to <code>bfs</code>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb334"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb334-1"><a href="#cb334-1" aria-hidden="true" tabindex="-1"></a>d2 <span class="ot">&lt;-</span> corners[<span class="fu">which</span>(d1[corners] <span class="sc">==</span> <span class="fu">sqrt</span>(num_ids) <span class="sc">-</span> <span class="dv">1</span>L)][<span class="dv">1</span>] <span class="sc">|&gt;</span></span>
+<span id="cb334-2"><a href="#cb334-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bfs</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Now we can construct the pairs of coordinates using the formulae above.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb335"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb335-1"><a href="#cb335-1" aria-hidden="true" tabindex="-1"></a>row_coords <span class="ot">&lt;-</span> (d1 <span class="sc">+</span> d2 <span class="sc">-</span> <span class="fu">sqrt</span>(num_ids) <span class="sc">+</span> <span class="dv">3</span>L)<span class="sc">/</span><span class="dv">2</span></span>
+<span id="cb335-2"><a href="#cb335-2" aria-hidden="true" tabindex="-1"></a>col_coords <span class="ot">&lt;-</span> (d1 <span class="sc">-</span> d2 <span class="sc">+</span> <span class="fu">sqrt</span>(num_ids) <span class="sc">+</span> <span class="dv">1</span>L)<span class="sc">/</span><span class="dv">2</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Then we construct a matrix.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb336"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb336-1"><a href="#cb336-1" aria-hidden="true" tabindex="-1"></a>grid <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="cn">NA_integer_</span>, <span class="fu">sqrt</span>(num_ids), <span class="fu">sqrt</span>(num_ids))</span>
+<span id="cb336-2"><a href="#cb336-2" aria-hidden="true" tabindex="-1"></a>grid[<span class="fu">cbind</span>(row_coords, col_coords)] <span class="ot">&lt;-</span> original_ids[<span class="fu">seq_len</span>(num_ids)]</span>
+<span id="cb336-3"><a href="#cb336-3" aria-hidden="true" tabindex="-1"></a>grid</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     [,1] [,2] [,3]
+[1,]    2    9    4
+[2,]    5    6    1
+[3,]    7    8    3</code></pre>
+</div>
+</div>
+<p>Finally, we return the value at the middle.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb338"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb338-1"><a href="#cb338-1" aria-hidden="true" tabindex="-1"></a>grid[(<span class="fu">sqrt</span>(num_ids) <span class="sc">+</span> <span class="dv">1</span>L)<span class="sc">/</span><span class="dv">2</span>, (<span class="fu">sqrt</span>(num_ids) <span class="sc">+</span> <span class="dv">1</span>L)<span class="sc">/</span><span class="dv">2</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 6</code></pre>
+</div>
+</div>
+<p>As a full solution, this would look like this:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb340"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb340-1"><a href="#cb340-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Solution 01</span></span>
+<span id="cb340-2"><a href="#cb340-2" aria-hidden="true" tabindex="-1"></a>get_middle_id <span class="ot">&lt;-</span> <span class="cf">function</span>(input) {</span>
+<span id="cb340-3"><a href="#cb340-3" aria-hidden="true" tabindex="-1"></a>  all_edges <span class="ot">&lt;-</span> <span class="fu">strsplit</span>(input, <span class="at">split =</span> <span class="st">"-|,"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb340-4"><a href="#cb340-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">lapply</span>(as.integer)</span>
+<span id="cb340-5"><a href="#cb340-5" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb340-6"><a href="#cb340-6" aria-hidden="true" tabindex="-1"></a>  original_ids <span class="ot">&lt;-</span> all_edges <span class="sc">|&gt;</span></span>
+<span id="cb340-7"><a href="#cb340-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">unlist</span>() <span class="sc">|&gt;</span></span>
+<span id="cb340-8"><a href="#cb340-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">unique</span>() <span class="sc">|&gt;</span></span>
+<span id="cb340-9"><a href="#cb340-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sort</span>()</span>
+<span id="cb340-10"><a href="#cb340-10" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb340-11"><a href="#cb340-11" aria-hidden="true" tabindex="-1"></a>  num_ids <span class="ot">&lt;-</span> <span class="fu">length</span>(original_ids)</span>
+<span id="cb340-12"><a href="#cb340-12" aria-hidden="true" tabindex="-1"></a>  square_n <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(num_ids) <span class="sc">|&gt;</span> <span class="fu">as.integer</span>()</span>
+<span id="cb340-13"><a href="#cb340-13" aria-hidden="true" tabindex="-1"></a>  all_edges <span class="ot">&lt;-</span> <span class="fu">lapply</span>(all_edges, \(x) <span class="fu">match</span>(x, original_ids))</span>
+<span id="cb340-14"><a href="#cb340-14" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb340-15"><a href="#cb340-15" aria-hidden="true" tabindex="-1"></a>  connections <span class="ot">&lt;-</span> <span class="fu">vector</span>(<span class="st">"list"</span>, num_ids)</span>
+<span id="cb340-16"><a href="#cb340-16" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (edge <span class="cf">in</span> all_edges) {</span>
+<span id="cb340-17"><a href="#cb340-17" aria-hidden="true" tabindex="-1"></a>    from <span class="ot">&lt;-</span> edge[<span class="dv">1</span>]</span>
+<span id="cb340-18"><a href="#cb340-18" aria-hidden="true" tabindex="-1"></a>    to <span class="ot">&lt;-</span> edge[<span class="sc">-</span><span class="dv">1</span>]</span>
+<span id="cb340-19"><a href="#cb340-19" aria-hidden="true" tabindex="-1"></a>    connections[[from]] <span class="ot">&lt;-</span> <span class="fu">c</span>(connections[[from]], to)</span>
+<span id="cb340-20"><a href="#cb340-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (y <span class="cf">in</span> to) {</span>
+<span id="cb340-21"><a href="#cb340-21" aria-hidden="true" tabindex="-1"></a>      connections[[y]] <span class="ot">&lt;-</span> <span class="fu">c</span>(connections[[y]], from)</span>
+<span id="cb340-22"><a href="#cb340-22" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb340-23"><a href="#cb340-23" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb340-24"><a href="#cb340-24" aria-hidden="true" tabindex="-1"></a>  connections <span class="ot">&lt;-</span> <span class="fu">lapply</span>(connections, unique)</span>
+<span id="cb340-25"><a href="#cb340-25" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb340-26"><a href="#cb340-26" aria-hidden="true" tabindex="-1"></a>  num_connections <span class="ot">&lt;-</span> (connections <span class="sc">|&gt;</span> <span class="fu">unlist</span>() <span class="sc">|&gt;</span> <span class="fu">length</span>())<span class="sc">/</span><span class="dv">2</span></span>
+<span id="cb340-27"><a href="#cb340-27" aria-hidden="true" tabindex="-1"></a>  expected_connections <span class="ot">&lt;-</span> <span class="dv">2</span>L<span class="sc">*</span><span class="fu">sqrt</span>(num_ids)<span class="sc">*</span>(<span class="fu">sqrt</span>(num_ids) <span class="sc">-</span> <span class="dv">1</span>L)</span>
+<span id="cb340-28"><a href="#cb340-28" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span>(num_connections <span class="sc">==</span> expected_connections)) {</span>
+<span id="cb340-29"><a href="#cb340-29" aria-hidden="true" tabindex="-1"></a>    <span class="fu">stop</span>(<span class="st">"Instructions are incomplete."</span>)</span>
+<span id="cb340-30"><a href="#cb340-30" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb340-31"><a href="#cb340-31" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb340-32"><a href="#cb340-32" aria-hidden="true" tabindex="-1"></a>  bfs <span class="ot">&lt;-</span> <span class="cf">function</span>(start) {</span>
+<span id="cb340-33"><a href="#cb340-33" aria-hidden="true" tabindex="-1"></a>    distance <span class="ot">&lt;-</span> <span class="fu">rep.int</span>(<span class="sc">-</span><span class="dv">1</span>L, num_ids)</span>
+<span id="cb340-34"><a href="#cb340-34" aria-hidden="true" tabindex="-1"></a>    distance[start] <span class="ot">&lt;-</span> <span class="dv">0</span>L</span>
+<span id="cb340-35"><a href="#cb340-35" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb340-36"><a href="#cb340-36" aria-hidden="true" tabindex="-1"></a>    queue <span class="ot">&lt;-</span> <span class="fu">integer</span>(num_ids)</span>
+<span id="cb340-37"><a href="#cb340-37" aria-hidden="true" tabindex="-1"></a>    queue[<span class="dv">1</span>] <span class="ot">&lt;-</span> start</span>
+<span id="cb340-38"><a href="#cb340-38" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb340-39"><a href="#cb340-39" aria-hidden="true" tabindex="-1"></a>    head <span class="ot">&lt;-</span> <span class="dv">1</span>L</span>
+<span id="cb340-40"><a href="#cb340-40" aria-hidden="true" tabindex="-1"></a>    tail <span class="ot">&lt;-</span> <span class="dv">1</span>L</span>
+<span id="cb340-41"><a href="#cb340-41" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb340-42"><a href="#cb340-42" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> (head <span class="sc">&lt;=</span> tail) {</span>
+<span id="cb340-43"><a href="#cb340-43" aria-hidden="true" tabindex="-1"></a>      current <span class="ot">&lt;-</span> queue[head]</span>
+<span id="cb340-44"><a href="#cb340-44" aria-hidden="true" tabindex="-1"></a>      head <span class="ot">&lt;-</span> head <span class="sc">+</span> <span class="dv">1</span>L</span>
+<span id="cb340-45"><a href="#cb340-45" aria-hidden="true" tabindex="-1"></a>      </span>
+<span id="cb340-46"><a href="#cb340-46" aria-hidden="true" tabindex="-1"></a>      <span class="cf">for</span> (next_id <span class="cf">in</span> connections[[current]]) {</span>
+<span id="cb340-47"><a href="#cb340-47" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> (distance[next_id] <span class="sc">==</span> <span class="sc">-</span><span class="dv">1</span>L) {</span>
+<span id="cb340-48"><a href="#cb340-48" aria-hidden="true" tabindex="-1"></a>          distance[next_id] <span class="ot">&lt;-</span> distance[current] <span class="sc">+</span> <span class="dv">1</span>L</span>
+<span id="cb340-49"><a href="#cb340-49" aria-hidden="true" tabindex="-1"></a>          tail <span class="ot">&lt;-</span> tail <span class="sc">+</span> <span class="dv">1</span>L</span>
+<span id="cb340-50"><a href="#cb340-50" aria-hidden="true" tabindex="-1"></a>          queue[tail] <span class="ot">&lt;-</span> next_id</span>
+<span id="cb340-51"><a href="#cb340-51" aria-hidden="true" tabindex="-1"></a>        }</span>
+<span id="cb340-52"><a href="#cb340-52" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb340-53"><a href="#cb340-53" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb340-54"><a href="#cb340-54" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(distance)</span>
+<span id="cb340-55"><a href="#cb340-55" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb340-56"><a href="#cb340-56" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb340-57"><a href="#cb340-57" aria-hidden="true" tabindex="-1"></a>  corners <span class="ot">&lt;-</span> <span class="fu">which</span>(<span class="fu">lengths</span>(connections) <span class="sc">==</span> <span class="dv">2</span>)</span>
+<span id="cb340-58"><a href="#cb340-58" aria-hidden="true" tabindex="-1"></a>  d1 <span class="ot">&lt;-</span> <span class="fu">bfs</span>(corners[<span class="dv">1</span>])</span>
+<span id="cb340-59"><a href="#cb340-59" aria-hidden="true" tabindex="-1"></a>  d2 <span class="ot">&lt;-</span> corners[<span class="fu">which</span>(d1[corners] <span class="sc">==</span> <span class="fu">sqrt</span>(num_ids) <span class="sc">-</span> <span class="dv">1</span>L)][<span class="dv">1</span>] <span class="sc">|&gt;</span></span>
+<span id="cb340-60"><a href="#cb340-60" aria-hidden="true" tabindex="-1"></a>    <span class="fu">bfs</span>()</span>
+<span id="cb340-61"><a href="#cb340-61" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb340-62"><a href="#cb340-62" aria-hidden="true" tabindex="-1"></a>  row_coords <span class="ot">&lt;-</span> (d1 <span class="sc">+</span> d2 <span class="sc">-</span> square_n <span class="sc">+</span> <span class="dv">3</span>L)<span class="sc">/</span><span class="dv">2</span></span>
+<span id="cb340-63"><a href="#cb340-63" aria-hidden="true" tabindex="-1"></a>  col_coords <span class="ot">&lt;-</span> (d1 <span class="sc">-</span> d2 <span class="sc">+</span> square_n <span class="sc">+</span> <span class="dv">1</span>L)<span class="sc">/</span><span class="dv">2</span></span>
+<span id="cb340-64"><a href="#cb340-64" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb340-65"><a href="#cb340-65" aria-hidden="true" tabindex="-1"></a>  grid <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="cn">NA_integer_</span>, square_n, square_n)</span>
+<span id="cb340-66"><a href="#cb340-66" aria-hidden="true" tabindex="-1"></a>  grid[<span class="fu">cbind</span>(row_coords, col_coords)] <span class="ot">&lt;-</span> original_ids[<span class="fu">seq_len</span>(num_ids)]</span>
+<span id="cb340-67"><a href="#cb340-67" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb340-68"><a href="#cb340-68" aria-hidden="true" tabindex="-1"></a>  grid[(square_n <span class="sc">+</span> <span class="dv">1</span>L)<span class="sc">/</span><span class="dv">2</span>, (square_n <span class="sc">+</span> <span class="dv">1</span>L)<span class="sc">/</span><span class="dv">2</span>]</span>
+<span id="cb340-69"><a href="#cb340-69" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb340-70"><a href="#cb340-70" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb340-71"><a href="#cb340-71" aria-hidden="true" tabindex="-1"></a>here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"Inputs"</span>, <span class="st">"2026_06_input.txt"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb340-72"><a href="#cb340-72" aria-hidden="true" tabindex="-1"></a>  <span class="fu">readLines</span>() <span class="sc">|&gt;</span></span>
+<span id="cb340-73"><a href="#cb340-73" aria-hidden="true" tabindex="-1"></a>  <span class="fu">get_middle_id</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb341"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb341-1"><a href="#cb341-1" aria-hidden="true" tabindex="-1"></a>microbenchmark<span class="sc">::</span><span class="fu">microbenchmark</span>(</span>
+<span id="cb341-2"><a href="#cb341-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">solution_01 =</span> <span class="fu">source</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"2026"</span>, <span class="st">"day-06"</span>, <span class="st">"1-01.R"</span>)),</span>
+<span id="cb341-3"><a href="#cb341-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">times =</span> <span class="dv">1000</span>L</span>
+<span id="cb341-4"><a href="#cb341-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Unit: milliseconds
+        expr    min       lq    mean   median       uq      max neval
+ solution_01 16.935 18.40825 19.4367 18.62935 18.94755 119.9689  1000</code></pre>
+</div>
+</div>
+<p>We can improve this slightly by not constructing the grid at the end - we can find the middle ID just from the distances to each corner.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb343"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb343-1"><a href="#cb343-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Solution 02</span></span>
+<span id="cb343-2"><a href="#cb343-2" aria-hidden="true" tabindex="-1"></a>get_middle_id <span class="ot">&lt;-</span> <span class="cf">function</span>(input) {</span>
+<span id="cb343-3"><a href="#cb343-3" aria-hidden="true" tabindex="-1"></a>  all_edges <span class="ot">&lt;-</span> <span class="fu">strsplit</span>(input, <span class="at">split =</span> <span class="st">"-|,"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb343-4"><a href="#cb343-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">lapply</span>(as.integer)</span>
+<span id="cb343-5"><a href="#cb343-5" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb343-6"><a href="#cb343-6" aria-hidden="true" tabindex="-1"></a>  original_ids <span class="ot">&lt;-</span> all_edges <span class="sc">|&gt;</span></span>
+<span id="cb343-7"><a href="#cb343-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">unlist</span>() <span class="sc">|&gt;</span></span>
+<span id="cb343-8"><a href="#cb343-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">unique</span>() <span class="sc">|&gt;</span></span>
+<span id="cb343-9"><a href="#cb343-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sort</span>()</span>
+<span id="cb343-10"><a href="#cb343-10" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb343-11"><a href="#cb343-11" aria-hidden="true" tabindex="-1"></a>  num_ids <span class="ot">&lt;-</span> <span class="fu">length</span>(original_ids)</span>
+<span id="cb343-12"><a href="#cb343-12" aria-hidden="true" tabindex="-1"></a>  square_n <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(num_ids) <span class="sc">|&gt;</span> <span class="fu">as.integer</span>()</span>
+<span id="cb343-13"><a href="#cb343-13" aria-hidden="true" tabindex="-1"></a>  all_edges <span class="ot">&lt;-</span> <span class="fu">lapply</span>(all_edges, \(x) <span class="fu">match</span>(x, original_ids))</span>
+<span id="cb343-14"><a href="#cb343-14" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb343-15"><a href="#cb343-15" aria-hidden="true" tabindex="-1"></a>  connections <span class="ot">&lt;-</span> <span class="fu">vector</span>(<span class="st">"list"</span>, num_ids)</span>
+<span id="cb343-16"><a href="#cb343-16" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (edge <span class="cf">in</span> all_edges) {</span>
+<span id="cb343-17"><a href="#cb343-17" aria-hidden="true" tabindex="-1"></a>    from <span class="ot">&lt;-</span> edge[<span class="dv">1</span>]</span>
+<span id="cb343-18"><a href="#cb343-18" aria-hidden="true" tabindex="-1"></a>    to <span class="ot">&lt;-</span> edge[<span class="sc">-</span><span class="dv">1</span>]</span>
+<span id="cb343-19"><a href="#cb343-19" aria-hidden="true" tabindex="-1"></a>    connections[[from]] <span class="ot">&lt;-</span> <span class="fu">c</span>(connections[[from]], to)</span>
+<span id="cb343-20"><a href="#cb343-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (y <span class="cf">in</span> to) {</span>
+<span id="cb343-21"><a href="#cb343-21" aria-hidden="true" tabindex="-1"></a>      connections[[y]] <span class="ot">&lt;-</span> <span class="fu">c</span>(connections[[y]], from)</span>
+<span id="cb343-22"><a href="#cb343-22" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb343-23"><a href="#cb343-23" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb343-24"><a href="#cb343-24" aria-hidden="true" tabindex="-1"></a>  connections <span class="ot">&lt;-</span> <span class="fu">lapply</span>(connections, unique)</span>
+<span id="cb343-25"><a href="#cb343-25" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb343-26"><a href="#cb343-26" aria-hidden="true" tabindex="-1"></a>  num_connections <span class="ot">&lt;-</span> (connections <span class="sc">|&gt;</span> <span class="fu">unlist</span>() <span class="sc">|&gt;</span> <span class="fu">length</span>())<span class="sc">/</span><span class="dv">2</span></span>
+<span id="cb343-27"><a href="#cb343-27" aria-hidden="true" tabindex="-1"></a>  expected_connections <span class="ot">&lt;-</span> <span class="dv">2</span>L<span class="sc">*</span><span class="fu">sqrt</span>(num_ids)<span class="sc">*</span>(<span class="fu">sqrt</span>(num_ids) <span class="sc">-</span> <span class="dv">1</span>L)</span>
+<span id="cb343-28"><a href="#cb343-28" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span>(num_connections <span class="sc">==</span> expected_connections)) {</span>
+<span id="cb343-29"><a href="#cb343-29" aria-hidden="true" tabindex="-1"></a>    <span class="fu">stop</span>(<span class="st">"Instructions are incomplete."</span>)</span>
+<span id="cb343-30"><a href="#cb343-30" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb343-31"><a href="#cb343-31" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb343-32"><a href="#cb343-32" aria-hidden="true" tabindex="-1"></a>  bfs <span class="ot">&lt;-</span> <span class="cf">function</span>(start) {</span>
+<span id="cb343-33"><a href="#cb343-33" aria-hidden="true" tabindex="-1"></a>    distance <span class="ot">&lt;-</span> <span class="fu">rep.int</span>(<span class="sc">-</span><span class="dv">1</span>L, num_ids)</span>
+<span id="cb343-34"><a href="#cb343-34" aria-hidden="true" tabindex="-1"></a>    distance[start] <span class="ot">&lt;-</span> <span class="dv">0</span>L</span>
+<span id="cb343-35"><a href="#cb343-35" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb343-36"><a href="#cb343-36" aria-hidden="true" tabindex="-1"></a>    queue <span class="ot">&lt;-</span> <span class="fu">integer</span>(num_ids)</span>
+<span id="cb343-37"><a href="#cb343-37" aria-hidden="true" tabindex="-1"></a>    queue[<span class="dv">1</span>] <span class="ot">&lt;-</span> start</span>
+<span id="cb343-38"><a href="#cb343-38" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb343-39"><a href="#cb343-39" aria-hidden="true" tabindex="-1"></a>    head <span class="ot">&lt;-</span> <span class="dv">1</span>L</span>
+<span id="cb343-40"><a href="#cb343-40" aria-hidden="true" tabindex="-1"></a>    tail <span class="ot">&lt;-</span> <span class="dv">1</span>L</span>
+<span id="cb343-41"><a href="#cb343-41" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb343-42"><a href="#cb343-42" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> (head <span class="sc">&lt;=</span> tail) {</span>
+<span id="cb343-43"><a href="#cb343-43" aria-hidden="true" tabindex="-1"></a>      current <span class="ot">&lt;-</span> queue[head]</span>
+<span id="cb343-44"><a href="#cb343-44" aria-hidden="true" tabindex="-1"></a>      head <span class="ot">&lt;-</span> head <span class="sc">+</span> <span class="dv">1</span>L</span>
+<span id="cb343-45"><a href="#cb343-45" aria-hidden="true" tabindex="-1"></a>      </span>
+<span id="cb343-46"><a href="#cb343-46" aria-hidden="true" tabindex="-1"></a>      <span class="cf">for</span> (next_id <span class="cf">in</span> connections[[current]]) {</span>
+<span id="cb343-47"><a href="#cb343-47" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> (distance[next_id] <span class="sc">==</span> <span class="sc">-</span><span class="dv">1</span>L) {</span>
+<span id="cb343-48"><a href="#cb343-48" aria-hidden="true" tabindex="-1"></a>          distance[next_id] <span class="ot">&lt;-</span> distance[current] <span class="sc">+</span> <span class="dv">1</span>L</span>
+<span id="cb343-49"><a href="#cb343-49" aria-hidden="true" tabindex="-1"></a>          tail <span class="ot">&lt;-</span> tail <span class="sc">+</span> <span class="dv">1</span>L</span>
+<span id="cb343-50"><a href="#cb343-50" aria-hidden="true" tabindex="-1"></a>          queue[tail] <span class="ot">&lt;-</span> next_id</span>
+<span id="cb343-51"><a href="#cb343-51" aria-hidden="true" tabindex="-1"></a>        }</span>
+<span id="cb343-52"><a href="#cb343-52" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb343-53"><a href="#cb343-53" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb343-54"><a href="#cb343-54" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(distance)</span>
+<span id="cb343-55"><a href="#cb343-55" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb343-56"><a href="#cb343-56" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb343-57"><a href="#cb343-57" aria-hidden="true" tabindex="-1"></a>  corners <span class="ot">&lt;-</span> <span class="fu">which</span>(<span class="fu">lengths</span>(connections) <span class="sc">==</span> <span class="dv">2</span>)</span>
+<span id="cb343-58"><a href="#cb343-58" aria-hidden="true" tabindex="-1"></a>  d1 <span class="ot">&lt;-</span> <span class="fu">bfs</span>(corners[<span class="dv">1</span>])</span>
+<span id="cb343-59"><a href="#cb343-59" aria-hidden="true" tabindex="-1"></a>  d2 <span class="ot">&lt;-</span> corners[<span class="fu">which</span>(d1[corners] <span class="sc">==</span> <span class="fu">sqrt</span>(num_ids) <span class="sc">-</span> <span class="dv">1</span>L)][<span class="dv">1</span>] <span class="sc">|&gt;</span></span>
+<span id="cb343-60"><a href="#cb343-60" aria-hidden="true" tabindex="-1"></a>    <span class="fu">bfs</span>()</span>
+<span id="cb343-61"><a href="#cb343-61" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb343-62"><a href="#cb343-62" aria-hidden="true" tabindex="-1"></a>  original_ids[<span class="fu">which</span>(d1 <span class="sc">==</span> square_n <span class="sc">-</span> <span class="dv">1</span>L <span class="sc">&amp;</span> d2 <span class="sc">==</span> square_n <span class="sc">-</span> <span class="dv">1</span>L)]</span>
+<span id="cb343-63"><a href="#cb343-63" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb343-64"><a href="#cb343-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb343-65"><a href="#cb343-65" aria-hidden="true" tabindex="-1"></a>here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"Inputs"</span>, <span class="st">"2026_06_input.txt"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb343-66"><a href="#cb343-66" aria-hidden="true" tabindex="-1"></a>  <span class="fu">readLines</span>() <span class="sc">|&gt;</span></span>
+<span id="cb343-67"><a href="#cb343-67" aria-hidden="true" tabindex="-1"></a>  <span class="fu">get_middle_id</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb344"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb344-1"><a href="#cb344-1" aria-hidden="true" tabindex="-1"></a>microbenchmark<span class="sc">::</span><span class="fu">microbenchmark</span>(</span>
+<span id="cb344-2"><a href="#cb344-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">solution_01 =</span> <span class="fu">source</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"2026"</span>, <span class="st">"day-06"</span>, <span class="st">"1-01.R"</span>)),</span>
+<span id="cb344-3"><a href="#cb344-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">solution_02 =</span> <span class="fu">source</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"2026"</span>, <span class="st">"day-06"</span>, <span class="st">"1-02.R"</span>)),</span>
+<span id="cb344-4"><a href="#cb344-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">times =</span> <span class="dv">1000</span>L</span>
+<span id="cb344-5"><a href="#cb344-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Unit: milliseconds
+        expr     min       lq     mean   median       uq      max neval
+ solution_01 17.2072 18.65395 19.97517 18.95925 19.38175 125.0786  1000
+ solution_02 16.9842 18.61565 19.39412 18.89985 19.29255 118.9926  1000</code></pre>
+</div>
+</div>
+<p>A small gain. Can we improve our <code>bfs</code> implementation a little?</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb346"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb346-1"><a href="#cb346-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Solution 03</span></span>
+<span id="cb346-2"><a href="#cb346-2" aria-hidden="true" tabindex="-1"></a>get_middle_id <span class="ot">&lt;-</span> <span class="cf">function</span>(input) {</span>
+<span id="cb346-3"><a href="#cb346-3" aria-hidden="true" tabindex="-1"></a>  all_edges <span class="ot">&lt;-</span> <span class="fu">strsplit</span>(input, <span class="at">split =</span> <span class="st">"-|,"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb346-4"><a href="#cb346-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">lapply</span>(as.integer)</span>
+<span id="cb346-5"><a href="#cb346-5" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb346-6"><a href="#cb346-6" aria-hidden="true" tabindex="-1"></a>  original_ids <span class="ot">&lt;-</span> all_edges <span class="sc">|&gt;</span></span>
+<span id="cb346-7"><a href="#cb346-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">unlist</span>() <span class="sc">|&gt;</span></span>
+<span id="cb346-8"><a href="#cb346-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">unique</span>() <span class="sc">|&gt;</span></span>
+<span id="cb346-9"><a href="#cb346-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sort</span>()</span>
+<span id="cb346-10"><a href="#cb346-10" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb346-11"><a href="#cb346-11" aria-hidden="true" tabindex="-1"></a>  num_ids <span class="ot">&lt;-</span> <span class="fu">length</span>(original_ids)</span>
+<span id="cb346-12"><a href="#cb346-12" aria-hidden="true" tabindex="-1"></a>  square_n <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(num_ids) <span class="sc">|&gt;</span> <span class="fu">as.integer</span>()</span>
+<span id="cb346-13"><a href="#cb346-13" aria-hidden="true" tabindex="-1"></a>  all_edges <span class="ot">&lt;-</span> <span class="fu">lapply</span>(all_edges, \(x) <span class="fu">match</span>(x, original_ids))</span>
+<span id="cb346-14"><a href="#cb346-14" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb346-15"><a href="#cb346-15" aria-hidden="true" tabindex="-1"></a>  connections <span class="ot">&lt;-</span> <span class="fu">vector</span>(<span class="st">"list"</span>, num_ids)</span>
+<span id="cb346-16"><a href="#cb346-16" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (edge <span class="cf">in</span> all_edges) {</span>
+<span id="cb346-17"><a href="#cb346-17" aria-hidden="true" tabindex="-1"></a>    from <span class="ot">&lt;-</span> edge[<span class="dv">1</span>]</span>
+<span id="cb346-18"><a href="#cb346-18" aria-hidden="true" tabindex="-1"></a>    to <span class="ot">&lt;-</span> edge[<span class="sc">-</span><span class="dv">1</span>]</span>
+<span id="cb346-19"><a href="#cb346-19" aria-hidden="true" tabindex="-1"></a>    connections[[from]] <span class="ot">&lt;-</span> <span class="fu">c</span>(connections[[from]], to)</span>
+<span id="cb346-20"><a href="#cb346-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (y <span class="cf">in</span> to) {</span>
+<span id="cb346-21"><a href="#cb346-21" aria-hidden="true" tabindex="-1"></a>      connections[[y]] <span class="ot">&lt;-</span> <span class="fu">c</span>(connections[[y]], from)</span>
+<span id="cb346-22"><a href="#cb346-22" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb346-23"><a href="#cb346-23" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb346-24"><a href="#cb346-24" aria-hidden="true" tabindex="-1"></a>  connections <span class="ot">&lt;-</span> <span class="fu">lapply</span>(connections, unique)</span>
+<span id="cb346-25"><a href="#cb346-25" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb346-26"><a href="#cb346-26" aria-hidden="true" tabindex="-1"></a>  num_connections <span class="ot">&lt;-</span> (connections <span class="sc">|&gt;</span> <span class="fu">unlist</span>() <span class="sc">|&gt;</span> <span class="fu">length</span>())<span class="sc">/</span><span class="dv">2</span></span>
+<span id="cb346-27"><a href="#cb346-27" aria-hidden="true" tabindex="-1"></a>  expected_connections <span class="ot">&lt;-</span> <span class="dv">2</span>L<span class="sc">*</span><span class="fu">sqrt</span>(num_ids)<span class="sc">*</span>(<span class="fu">sqrt</span>(num_ids) <span class="sc">-</span> <span class="dv">1</span>L)</span>
+<span id="cb346-28"><a href="#cb346-28" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span>(num_connections <span class="sc">==</span> expected_connections)) {</span>
+<span id="cb346-29"><a href="#cb346-29" aria-hidden="true" tabindex="-1"></a>    <span class="fu">stop</span>(<span class="st">"Instructions are incomplete."</span>)</span>
+<span id="cb346-30"><a href="#cb346-30" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb346-31"><a href="#cb346-31" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb346-32"><a href="#cb346-32" aria-hidden="true" tabindex="-1"></a>  bfs <span class="ot">&lt;-</span> <span class="cf">function</span>(start) {</span>
+<span id="cb346-33"><a href="#cb346-33" aria-hidden="true" tabindex="-1"></a>    distance <span class="ot">&lt;-</span> <span class="fu">rep.int</span>(<span class="sc">-</span><span class="dv">1</span>L, num_ids)</span>
+<span id="cb346-34"><a href="#cb346-34" aria-hidden="true" tabindex="-1"></a>    distance[start] <span class="ot">&lt;-</span> <span class="dv">0</span>L</span>
+<span id="cb346-35"><a href="#cb346-35" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb346-36"><a href="#cb346-36" aria-hidden="true" tabindex="-1"></a>    queue <span class="ot">&lt;-</span> <span class="fu">integer</span>(num_ids)</span>
+<span id="cb346-37"><a href="#cb346-37" aria-hidden="true" tabindex="-1"></a>    queue[<span class="dv">1</span>] <span class="ot">&lt;-</span> start</span>
+<span id="cb346-38"><a href="#cb346-38" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb346-39"><a href="#cb346-39" aria-hidden="true" tabindex="-1"></a>    head <span class="ot">&lt;-</span> <span class="dv">1</span>L</span>
+<span id="cb346-40"><a href="#cb346-40" aria-hidden="true" tabindex="-1"></a>    tail <span class="ot">&lt;-</span> <span class="dv">1</span>L</span>
+<span id="cb346-41"><a href="#cb346-41" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb346-42"><a href="#cb346-42" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> (head <span class="sc">&lt;=</span> tail) {</span>
+<span id="cb346-43"><a href="#cb346-43" aria-hidden="true" tabindex="-1"></a>      current <span class="ot">&lt;-</span> queue[head]</span>
+<span id="cb346-44"><a href="#cb346-44" aria-hidden="true" tabindex="-1"></a>      head <span class="ot">&lt;-</span> head <span class="sc">+</span> <span class="dv">1</span>L</span>
+<span id="cb346-45"><a href="#cb346-45" aria-hidden="true" tabindex="-1"></a>      </span>
+<span id="cb346-46"><a href="#cb346-46" aria-hidden="true" tabindex="-1"></a>      next_distance <span class="ot">&lt;-</span> distance[current] <span class="sc">+</span> <span class="dv">1</span>L</span>
+<span id="cb346-47"><a href="#cb346-47" aria-hidden="true" tabindex="-1"></a>      </span>
+<span id="cb346-48"><a href="#cb346-48" aria-hidden="true" tabindex="-1"></a>      <span class="cf">for</span> (next_id <span class="cf">in</span> connections[[current]]) {</span>
+<span id="cb346-49"><a href="#cb346-49" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> (distance[next_id] <span class="sc">==</span> <span class="sc">-</span><span class="dv">1</span>L) {</span>
+<span id="cb346-50"><a href="#cb346-50" aria-hidden="true" tabindex="-1"></a>          distance[next_id] <span class="ot">&lt;-</span> next_distance</span>
+<span id="cb346-51"><a href="#cb346-51" aria-hidden="true" tabindex="-1"></a>          tail <span class="ot">&lt;-</span> tail <span class="sc">+</span> <span class="dv">1</span>L</span>
+<span id="cb346-52"><a href="#cb346-52" aria-hidden="true" tabindex="-1"></a>          queue[tail] <span class="ot">&lt;-</span> next_id</span>
+<span id="cb346-53"><a href="#cb346-53" aria-hidden="true" tabindex="-1"></a>        }</span>
+<span id="cb346-54"><a href="#cb346-54" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb346-55"><a href="#cb346-55" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb346-56"><a href="#cb346-56" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(distance)</span>
+<span id="cb346-57"><a href="#cb346-57" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb346-58"><a href="#cb346-58" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb346-59"><a href="#cb346-59" aria-hidden="true" tabindex="-1"></a>  corners <span class="ot">&lt;-</span> <span class="fu">which</span>(<span class="fu">lengths</span>(connections) <span class="sc">==</span> <span class="dv">2</span>)</span>
+<span id="cb346-60"><a href="#cb346-60" aria-hidden="true" tabindex="-1"></a>  d1 <span class="ot">&lt;-</span> <span class="fu">bfs</span>(corners[<span class="dv">1</span>])</span>
+<span id="cb346-61"><a href="#cb346-61" aria-hidden="true" tabindex="-1"></a>  d2 <span class="ot">&lt;-</span> corners[<span class="fu">which</span>(d1[corners] <span class="sc">==</span> <span class="fu">sqrt</span>(num_ids) <span class="sc">-</span> <span class="dv">1</span>L)][<span class="dv">1</span>] <span class="sc">|&gt;</span></span>
+<span id="cb346-62"><a href="#cb346-62" aria-hidden="true" tabindex="-1"></a>    <span class="fu">bfs</span>()</span>
+<span id="cb346-63"><a href="#cb346-63" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb346-64"><a href="#cb346-64" aria-hidden="true" tabindex="-1"></a>  original_ids[<span class="fu">which</span>(d1 <span class="sc">==</span> square_n <span class="sc">-</span> <span class="dv">1</span>L <span class="sc">&amp;</span> d2 <span class="sc">==</span> square_n <span class="sc">-</span> <span class="dv">1</span>L)]</span>
+<span id="cb346-65"><a href="#cb346-65" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb346-66"><a href="#cb346-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb346-67"><a href="#cb346-67" aria-hidden="true" tabindex="-1"></a>here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"Inputs"</span>, <span class="st">"2026_06_input.txt"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb346-68"><a href="#cb346-68" aria-hidden="true" tabindex="-1"></a>  <span class="fu">readLines</span>() <span class="sc">|&gt;</span></span>
+<span id="cb346-69"><a href="#cb346-69" aria-hidden="true" tabindex="-1"></a>  <span class="fu">get_middle_id</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb347"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb347-1"><a href="#cb347-1" aria-hidden="true" tabindex="-1"></a>microbenchmark<span class="sc">::</span><span class="fu">microbenchmark</span>(</span>
+<span id="cb347-2"><a href="#cb347-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">solution_02 =</span> <span class="fu">source</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"2026"</span>, <span class="st">"day-06"</span>, <span class="st">"1-02.R"</span>)),</span>
+<span id="cb347-3"><a href="#cb347-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">solution_03 =</span> <span class="fu">source</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"2026"</span>, <span class="st">"day-06"</span>, <span class="st">"1-03.R"</span>)),</span>
+<span id="cb347-4"><a href="#cb347-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">times =</span> <span class="dv">1000</span>L</span>
+<span id="cb347-5"><a href="#cb347-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Unit: milliseconds
+        expr     min       lq     mean   median      uq      max neval
+ solution_02 17.0492 18.50675 19.74786 18.76135 19.2003 114.5735  1000
+ solution_03 16.9176 18.52915 19.29721 18.76255 19.2294 113.9126  1000</code></pre>
+</div>
+</div>
+<p>Doesn’t look like it. We’ll stick with solution <code>02</code> for now.</p>
+</section>
+<section id="part-2-tinkering-5" class="level3">
+<h3 class="anchored" data-anchor-id="part-2-tinkering-5">Part 2 Tinkering</h3>
+<p>The orientation of our grid depends entirely on the IDs we pick to be at the corners <span class="math inline">\(A\)</span> and <span class="math inline">\(B\)</span>. There are eight orientations in total as we have 4 corners to choose from for <span class="math inline">\(A\)</span>, and then two corners to choose from for <span class="math inline">\(B\)</span>. In order to find the correct coordinate of 2026 we could construct the grid and then start flipping and rotating it until we find the correct orientation, but there is a slightly easier way.</p>
+<p>If we compare the coordinates of IDs 1 and 2, <span class="math inline">\((47, 30)\)</span> and <span class="math inline">\((29, 59)\)</span>, we know that the vector to get from 1 to 2 is <span class="math inline">\((-18, 29)\)</span>. If we get the coordinates of IDs 1 and 2 in our grid and find the vector between the two, we’ll see something similar. Depending on how our grid is oriented our values might be reversed and one or both of them might be negative - these represent the rotations and flips that we would need to do to orient our grid the same as the solution.</p>
+<p>However, we can also calculate the vector to 2026 in our grid. Any numbers that need to be flipped or multiplied by -1 in our vector from 1 to 2 will also need to be flipped and multiplied in this vector. Then we can just apply this vector to the coordinate of light 1 in the solution - <span class="math inline">\((47, 30)\)</span>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb349"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb349-1"><a href="#cb349-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Solution 01</span></span>
+<span id="cb349-2"><a href="#cb349-2" aria-hidden="true" tabindex="-1"></a>get_2026_loc <span class="ot">&lt;-</span> <span class="cf">function</span>(input) {</span>
+<span id="cb349-3"><a href="#cb349-3" aria-hidden="true" tabindex="-1"></a>  all_edges <span class="ot">&lt;-</span> <span class="fu">strsplit</span>(input, <span class="at">split =</span> <span class="st">"-|,"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb349-4"><a href="#cb349-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">lapply</span>(as.integer)</span>
+<span id="cb349-5"><a href="#cb349-5" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb349-6"><a href="#cb349-6" aria-hidden="true" tabindex="-1"></a>  original_ids <span class="ot">&lt;-</span> all_edges <span class="sc">|&gt;</span></span>
+<span id="cb349-7"><a href="#cb349-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">unlist</span>() <span class="sc">|&gt;</span></span>
+<span id="cb349-8"><a href="#cb349-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">unique</span>() <span class="sc">|&gt;</span></span>
+<span id="cb349-9"><a href="#cb349-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sort</span>()</span>
+<span id="cb349-10"><a href="#cb349-10" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb349-11"><a href="#cb349-11" aria-hidden="true" tabindex="-1"></a>  num_ids <span class="ot">&lt;-</span> <span class="fu">length</span>(original_ids)</span>
+<span id="cb349-12"><a href="#cb349-12" aria-hidden="true" tabindex="-1"></a>  square_n <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(num_ids) <span class="sc">|&gt;</span> <span class="fu">as.integer</span>()</span>
+<span id="cb349-13"><a href="#cb349-13" aria-hidden="true" tabindex="-1"></a>  all_edges <span class="ot">&lt;-</span> <span class="fu">lapply</span>(all_edges, \(x) <span class="fu">match</span>(x, original_ids))</span>
+<span id="cb349-14"><a href="#cb349-14" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb349-15"><a href="#cb349-15" aria-hidden="true" tabindex="-1"></a>  connections <span class="ot">&lt;-</span> <span class="fu">vector</span>(<span class="st">"list"</span>, num_ids)</span>
+<span id="cb349-16"><a href="#cb349-16" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (edge <span class="cf">in</span> all_edges) {</span>
+<span id="cb349-17"><a href="#cb349-17" aria-hidden="true" tabindex="-1"></a>    from <span class="ot">&lt;-</span> edge[<span class="dv">1</span>]</span>
+<span id="cb349-18"><a href="#cb349-18" aria-hidden="true" tabindex="-1"></a>    to <span class="ot">&lt;-</span> edge[<span class="sc">-</span><span class="dv">1</span>]</span>
+<span id="cb349-19"><a href="#cb349-19" aria-hidden="true" tabindex="-1"></a>    connections[[from]] <span class="ot">&lt;-</span> <span class="fu">c</span>(connections[[from]], to)</span>
+<span id="cb349-20"><a href="#cb349-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (y <span class="cf">in</span> to) {</span>
+<span id="cb349-21"><a href="#cb349-21" aria-hidden="true" tabindex="-1"></a>      connections[[y]] <span class="ot">&lt;-</span> <span class="fu">c</span>(connections[[y]], from)</span>
+<span id="cb349-22"><a href="#cb349-22" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb349-23"><a href="#cb349-23" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb349-24"><a href="#cb349-24" aria-hidden="true" tabindex="-1"></a>  connections <span class="ot">&lt;-</span> <span class="fu">lapply</span>(connections, unique)</span>
+<span id="cb349-25"><a href="#cb349-25" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb349-26"><a href="#cb349-26" aria-hidden="true" tabindex="-1"></a>  num_connections <span class="ot">&lt;-</span> (connections <span class="sc">|&gt;</span> <span class="fu">unlist</span>() <span class="sc">|&gt;</span> <span class="fu">length</span>())<span class="sc">/</span><span class="dv">2</span></span>
+<span id="cb349-27"><a href="#cb349-27" aria-hidden="true" tabindex="-1"></a>  expected_connections <span class="ot">&lt;-</span> <span class="dv">2</span>L<span class="sc">*</span><span class="fu">sqrt</span>(num_ids)<span class="sc">*</span>(<span class="fu">sqrt</span>(num_ids) <span class="sc">-</span> <span class="dv">1</span>L)</span>
+<span id="cb349-28"><a href="#cb349-28" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span>(num_connections <span class="sc">==</span> expected_connections)) {</span>
+<span id="cb349-29"><a href="#cb349-29" aria-hidden="true" tabindex="-1"></a>    <span class="fu">stop</span>(<span class="st">"Instructions are incomplete."</span>)</span>
+<span id="cb349-30"><a href="#cb349-30" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb349-31"><a href="#cb349-31" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb349-32"><a href="#cb349-32" aria-hidden="true" tabindex="-1"></a>  bfs <span class="ot">&lt;-</span> <span class="cf">function</span>(start) {</span>
+<span id="cb349-33"><a href="#cb349-33" aria-hidden="true" tabindex="-1"></a>    distance <span class="ot">&lt;-</span> <span class="fu">rep.int</span>(<span class="sc">-</span><span class="dv">1</span>L, num_ids)</span>
+<span id="cb349-34"><a href="#cb349-34" aria-hidden="true" tabindex="-1"></a>    distance[start] <span class="ot">&lt;-</span> <span class="dv">0</span>L</span>
+<span id="cb349-35"><a href="#cb349-35" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb349-36"><a href="#cb349-36" aria-hidden="true" tabindex="-1"></a>    queue <span class="ot">&lt;-</span> <span class="fu">integer</span>(num_ids)</span>
+<span id="cb349-37"><a href="#cb349-37" aria-hidden="true" tabindex="-1"></a>    queue[<span class="dv">1</span>] <span class="ot">&lt;-</span> start</span>
+<span id="cb349-38"><a href="#cb349-38" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb349-39"><a href="#cb349-39" aria-hidden="true" tabindex="-1"></a>    head <span class="ot">&lt;-</span> <span class="dv">1</span>L</span>
+<span id="cb349-40"><a href="#cb349-40" aria-hidden="true" tabindex="-1"></a>    tail <span class="ot">&lt;-</span> <span class="dv">1</span>L</span>
+<span id="cb349-41"><a href="#cb349-41" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb349-42"><a href="#cb349-42" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> (head <span class="sc">&lt;=</span> tail) {</span>
+<span id="cb349-43"><a href="#cb349-43" aria-hidden="true" tabindex="-1"></a>      current <span class="ot">&lt;-</span> queue[head]</span>
+<span id="cb349-44"><a href="#cb349-44" aria-hidden="true" tabindex="-1"></a>      head <span class="ot">&lt;-</span> head <span class="sc">+</span> <span class="dv">1</span>L</span>
+<span id="cb349-45"><a href="#cb349-45" aria-hidden="true" tabindex="-1"></a>      </span>
+<span id="cb349-46"><a href="#cb349-46" aria-hidden="true" tabindex="-1"></a>      <span class="cf">for</span> (next_id <span class="cf">in</span> connections[[current]]) {</span>
+<span id="cb349-47"><a href="#cb349-47" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> (distance[next_id] <span class="sc">==</span> <span class="sc">-</span><span class="dv">1</span>L) {</span>
+<span id="cb349-48"><a href="#cb349-48" aria-hidden="true" tabindex="-1"></a>          distance[next_id] <span class="ot">&lt;-</span> distance[current] <span class="sc">+</span> <span class="dv">1</span>L</span>
+<span id="cb349-49"><a href="#cb349-49" aria-hidden="true" tabindex="-1"></a>          tail <span class="ot">&lt;-</span> tail <span class="sc">+</span> <span class="dv">1</span>L</span>
+<span id="cb349-50"><a href="#cb349-50" aria-hidden="true" tabindex="-1"></a>          queue[tail] <span class="ot">&lt;-</span> next_id</span>
+<span id="cb349-51"><a href="#cb349-51" aria-hidden="true" tabindex="-1"></a>        }</span>
+<span id="cb349-52"><a href="#cb349-52" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb349-53"><a href="#cb349-53" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb349-54"><a href="#cb349-54" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(distance)</span>
+<span id="cb349-55"><a href="#cb349-55" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb349-56"><a href="#cb349-56" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb349-57"><a href="#cb349-57" aria-hidden="true" tabindex="-1"></a>  corners <span class="ot">&lt;-</span> <span class="fu">which</span>(<span class="fu">lengths</span>(connections) <span class="sc">==</span> <span class="dv">2</span>)</span>
+<span id="cb349-58"><a href="#cb349-58" aria-hidden="true" tabindex="-1"></a>  d1 <span class="ot">&lt;-</span> <span class="fu">bfs</span>(corners[<span class="dv">1</span>])</span>
+<span id="cb349-59"><a href="#cb349-59" aria-hidden="true" tabindex="-1"></a>  d2 <span class="ot">&lt;-</span> corners[<span class="fu">which</span>(d1[corners] <span class="sc">==</span> <span class="fu">sqrt</span>(num_ids) <span class="sc">-</span> <span class="dv">1</span>L)][<span class="dv">1</span>] <span class="sc">|&gt;</span></span>
+<span id="cb349-60"><a href="#cb349-60" aria-hidden="true" tabindex="-1"></a>    <span class="fu">bfs</span>()</span>
+<span id="cb349-61"><a href="#cb349-61" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb349-62"><a href="#cb349-62" aria-hidden="true" tabindex="-1"></a>  row_coords <span class="ot">&lt;-</span> (d1 <span class="sc">+</span> d2 <span class="sc">-</span> square_n <span class="sc">+</span> <span class="dv">3</span>L)<span class="sc">/</span><span class="dv">2</span></span>
+<span id="cb349-63"><a href="#cb349-63" aria-hidden="true" tabindex="-1"></a>  col_coords <span class="ot">&lt;-</span> (d1 <span class="sc">-</span> d2 <span class="sc">+</span> square_n <span class="sc">+</span> <span class="dv">1</span>L)<span class="sc">/</span><span class="dv">2</span></span>
+<span id="cb349-64"><a href="#cb349-64" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb349-65"><a href="#cb349-65" aria-hidden="true" tabindex="-1"></a>  grid <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="cn">NA_integer_</span>, square_n, square_n)</span>
+<span id="cb349-66"><a href="#cb349-66" aria-hidden="true" tabindex="-1"></a>  grid[<span class="fu">cbind</span>(row_coords, col_coords)] <span class="ot">&lt;-</span> original_ids[<span class="fu">seq_len</span>(num_ids)]</span>
+<span id="cb349-67"><a href="#cb349-67" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb349-68"><a href="#cb349-68" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Find the coordinate of 2026.</span></span>
+<span id="cb349-69"><a href="#cb349-69" aria-hidden="true" tabindex="-1"></a>  p_01_valid <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">47</span>L, <span class="dv">30</span>L)</span>
+<span id="cb349-70"><a href="#cb349-70" aria-hidden="true" tabindex="-1"></a>  v01_02_valid <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">29</span>L, <span class="dv">59</span>L) <span class="sc">-</span> p_01_valid</span>
+<span id="cb349-71"><a href="#cb349-71" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb349-72"><a href="#cb349-72" aria-hidden="true" tabindex="-1"></a>  p_01 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">which</span>(grid <span class="sc">==</span> <span class="dv">1</span>L, <span class="at">arr.ind =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb349-73"><a href="#cb349-73" aria-hidden="true" tabindex="-1"></a>  v01_02 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">which</span>(grid <span class="sc">==</span> <span class="dv">2</span>L, <span class="at">arr.ind =</span> <span class="cn">TRUE</span>)) <span class="sc">-</span> p_01</span>
+<span id="cb349-74"><a href="#cb349-74" aria-hidden="true" tabindex="-1"></a>  v01_2026 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">which</span>(grid <span class="sc">==</span> <span class="dv">2026</span>L, <span class="at">arr.ind =</span> <span class="cn">TRUE</span>)) <span class="sc">-</span> p_01</span>
+<span id="cb349-75"><a href="#cb349-75" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb349-76"><a href="#cb349-76" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Do we need to reverse the coordinates?</span></span>
+<span id="cb349-77"><a href="#cb349-77" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">all</span>(<span class="fu">abs</span>(v01_02) <span class="sc">==</span> <span class="fu">abs</span>(v01_02_valid))) {</span>
+<span id="cb349-78"><a href="#cb349-78" aria-hidden="true" tabindex="-1"></a>    v01_02[<span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>)] <span class="ot">&lt;-</span> v01_02[<span class="fu">c</span>(<span class="dv">2</span>,<span class="dv">1</span>)]</span>
+<span id="cb349-79"><a href="#cb349-79" aria-hidden="true" tabindex="-1"></a>    v01_2026[<span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>)] <span class="ot">&lt;-</span> v01_2026[<span class="fu">c</span>(<span class="dv">2</span>,<span class="dv">1</span>)]</span>
+<span id="cb349-80"><a href="#cb349-80" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb349-81"><a href="#cb349-81" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb349-82"><a href="#cb349-82" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Correct the sign of the vector?</span></span>
+<span id="cb349-83"><a href="#cb349-83" aria-hidden="true" tabindex="-1"></a>  v01_2026[<span class="fu">which</span>(v01_02 <span class="sc">!=</span> v01_02_valid)] <span class="ot">&lt;-</span> <span class="sc">-</span>v01_2026[<span class="fu">which</span>(v01_02 <span class="sc">!=</span> v01_02_valid)]</span>
+<span id="cb349-84"><a href="#cb349-84" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb349-85"><a href="#cb349-85" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Get the position of 2026 on the solution coordinate basis.</span></span>
+<span id="cb349-86"><a href="#cb349-86" aria-hidden="true" tabindex="-1"></a>  v01_2026_valid <span class="ot">&lt;-</span> (p_01_valid <span class="sc">+</span> v01_2026) <span class="sc">|&gt;</span></span>
+<span id="cb349-87"><a href="#cb349-87" aria-hidden="true" tabindex="-1"></a>    <span class="fu">paste0</span>(<span class="at">collapse =</span> <span class="st">","</span>)</span>
+<span id="cb349-88"><a href="#cb349-88" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb349-89"><a href="#cb349-89" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span>(v01_2026_valid)</span>
+<span id="cb349-90"><a href="#cb349-90" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb349-91"><a href="#cb349-91" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb349-92"><a href="#cb349-92" aria-hidden="true" tabindex="-1"></a>here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"Inputs"</span>, <span class="st">"2026_06_input.txt"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb349-93"><a href="#cb349-93" aria-hidden="true" tabindex="-1"></a>  <span class="fu">readLines</span>() <span class="sc">|&gt;</span></span>
+<span id="cb349-94"><a href="#cb349-94" aria-hidden="true" tabindex="-1"></a>  <span class="fu">get_2026_loc</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb350"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb350-1"><a href="#cb350-1" aria-hidden="true" tabindex="-1"></a>microbenchmark<span class="sc">::</span><span class="fu">microbenchmark</span>(</span>
+<span id="cb350-2"><a href="#cb350-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">solution_02 =</span> <span class="fu">source</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"2026"</span>, <span class="st">"day-06"</span>, <span class="st">"2-01.R"</span>)),</span>
+<span id="cb350-3"><a href="#cb350-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">times =</span> <span class="dv">1000</span>L</span>
+<span id="cb350-4"><a href="#cb350-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Unit: milliseconds
+        expr     min      lq     mean  median      uq      max neval
+ solution_02 17.2777 18.7777 19.68429 19.0591 19.3342 114.4882  1000</code></pre>
+</div>
+</div>
+<p>I may come back to this at some point and try to optimise it, but this will do for now.</p>
+</section>
+</div>
+</div>
+</div>
+</section>
 </div>
 <div id="tabset-1-7" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-7-tab">
 <p>Day 7 placeholder.</p>
