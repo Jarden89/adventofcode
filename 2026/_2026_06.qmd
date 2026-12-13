@@ -24,6 +24,10 @@ Chunks are:
 
 If you've not attempted this puzzle yet, do so [here](https://adventofcode.com/2026/day/6).
 
+```{r}
+get_input(2026, 6)
+```
+
 
 
 
