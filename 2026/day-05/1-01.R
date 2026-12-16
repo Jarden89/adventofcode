@@ -34,14 +34,14 @@ parse_instruction <- function(value, instruction) {
   }
 }
 
-input <- here::here("Inputs", "2026_05_input.txt") |>
+input <- here("Inputs", "2026_05_input.txt") |>
   readLines() |>
   strsplit(split = " ") |>
   unlist()
 
 existing_values <- 0L
 
-for (i in 1:3) {
+for (i in seq_len(3)) {
   i_vals <- integer(0)
   for (inst in input) {
     new_vals <- sapply(existing_values, parse_instruction, instruction = inst)

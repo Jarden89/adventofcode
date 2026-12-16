@@ -22,7 +22,7 @@ barcode_min <- function(input, damaged_int = 63L) {
   return(max_res)
 }
 
-here::here("Inputs", "2026_04_input.txt") |>
+here("Inputs", "2026_04_input.txt") |>
   readLines() |>
   sapply(barcode_min) |>
   sum()

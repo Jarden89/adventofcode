@@ -1,5 +1,5 @@
-# Solution 03
-input <- here::here("Inputs", "2026_01_input.txt") |>
+# Solution 03 - based on 1_08
+input <- here("Inputs", "2026_01_input.txt") |>
   scan(what = integer(), quiet = TRUE)
 
 input |>

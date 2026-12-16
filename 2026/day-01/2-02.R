@@ -1,5 +1,5 @@
-# Solution 02
-here::here("Inputs", "2026_01_input.txt") |>
+# Solution 02 - based on 1_07
+here("Inputs", "2026_01_input.txt") |>
   scan(what = integer(), quiet = TRUE) |>
   table() |>
   sort() |>

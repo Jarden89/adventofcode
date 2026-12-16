@@ -1,5 +1,5 @@
-# Solution 01
-here::here("Inputs", "2026_01_input.txt") |>
+# Solution 01 - based on 1_05
+here("Inputs", "2026_01_input.txt") |>
   readLines() |>
   table() |>
   sort() |>

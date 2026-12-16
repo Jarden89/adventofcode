@@ -36,8 +36,7 @@ Chunks are:
 #| warning: false
 #| error: false
 
-# TODO: Once this year is complete: Comment out freeze in the yaml header on this page.
-# TODO: Once this year is complete: Review all microbenchmark times.
+# TODO: Once this year is complete: Comment out/delete freeze in the yaml header on this page.
 ```
 
 ::: {.panel-tabset .tabs-12}

@@ -1,5 +1,5 @@
 # Solution 02
-input <- here::here("Inputs", "2026_03_input.txt") |>
+input <- here("Inputs", "2026_03_input.txt") |>
   readLines()
 
 nrows <- length(input)
@@ -36,7 +36,7 @@ for (n in seq_len(length(tree_rows))) {
   rows_to_check <- i + cols_to_check - j
   
   count <- count + sum(
-      logicalMat[rows_to_check + (j - 1L) * nrows] &
+      logicalMat[rows_to_check, j] &
       logicalMat[rows_to_check + (cols_to_check - 1L) * nrows]
   )
   
@@ -47,7 +47,7 @@ for (n in seq_len(length(tree_rows))) {
   j_diff <- all_tree_cols - j
   
   valid <- (
-    i_diff > 0L &
+      i_diff > 0L &
       j_diff > 0L &
       i_diff < j &
       i_diff + j_diff <= nrows - i &

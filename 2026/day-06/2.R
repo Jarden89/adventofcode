@@ -84,6 +84,6 @@ get_2026_loc <- function(input) {
   return(v01_2026_valid)
 }
 
-here::here("Inputs", "2026_06_input.txt") |>
+here("Inputs", "2026_06_input.txt") |>
   readLines() |>
   get_2026_loc()

@@ -105,42 +105,127 @@ get_input <- function(year = NULL,
 }
 
 
-# Format the results from a microbenchmark object to strings.
-get_benchmark_res <- function(bench) {
+# Function to format `bench` results.
+cat_benchmark_res <- function(benchmark,
+                              short = FALSE,
+                              dp = 3,
+                              memory = TRUE,
+                              short_text = NULL) {
+    # `short` is used to summarise results - this will just return the median
+  # runtime, along with the value in seconds (if they are different strings).
+  if (short) {
+    median_seconds <- benchmark$median[1] |> as.numeric()
+    median_seconds_fmt <- median_seconds |>
+      format(scientific = FALSE, trim = TRUE, digits = 1L)
+    
+    median_unit <- dplyr::case_when(
+      median_seconds < 0.000001 ~ "ns",
+      median_seconds < 0.001 ~ "\U00B5s",
+      median_seconds < 1 ~ "ms",
+      median_seconds >= 1 ~ "s",
+      .default = "ns"
+    )
+    median_fmt <- dplyr::case_when(
+      median_seconds < 0.000001 ~ median_seconds * 1000000000,
+      median_seconds < 0.001 ~ median_seconds * 1000000,
+      median_seconds < 1 ~ median_seconds * 1000,
+      median_seconds >= 1 ~ median_seconds,
+      .default = median_seconds
+    ) |> sprintf(fmt = "%.3g")
+    
+    res <- paste0(median_fmt, " ", median_unit)
+    if (median_unit != "s") {
+      res <- paste0(res, " (~", median_seconds_fmt, " s)")
+    }
+    if (!is.null(short_text)) {
+      res <- paste0(short_text, res)
+    }
+    return(cat(res))
+  }
   
-  bench <- bench |> summary()
-  time <- bench$mean[1]
+  # Full table of results (the default).
+  fmt_str <- paste0("%.", dp, "f")
   
-  unit <- attr(bench, "unit")
-  unit_fmt <- dplyr::case_when(
-    unit == "nanoseconds" ~ "ns",
-    unit == "microseconds" ~ "\U00B5s",
-    unit == "milliseconds" ~ "ms",
-    unit == "seconds" ~ "s",
-    .default = unit
+  min_time <- benchmark$time |> unlist() |> as.numeric() |> min()
+  
+  multiplier <- dplyr::case_when(
+    min_time < 0.000001 ~ 1000000000L,
+    min_time < 0.001 ~ 1000000L,
+    min_time < 1 ~ 1000L,
+    min_time >= 1 ~ 1L,
+    .default = 1L
+  )
+  table_unit <- dplyr::case_when(
+    min_time < 0.000001 ~ "nanoseconds",
+    min_time < 0.001 ~ "microseconds",
+    min_time < 1 ~ "milliseconds",
+    min_time >= 1 ~ "seconds",
+    .default = "seconds"
   )
   
-  time_fmt <- time |> janitor::round_half_up()
-  time_sec_fmt <- dplyr::case_when(
-    unit == "nanoseconds" ~ signif(time_fmt, digits = 1)/1000000000,
-    unit == "microseconds" ~ signif(time_fmt, digits = 1)/1000000,
-    unit == "milliseconds" ~ signif(time_fmt, digits = 1)/1000,
-    unit == "seconds" ~ signif(time_fmt, digits = 1),
-    .default = signif(time_fmt, digits = 1)
-  ) |> format(scientific = FALSE, trim = TRUE)
+  table_sunit <- dplyr::case_when(
+    min_time < 0.000001 ~ "ns",
+    min_time < 0.001 ~ "\U00B5s",
+    min_time < 1 ~ "ms",
+    min_time >= 1 ~ "s",
+    .default = "s"
+  )
   
-  return(c(time_fmt, unit_fmt, time_sec_fmt))
-}
-
-
-# Show microbenchmark results in a page.
-cat_benchmark_res <- function(total_bench) {
-  values <- get_benchmark_res(total_bench)
+  # Get all of the columns from the `bench` object.
+  benchmark_min <- benchmark$min |> as.numeric()
   
-  text <- paste0(values[1], " ", values[2])
-  if (values[2] != "s") {
-    text <- paste0(text, " (~", values[3], " s)")
+  benchmark_mean <- benchmark$time |>
+    lapply(as.numeric) |>
+    lapply(mean) |>
+    unlist()
+  
+  benchmark_median <- benchmark$median |> as.numeric()
+  
+  benchmark_max <- benchmark$time |>
+    lapply(as.numeric) |>
+    lapply(max) |>
+    unlist()
+  
+  
+  benchmark_quartiles <- benchmark$time |>
+    lapply(as.numeric) |>
+    lapply(quantile)
+  
+  benchmark_l_quartile <- benchmark_quartiles |>
+    lapply(function(x) x[2]) |>
+    unlist() |>
+    unname()
+  
+  benchmark_u_quartile <- benchmark_quartiles |>
+    lapply(function(x) x[4]) |>
+    unlist() |>
+    unname()
+  
+  
+  # Format the numbers
+  benchmark_min <- (benchmark_min * multiplier) |> sprintf(fmt = fmt_str)
+  benchmark_l_quartile <- (benchmark_l_quartile * multiplier) |> sprintf(fmt = fmt_str)
+  benchmark_mean <- (benchmark_mean * multiplier) |> sprintf(fmt = fmt_str)
+  benchmark_median <- (benchmark_median * multiplier) |> sprintf(fmt = fmt_str)
+  benchmark_u_quartile <- (benchmark_u_quartile * multiplier) |> sprintf(fmt = fmt_str)
+  benchmark_max <- (benchmark_max * multiplier) |> sprintf(fmt = fmt_str)
+  
+  df <- data.frame(
+    expr = benchmark$expression |> as.character(),
+    min = benchmark_min,
+    lq = benchmark_l_quartile,
+    mean = benchmark_mean,
+    median = benchmark_median,
+    uq = benchmark_u_quartile,
+    max = benchmark_max
+  )
+  
+  if (memory) {
+    df <- cbind(df, data.frame(mem_alloc = benchmark$mem_alloc |> as.character()))
   }
-
-  cat(text)
+  
+  table_info <- paste0("Units: ", table_unit, " (", table_sunit, ")")
+  cat(table_info, sep = "\n")
+  print.data.frame(df, row.names = FALSE)
+  return(invisible(NULL))
 }

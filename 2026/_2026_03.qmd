@@ -42,14 +42,15 @@ get_input(2026, 3)
 #| echo: true
 ```
 
-```{r mb_03_01}
+```{r bm_03_00_p1}
 #| output: asis
 #| cache: true
 
-microbenchmark::microbenchmark(
+bench::mark(
   source(here::here("2026", "day-03", "1.R")),
-  times = 1000L
-) |> cat_benchmark_res()
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(short = TRUE)
 ```
 
 ### Part 2
@@ -60,14 +61,15 @@ microbenchmark::microbenchmark(
 #| echo: true
 ```
 
-```{r mb_03_02}
+```{r bm_03_00_p2}
 #| output: asis
 #| cache: true
 
-microbenchmark::microbenchmark(
+bench::mark(
   source(here::here("2026", "day-03", "2.R")),
-  times = 1000L
-) |> cat_benchmark_res()
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(short = TRUE)
 ```
 
 :::
@@ -78,15 +80,40 @@ microbenchmark::microbenchmark(
 
 ::: {.callout-note .no-style appearance=minimal collapse=true title="Click to see discussion"}
 
-### Part 1 Tinkering
+### Solution Benchmarks
 
-As always my first question is: how big is the input?
+Benchmarks for pre-compiled functions:
+
+```{r bm_03_00_pf}
+#| echo: true
+#| output: true
+#| cache: true
+
+source(here("2026", "day-03", "1-func.R"))
+source(here("2026", "day-03", "2-func.R"))
+
+original_input <- here("Inputs", "2026_03_input.txt") |>
+  readLines()
+
+bench::mark(
+  p1 = soln_2026_03_01(original_input),
+  p2 = soln_2026_03_02(original_input),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 6)
+```
+
+
+
+
+
+### Part 1 Tinkering
 
 ```{r}
 #| echo: true
 #| output: true
 
-input <- here::here("Inputs", "2026_03_input.txt") |>
+input <- here("Inputs", "2026_03_input.txt") |>
   readLines()
 
 length(input)
@@ -298,19 +325,19 @@ all(
 
 # Takes ~30s to run.
 tictoc::tic()
-here::here("Inputs", "2026_03_input.txt") |>
+here("Inputs", "2026_03_input.txt") |>
   readLines() |>
   check_all_squares_v1()
 tictoc::toc()
 ```
 
-This works, but is very slow for large inputs. On my input this function takes about 30 seconds to run. I *think* that one of the reasons this is so slow is that the number of squares that we have to check is proportional to $n^3$, where $n$ is the length of the shortest side of the input grid. For my input this means checking 924,490 squares.
+This works, but is very slow for large inputs. On my input this function takes over 30 seconds to run. I *think* that one of the reasons this is so slow is that the number of squares that we have to check is proportional to $n^3$, where $n$ is the length of the shortest side of the input grid. For my input this means checking 924,490 squares.
 
-I'm assuming that the other reason this is slow is that we're doing so many for loops and checking every square explicitly. We can probably speed this up before looking for another solution - one where we check multiple possible squares at once.
+I'm assuming that the other reason this is slow is that we're doing so many `for` loops and checking every square explicitly. We can probably speed this up before looking for another solution - one where we check multiple possible squares at once.
 
 Let's see if using sparse matrices is actually helping first.
 
-```{r  mb_03_03-check_all_squares_v2}
+```{r bm_03_01-check_all_squares_v2}
 #| echo: true
 #| output: true
 #| cache: true
@@ -348,13 +375,26 @@ check_all_squares_v2 <- function(input) {
   return(count)
 }
 
-part_1_samples <- list(sample_01, sample_02, sample_03, sample_04, sample_05, sample_06, sample_07, sample_08, sample_09, sample_10, sample_11)
+part_1_samples <- list(
+  sample_01,
+  sample_02,
+  sample_03,
+  sample_04,
+  sample_05,
+  sample_06,
+  sample_07,
+  sample_08,
+  sample_09,
+  sample_10,
+  sample_11
+)
 
-microbenchmark::microbenchmark(
+bench::mark(
   check_all_squares_v1 = lapply(part_1_samples, check_all_squares_v1),
   check_all_squares_v2 = lapply(part_1_samples, check_all_squares_v2),
-  times = 1000L
-)
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 1)
 ```
 
 ```{r check_all_squares_v2 - samples}
@@ -377,7 +417,7 @@ all(
 #| eval: false
 
 tictoc::tic()
-here::here("Inputs", "2026_03_input.txt") |>
+here("Inputs", "2026_03_input.txt") |>
   readLines() |>
   check_all_squares_v2()
 tictoc::toc()
@@ -461,7 +501,7 @@ all(
 #| eval: false
 
 tictoc::tic()
-here::here("Inputs", "2026_03_input.txt") |>
+here("Inputs", "2026_03_input.txt") |>
   readLines() |>
   check_all_squares_v3()
 tictoc::toc()
@@ -493,18 +533,19 @@ Another potential option is to subset the columns and the rows at the same time 
 
 Let's benchmark these solutions and see how we're getting on.
 
-```{r mb_03_04}
+```{r bm_03_02}
 #| echo: true
 #| output: true
 #| cache: true
 
-microbenchmark::microbenchmark(
-  solution_01 = source(here::here("2026", "day-03", "1-01.R")),
-  solution_02 = source(here::here("2026", "day-03", "1-02.R")),
-  solution_03 = source(here::here("2026", "day-03", "1-03.R")),
-  solution_04 = source(here::here("2026", "day-03", "1-04.R")),
-  times = 1000L
-)
+bench::mark(
+  solution_01 = source(here("2026", "day-03", "1-01.R")),
+  solution_02 = source(here("2026", "day-03", "1-02.R")),
+  solution_03 = source(here("2026", "day-03", "1-03.R")),
+  solution_04 = source(here("2026", "day-03", "1-04.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 5)
 ```
 
 Looks like solution `04` is our best option so far. I think this is probably as fast as we can get this method to be, but I really don't like checking every single square. I think my current implementation is probably quite good, but I'm curious if we can do better.
@@ -531,8 +572,8 @@ check_all_trees_v1 <- function(input) {
   # This is the coordinates of all trees
   tree_coords <- which(logicalMat, arr.ind = TRUE)
   
-  # If we start in the top left and check to the right, we won't need to check any
-  # trees in the last row/column of the input.
+  # If we start in the top left and check to the right, we won't need to check
+  # any trees in the last row/column of the input.
   trees_to_check <- logicalMat[seq_len(nrows-1), seq_len(ncols-1), drop = FALSE] |>
     which(arr.ind = TRUE)
   
@@ -543,11 +584,15 @@ check_all_trees_v1 <- function(input) {
     i <- trees_to_check[n,1]
     j <- trees_to_check[n,2]
     
-    # For each coordinate, we want to get a vector of the values of the columns to the right of it that contain a tree.
-    # However, we don't need to check every tree to the right, as our current position may be too low down.
-    # For example, in a 5x5 grid, if we are checking for trees in the 4th row, we only need to look one coordinate to the right.
-    # If we are checking for trees in the 3rd row, we only need to check for trees that are at most two to the right, and so on.
-    # That is: we want to return columns that are no more than `nrows - i` to the right, which would give us a max column of `nrows - i + j`.
+    # For each coordinate, we want to get a vector of the values of the columns
+    # to the right of it that contain a tree. However, we don't need to check
+    # every tree to the right, as our current position may be too low down.
+    # For example, in a 5x5 grid, if we are checking for trees in the 4th row,
+    # we only need to look one coordinate to the right. If we are checking for
+    # trees in the 3rd row, we only need to check for trees that are at most two
+    # to the right, and so on. That is: we want to return columns that are no
+    # more than `nrows - i` to the right, which would give us a max column of
+    # `nrows - i + j`.
     max_j <- min(nrows - i + j, ncols)
     cols_to_check <- tree_coords[
         tree_coords[,1] == i &
@@ -590,7 +635,7 @@ all(
 #| eval: false
 
 tictoc::tic()
-here::here("Inputs", "2026_03_input.txt") |>
+here("Inputs", "2026_03_input.txt") |>
   readLines() |>
   check_all_trees_v1()
 tictoc::toc()
@@ -606,16 +651,17 @@ This gives us another solution:
 
 Let's see if it's any faster.
 
-```{r mb_03_05}
+```{r bm_03_03}
 #| echo: true
 #| output: true
 #| cache: true
 
-microbenchmark::microbenchmark(
-  solution_04 = source(here::here("2026", "day-03", "1-04.R")),
-  solution_05 = source(here::here("2026", "day-03", "1-05.R")),
-  times = 1000L
-)
+bench::mark(
+  solution_04 = source(here("2026", "day-03", "1-04.R")),
+  solution_05 = source(here("2026", "day-03", "1-05.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 5)
 ```
 
 Somewhat unsurprisingly this naive implementation is slower than the solution that checks all possible squares, but I think we can speed it up in a couple of ways.
@@ -636,7 +682,7 @@ cols_to_check <- tree_coords[
 cols_to_check <- which(logicalMat[i, (j + 1L):max_j]) + j
 ```
 
-Second, we can vectorise checking if there are also trees in the appropriate row - similar to what we did in solution d.
+Second, we can vectorise checking if there are also trees in the appropriate row - similar to what we did in solution `04`.
 
 ```{r}
 #| eval: false
@@ -725,13 +771,13 @@ all(
 #| eval: false
 
 tictoc::tic()
-here::here("Inputs", "2026_03_input.txt") |>
+here("Inputs", "2026_03_input.txt") |>
   readLines() |>
   check_all_trees_v2()
 tictoc::toc()
 ```
 
-Which gives us another solution to check:
+Which gives us another solution to benchmark:
 
 ```{r}
 #| file: !expr here::here("2026", "day-03", "1-06.R")
@@ -739,29 +785,28 @@ Which gives us another solution to check:
 #| echo: true
 ```
 
-```{r mb_03_06}
+```{r bm_03_04}
 #| echo: true
 #| output: true
 #| cache: true
 
-microbenchmark::microbenchmark(
-  solution_04 = source(here::here("2026", "day-03", "1-04.R")),
-  solution_05 = source(here::here("2026", "day-03", "1-05.R")),
-  solution_06 = source(here::here("2026", "day-03", "1-06.R")),
-  times = 1000L
-)
+bench::mark(
+  solution_04 = source(here("2026", "day-03", "1-04.R")),
+  solution_06 = source(here("2026", "day-03", "1-06.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 5)
 ```
 
-This is slightly quicker! ~~I think that's enough optimising for part 1, let's have a look at part 2.~~
+This is quite a bit quicker! ~~I think that's enough optimising for part 1, let's have a look at part 2.~~
 
-```{r mb_03_07}
-#| eval: false
+```{r bm_03_05}
 #| echo: true
 #| code-fold: true
 #| code-summary: Even more testing...
 #| cache: true
 
-original_input <- here::here("Inputs", "2026_03_input.txt") |>
+original_input <- here("Inputs", "2026_03_input.txt") |>
   readLines()
 
 check_all_trees_v06 <- function(input) {
@@ -916,40 +961,40 @@ check_all_trees_v14 <- function(input) {
   return(count)
 }
 
-microbenchmark::microbenchmark(
+bench::mark(
   solution_06 = check_all_trees_v06(original_input),
   solution_08 = check_all_trees_v08(original_input),
   solution_13 = check_all_trees_v13(original_input),
   solution_14 = check_all_trees_v14(original_input),
-  times = 1000L
-)
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res()
 ```
 
-```{r mb_03_08}
+```{r bm_03_06}
 #| echo: true
 #| output: true
 #| cache: true
 
-microbenchmark::microbenchmark(
-  solution_04 = source(here::here("2026", "day-03", "1-04.R")),
-  solution_05 = source(here::here("2026", "day-03", "1-05.R")),
-  solution_06 = source(here::here("2026", "day-03", "1-06.R")),
-  solution_07 = source(here::here("2026", "day-03", "1-07.R")),
-  solution_08 = source(here::here("2026", "day-03", "1-08.R")),
-  solution_09 = source(here::here("2026", "day-03", "1-09.R")),
-  solution_10 = source(here::here("2026", "day-03", "1-10.R")),
-  solution_11 = source(here::here("2026", "day-03", "1-11.R")),
-  solution_12 = source(here::here("2026", "day-03", "1-12.R")),
-  solution_13 = source(here::here("2026", "day-03", "1-13.R")),
-  solution_14 = source(here::here("2026", "day-03", "1-14.R")),
-  times = 1000L
-)
+bench::mark(
+  solution_06 = source(here("2026", "day-03", "1-06.R")),
+  solution_07 = source(here("2026", "day-03", "1-07.R")),
+  solution_08 = source(here("2026", "day-03", "1-08.R")),
+  solution_09 = source(here("2026", "day-03", "1-09.R")),
+  solution_10 = source(here("2026", "day-03", "1-10.R")),
+  solution_11 = source(here("2026", "day-03", "1-11.R")),
+  solution_12 = source(here("2026", "day-03", "1-12.R")),
+  solution_13 = source(here("2026", "day-03", "1-13.R")),
+  solution_14 = source(here("2026", "day-03", "1-14.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 5)
 ```
 
-Okay I ended up doing some more testing. The solution that I'm happy with is going to be this:
+Okay I ended up doing some more testing. The solution that I'm happy with (for now) is going to be this:
 
 ```{r}
-#| file: !expr here::here("2026", "day-03", "1-14.R")
+#| file: !expr here::here("2026", "day-03", "1-13.R")
 #| eval: false
 #| echo: true
 ```
@@ -957,12 +1002,10 @@ Okay I ended up doing some more testing. The solution that I'm happy with is goi
 The changes that helped were:
 
 - creating vectors (`tree_rows` and `tree_cols`) for the row values and column values that can be queried faster than `trees_to_check`, and
-- using the matrix index rather than the row/column references when doing the final check before adding to `count`. I had to look this up as I couldn't remember the formula, but the index for a value in in a matrix with $n_{j}$ columns in row $i$ and column $j$ is going to be $i + (j - 1) \times n_{j}$. This is *usually* faster than using the row and column values to query the values from `logicalMat`.
+- using the matrix index rather than the row/column references when doing the final check before adding to `count` instead of using `cbind`. I had to look this up as I couldn't remember the formula, but the index for a value in in a matrix with $n$ columns in row $i$ and column $j$ is going to be $i + (j - 1) \times n$. This is *usually* faster than using the row and column values to query the values from `logicalMat`.
 
 ```{r check_all_trees_v3}
-#| eval: false
-
-# This is my solution for part 1 - a functionalised version of solution n.
+# This is my solution for part 1 - this is solution 14 wrapped in a function.
 check_all_trees_v3 <- function(input) {
   nrows <- length(input)
   ncols <- nchar(input[1])
@@ -979,11 +1022,14 @@ check_all_trees_v3 <- function(input) {
   trees_to_check <- logicalMat[seq_len(nrows-1), seq_len(ncols-1), drop = FALSE] |>
     which(arr.ind = TRUE)
   
+  tree_rows <- trees_to_check[,1]
+  tree_cols <- trees_to_check[,2]
+  
   count <- 0L
   
-  for (n in seq_len(nrow(trees_to_check))) {
-    i <- trees_to_check[n,1]
-    j <- trees_to_check[n,2]
+  for (n in seq_len(length(tree_rows))) {
+    i <- tree_rows[n]
+    j <- tree_cols[n]
     
     max_j <- min(nrows - i + j, ncols)
     
@@ -992,7 +1038,7 @@ check_all_trees_v3 <- function(input) {
     
     count <- count + sum(
         logicalMat[rows_to_check, j] &
-        logicalMat[cbind(rows_to_check, cols_to_check)]
+        logicalMat[rows_to_check + (cols_to_check - 1L) * nrows]
     )
   }
   return(count)
@@ -1013,7 +1059,7 @@ all(
 )
 
 tictoc::tic()
-here::here("Inputs", "2026_03_input.txt") |>
+here("Inputs", "2026_03_input.txt") |>
   readLines() |>
   check_all_trees_v3()
 tictoc::toc()
@@ -1146,7 +1192,7 @@ check_all_trees_v4 <- function(input) {
     rows_to_check <- i + cols_to_check - j
     
     count <- count + sum(
-        logicalMat[rows_to_check + (j - 1L) * nrows] &
+        logicalMat[rows_to_check, j] &
         logicalMat[rows_to_check + (cols_to_check - 1L) * nrows]
     )
     
@@ -1180,7 +1226,16 @@ check_all_trees_v4 <- function(input) {
   return(count)
 }
 
-part_2_samples <- list(sample_12, sample_13, sample_14, sample_15, sample_16, sample_17, sample_18, sample_19)
+part_2_samples <- list(
+  sample_12,
+  sample_13,
+  sample_14,
+  sample_15,
+  sample_16,
+  sample_17,
+  sample_18,
+  sample_19
+)
 sapply(part_2_samples, check_all_trees_v4) # expect: 1 1 1 1 6 6 5 196
 ```
 
@@ -1201,13 +1256,13 @@ all(
 #| eval: false
 
 tictoc::tic()
-here::here("Inputs", "2026_03_input.txt") |>
+here("Inputs", "2026_03_input.txt") |>
   readLines() |>
   check_all_trees_v4()
 tictoc::toc()
 ```
 
-This works! This gets the correct solution for my input but it takes about 0.75s to run, which is not particularly impressive. I think we can do better with the help of some of the tricks we learned in part 1.
+This works! This gets the correct solution for my input but it takes about a second to run, which is not particularly impressive. I think we can do better with the help of some of the tricks we learned in part 1.
 
 ```{r check_all_trees_v5}
 #| echo: true
@@ -1246,7 +1301,7 @@ check_all_trees_v5 <- function(input) {
     rows_to_check <- i + cols_to_check - j
     
     count <- count + sum(
-        logicalMat[rows_to_check + (j - 1L) * nrows] &
+        logicalMat[rows_to_check, j] &
         logicalMat[rows_to_check + (cols_to_check - 1L) * nrows]
     )
     
@@ -1312,7 +1367,7 @@ all(
 #| eval: false
 
 tictoc::tic()
-here::here("Inputs", "2026_03_input.txt") |>
+here("Inputs", "2026_03_input.txt") |>
   readLines() |>
   check_all_trees_v5()
 tictoc::toc()
@@ -1320,7 +1375,7 @@ tictoc::toc()
 
 The main difference here is that we are checking all trees by default, and have to add an exception to skip if we are in the last row/column. The trade-off is all of the time saved by doing some better maths to check if there are squares where we might expect them to be.
 
-Below is an attempt to stick to sub-setting the trees before starting the `for` loop, as we did in part 1, but this proves to be slower.
+Below is an attempt to stick to sub-setting the trees before starting the `for` loop, as we did in part 1, but this proves to be slightly slower.
 
 ```{r check_all_trees_v6}
 #| echo: true
@@ -1362,7 +1417,7 @@ check_all_trees_v6 <- function(input) {
     rows_to_check <- i + cols_to_check - j
     
     count <- count + sum(
-        logicalMat[rows_to_check + (j - 1L) * nrows] &
+        logicalMat[rows_to_check, j] &
         logicalMat[rows_to_check + (cols_to_check - 1L) * nrows]
     )
     
@@ -1427,25 +1482,26 @@ all(
 #| eval: false
 
 tictoc::tic()
-here::here("Inputs", "2026_03_input.txt") |>
+here("Inputs", "2026_03_input.txt") |>
   readLines() |>
   check_all_trees_v6()
 tictoc::toc()
 ```
 
-```{r mb_03_09}
+```{r bm_03_07}
 #| echo: true
 #| output: true
 #| cache: true
 
-original_input <- here::here("Inputs", "2026_03_input.txt") |>
+original_input <- here("Inputs", "2026_03_input.txt") |>
   readLines()
 
-microbenchmark::microbenchmark(
+bench::mark(
   check_all_trees_v5 = check_all_trees_v5(original_input),
   check_all_trees_v6 = check_all_trees_v6(original_input),
-  times = 1000L
-)
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 4)
 ```
 
 Let's benchmark the full solutions and see what we're working with.
@@ -1462,18 +1518,19 @@ Let's benchmark the full solutions and see what we're working with.
 #| echo: true
 ```
 
-```{r mb_03_10}
+```{r bm_03_08}
 #| echo: true
 #| output: true
 #| cache: true
 
-microbenchmark::microbenchmark(
-  solution_01 = source(here::here("2026", "day-03", "2-01.R")),
-  solution_02 = source(here::here("2026", "day-03", "2-02.R")),
-  times = 1000L
-)
+bench::mark(
+  solution_01 = source(here("2026", "day-03", "2-01.R")),
+  solution_02 = source(here("2026", "day-03", "2-02.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 5)
 ```
 
-I think both of these solutions are slower than I would like, but solution usually `02` seems to be the fastest.
+Both of these solutions are slower than I would like. They're also extremely close in terms of how optimised they are, but solution usually `02` seems to be the fastest.
 
 :::

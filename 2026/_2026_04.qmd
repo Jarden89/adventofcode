@@ -42,14 +42,15 @@ get_input(2026, 4)
 #| echo: true
 ```
 
-```{r mb_04_01}
+```{r bm_04_00_p1}
 #| output: asis
 #| cache: true
 
-microbenchmark::microbenchmark(
+bench::mark(
   source(here::here("2026", "day-04", "1.R")),
-  times = 1000L
-) |> cat_benchmark_res()
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(short = TRUE)
 ```
 
 ### Part 2
@@ -60,14 +61,15 @@ microbenchmark::microbenchmark(
 #| echo: true
 ```
 
-```{r mb_04_02}
+```{r bm_04_00_p2}
 #| output: asis
 #| cache: true
 
-microbenchmark::microbenchmark(
+bench::mark(
   source(here::here("2026", "day-04", "2.R")),
-  times = 1000L
-) |> cat_benchmark_res()
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(short = TRUE)
 ```
 
 :::
@@ -78,13 +80,40 @@ microbenchmark::microbenchmark(
 
 ::: {.callout-note .no-style appearance=minimal collapse=true title="Click to see discussion"}
 
+### Solution Benchmarks
+
+Benchmarks for pre-compiled functions:
+
+```{r bm_04_00_pf}
+#| echo: true
+#| output: true
+#| cache: true
+
+source(here("2026", "day-04", "1-func.R"))
+source(here("2026", "day-04", "2-func.R"))
+
+original_input <- here("Inputs", "2026_04_input.txt") |>
+  readLines()
+
+bench::mark(
+  p1 = soln_2026_04_01(original_input),
+  p2 = soln_2026_04_02(original_input),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 6)
+```
+
+
+
+
+
 ### Part 1 Tinkering
 
 ```{r}
 #| echo: true
 #| output: true
 
-input <- here::here("Inputs", "2026_04_input.txt") |>
+input <- here("Inputs", "2026_04_input.txt") |>
   readLines()
 
 length(input)
@@ -174,7 +203,7 @@ all(
 #| eval: false
 
 tictoc::tic()
-here::here("Inputs", "2026_04_input.txt") |>
+here("Inputs", "2026_04_input.txt") |>
   readLines() |>
   sapply(barcode_min_v1, damaged_int = charToRaw("?") |> as.integer()) |>
   sum() == 8148L
@@ -197,23 +226,24 @@ My first question is if a `while` loop would be better than a `for` loop. In thi
 #| echo: true
 ```
 
-```{r mb_04_03}
+```{r bm_04_01}
 #| echo: true
 #| output: true
 #| cache: true
 
-microbenchmark::microbenchmark(
-  solution_01 = source(here::here("2026", "day-04", "1-01.R")),
-  solution_02 = source(here::here("2026", "day-04", "1-02.R")),
-  times = 1000L
-)
+bench::mark(
+  solution_01 = source(here("2026", "day-04", "1-01.R")),
+  solution_02 = source(here("2026", "day-04", "1-02.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 5)
 ```
 
 This seems to be a bit of a toss up.
 
 I'd quite like to get rid of the matrix (and the padding of said matrix) if possible.
 
-In theory all we need to know is if we were to split a given barcode into $n$ columns, which column will every non-damaged character be in?
+In theory all we need to know is: if we were to split a given barcode into $n$ columns, which column will every non-damaged character be in?
 
 If all the values in each column are the same (we could just check against the first non-damaged value in that column), then we know that there's a valid solution of length $n$.
 
@@ -378,7 +408,7 @@ all(
 #| eval: false
 
 tictoc::tic()
-here::here("Inputs", "2026_04_input.txt") |>
+here("Inputs", "2026_04_input.txt") |>
   readLines() |>
   sapply(barcode_min_v1, damaged_int = charToRaw("?") |> as.integer()) |>
   sum() == 8148L
@@ -391,19 +421,20 @@ tictoc::toc()
 #| echo: true
 ```
 
-```{r mb_04_04}
+```{r bm_04_02}
 #| echo: true
 #| output: true
 #| cache: true
 
-microbenchmark::microbenchmark(
-  solution_01 = source(here::here("2026", "day-04", "1-01.R")),
-  solution_03 = source(here::here("2026", "day-04", "1-03.R")),
-  times = 1000L
-)
+bench::mark(
+  solution_01 = source(here("2026", "day-04", "1-01.R")),
+  solution_03 = source(here("2026", "day-04", "1-03.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 5)
 ```
 
-Nice, this solution is ~9 times faster than our first solution.
+Nice, this solution is ~8 times faster than our first solution.
 
 Is this faster if we use `tail` instead of using `length` to get the last element?
 
@@ -421,17 +452,18 @@ Would using an integer lookup be faster than `match` here?
 #| echo: true
 ```
 
-```{r mb_04_05}
+```{r bm_04_03}
 #| echo: true
 #| output: true
 #| cache: true
 
-microbenchmark::microbenchmark(
-  solution_03 = source(here::here("2026", "day-04", "1-03.R")),
-  solution_04 = source(here::here("2026", "day-04", "1-04.R")),
-  solution_05 = source(here::here("2026", "day-04", "1-05.R")),
-  times = 1000L
-)
+bench::mark(
+  solution_03 = source(here("2026", "day-04", "1-03.R")),
+  solution_04 = source(here("2026", "day-04", "1-04.R")),
+  solution_05 = source(here("2026", "day-04", "1-05.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 5)
 ```
 
 Looks like the answer to both of these questions is no. Oh well, let's have a look at part 2.
@@ -448,13 +480,13 @@ Looks like the answer to both of these questions is no. Oh well, let's have a lo
 
 sample_02 <- "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r"
 
-here::here("Inputs", "2026_04_input.txt") |>
+here("Inputs", "2026_04_input.txt") |>
   readLines() |>
   paste0(collapse = "") |>
   nchar()
 ```
 
-Okay part 2 is *much* nicer than I thought it might be. We just need to use our function on a very large input - a barcode with 20,000 characters.
+Part 2 is *much* nicer than I thought it would be. We just need to use our function on a very large input - a barcode with 20,000 characters.
 
 Let's see how our best solution from part 1 copes with this.
 
@@ -464,18 +496,19 @@ Let's see how our best solution from part 1 copes with this.
 #| echo: true
 ```
 
-```{r mb_04_06}
+```{r bm_04_04}
 #| echo: true
 #| output: true
 #| cache: true
 
-microbenchmark::microbenchmark(
-  solution_01 = source(here::here("2026", "day-04", "2-01.R")),
-  times = 1000L
-)
+bench::mark(
+  solution_01 = source(here("2026", "day-04", "2-01.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 4)
 ```
 
-This runs in about 0.15 s, which isn't great but also isn't terrible. If we have a large barcode like this one of the things we can try to do is eliminate some potential splits that we want to try.
+This runs in about 0.16 s, which isn't great but also isn't terrible. If we have a large barcode like this one of the things we can try to do is eliminate some potential splits that we want to try.
 
 Suppose there are two different characters at positions `i` and `j` - for example in the sample input for part 2, we have an `r` at position 1, and a `b` at position 37. Any length `l` that divides the distance between these two `|i-j|` - in this case 36 - must be invalid, because those characters would occupy the same column when splitting the barcode into any of those factors.
 
@@ -549,7 +582,7 @@ all(
 #| eval: false
 
 tictoc::tic()
-here::here("Inputs", "2026_04_input.txt") |>
+here("Inputs", "2026_04_input.txt") |>
   readLines() |>
   paste0(collapse = "") |>
   barcode_min_v3() == 1705L
@@ -562,16 +595,17 @@ tictoc::toc()
 #| echo: true
 ```
 
-```{r mb_04_07}
+```{r bm_04_05}
 #| echo: true
 #| output: true
 #| cache: true
 
-microbenchmark::microbenchmark(
-  solution_01 = source(here::here("2026", "day-04", "2-01.R")),
-  solution_02 = source(here::here("2026", "day-04", "2-02.R")),
-  times = 1000L
-)
+bench::mark(
+  solution_01 = source(here("2026", "day-04", "2-01.R")),
+  solution_02 = source(here("2026", "day-04", "2-02.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 4)
 ```
 
 Unfortunately this is slower... 
@@ -600,7 +634,8 @@ barcode_min_v4 <- function(input, damaged_int = 63L) {
   positions <- match(unique(non_damaged_ints), non_damaged_ints)
   
   for (p in positions) {
-    distances <- non_damaged_locs[non_damaged_ints != non_damaged_ints[p]] - non_damaged_locs[p] |>
+    distances <- non_damaged_locs[
+      non_damaged_ints != non_damaged_ints[p]] - non_damaged_locs[p] |>
       abs() |>
       unique()
     
@@ -638,7 +673,7 @@ all(
 #| eval: false
 
 tictoc::tic()
-here::here("Inputs", "2026_04_input.txt") |>
+here("Inputs", "2026_04_input.txt") |>
   readLines() |>
   paste0(collapse = "") |>
   barcode_min_v4() == 1705L
@@ -651,19 +686,20 @@ tictoc::toc()
 #| echo: true
 ```
 
-```{r mb_04_08}
+```{r bm_04_06}
 #| echo: true
 #| output: true
 #| cache: true
 
-microbenchmark::microbenchmark(
-  solution_01 = source(here::here("2026", "day-04", "2-01.R")),
-  solution_03 = source(here::here("2026", "day-04", "2-03.R")),
-  times = 1000L
-)
+bench::mark(
+  solution_01 = source(here("2026", "day-04", "2-01.R")),
+  solution_03 = source(here("2026", "day-04", "2-03.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res()
 ```
 
-Nope - this is also slower.
+Nope - this *way* worse.
 
 That's disappointing, I kind of like this approach. I wonder if we can reverse the way we're eliminating candidates somehow...
 
@@ -698,7 +734,9 @@ We can get the distances to the first character with the following:
 #| echo: true
 #| output: true
 
-distances_01 <- abs(non_damaged_locs[non_damaged_ints != non_damaged_ints[1]] - non_damaged_locs[1])
+distances_01 <- abs(
+  non_damaged_locs[non_damaged_ints != non_damaged_ints[1]] - non_damaged_locs[1]
+)
 distances_01
 ```
 
@@ -825,7 +863,7 @@ all(
 #| eval: false
 
 tictoc::tic()
-here::here("Inputs", "2026_04_input.txt") |>
+here("Inputs", "2026_04_input.txt") |>
   readLines() |>
   paste0(collapse = "") |>
   barcode_min_v5() == 1705L
@@ -838,16 +876,17 @@ tictoc::toc()
 #| echo: true
 ```
 
-```{r mb_04_09}
+```{r bm_04_07}
 #| echo: true
 #| output: true
 #| cache: true
 
-microbenchmark::microbenchmark(
-  solution_01 = source(here::here("2026", "day-04", "2-01.R")),
-  solution_03 = source(here::here("2026", "day-04", "2-04.R")),
-  times = 1000L
-)
+bench::mark(
+  solution_01 = source(here("2026", "day-04", "2-01.R")),
+  solution_04 = source(here("2026", "day-04", "2-04.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 4)
 ```
 
 Amazing! A solution that's actually reasonably fast!
@@ -929,7 +968,7 @@ all(
 #| eval: false
 
 tictoc::tic()
-here::here("Inputs", "2026_04_input.txt") |>
+here("Inputs", "2026_04_input.txt") |>
   readLines() |>
   paste0(collapse = "") |>
   barcode_min_v6() == 1705L
@@ -942,19 +981,20 @@ tictoc::toc()
 #| echo: true
 ```
 
-```{r mb_04_10}
+```{r bm_04_08}
 #| echo: true
 #| output: true
 #| cache: true
 
-microbenchmark::microbenchmark(
-  solution_04 = source(here::here("2026", "day-04", "2-04.R")),
-  solution_05 = source(here::here("2026", "day-04", "2-05.R")),
-  times = 1000L
-)
+bench::mark(
+  solution_04 = source(here("2026", "day-04", "2-04.R")),
+  solution_05 = source(here("2026", "day-04", "2-05.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 6)
 ```
 
-This small optimisation is a bit of a toss up as well. I like it a lot, so we'll keep it for now.
+This optimisation doesn't have a great deal of impact, but I like it a lot so we'll keep it for now.
 
 
 
@@ -970,19 +1010,20 @@ Is our Part 2 solution better than our part 1 solution with lots of small barcod
 #| echo: true
 ```
 
-```{r mb_04_11}
+```{r bm_04_09}
 #| echo: true
 #| output: true
 #| cache: true
 
-microbenchmark::microbenchmark(
-  solution_03 = source(here::here("2026", "day-04", "1-03.R")),
-  solution_06 = source(here::here("2026", "day-04", "1-06.R")),
-  times = 1000L
-)
+bench::mark(
+  solution_03 = source(here("2026", "day-04", "1-03.R")),
+  solution_06 = source(here("2026", "day-04", "1-06.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 5)
 ```
 
-Good to know.
+Nope.
 
 
 
@@ -992,23 +1033,22 @@ Good to know.
 
 Testing `scan` vs `readLines` again.
 
-```{r mb_04_12}
+```{r bm_04_10}
 #| echo: true
 #| output: true
 #| cache: true
 
-input_path <- here::here("Inputs", "2026_04_input.txt")
-
-microbenchmark::microbenchmark(
+bench::mark(
   scan = scan(input_path, what = character(), quiet = TRUE),
   readLines = readLines(input_path),
-  times = 1000L
-)
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 5)
 ```
 
 We need to get the length of each barcode. Is using `nchar` on the original string faster than using `length` on the integer representation?
 
-```{r mb_04_13}
+```{r bm_04_11}
 #| echo: true
 #| output: true
 #| cache: true
@@ -1016,38 +1056,41 @@ We need to get the length of each barcode. Is using `nchar` on the original stri
 test_input <- sample_01[1]
 test_barcode <- test_input |> charToRaw() |> as.integer()
 
-microbenchmark::microbenchmark(
+bench::mark(
   nchar = nchar(test_input),
   length = length(test_barcode),
-  times = 1000L
-)
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 5)
 ```
 
 Is `utf8ToInt` faster than `charToRaw |> as.integer`?
 
-```{r mb_04_14}
+```{r bm_04_12}
 #| echo: true
 #| output: true
 #| cache: true
 
-microbenchmark::microbenchmark(
+bench::mark(
   utf8ToInt = sample_01[1] |> utf8ToInt(),
   charToRaw = sample_01[1] |> charToRaw() |> as.integer(),
-  times = 1000L
-)
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 4)
 
-original_input <- here::here("Inputs", "2026_04_input.txt") |>
+original_input <- here("Inputs", "2026_04_input.txt") |>
   readLines() |>
   paste0(collapse = "")
 
-microbenchmark::microbenchmark(
+bench::mark(
   utf8ToInt = original_input |> utf8ToInt(),
   charToRaw = original_input |> charToRaw() |> as.integer(),
-  times = 1000L
-)
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 5)
 
 ```
 
-Weird - `charToRaw |> as.integer` is faster on large inputs.
+Weird - `charToRaw |> as.integer` is *much* faster on large inputs.
 
 :::

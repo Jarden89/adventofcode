@@ -33,7 +33,7 @@ compile_instructions <- function(instruction) {
   return(\(x) paste0(x, n) |> as.integer())
 }
 
-input <- here::here("Inputs", "2026_05_input.txt") |>
+input <- here("Inputs", "2026_05_input.txt") |>
   readLines() |>
   strsplit(split = " ") |>
   unlist()

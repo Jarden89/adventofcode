@@ -42,10 +42,10 @@ Quarto stuff
 - options set in _quarto.yml?
 
 Caching
-- I use `microbenchmark` a lot when attempting these puzzles to test different solutions. These benchmarks are often included in the discussion page for a day to illustrate which methods are fastest. Because I'm broken inside I like these benchmarks to be as accurate as possible, which usually means passing `times = 1000L` to them. This creates a problem when rendering the site. If a solution takes 1s to run, benchmarking that 1000 times will take over 15 minutes. The solution is to set `cache: true` on code chunks that contain benchmarks. The one catch is that the code chunks need to be named (otherwise they can very easily be flagged as having their cache invalidated).
-- Each `20YY/` directory contains an `index_cache/` directory of all of the chunks that have been cached for that year. In general, these follow a standard naming pattern of `mb_DD_XX`, where `DD` is the day and `XX` is the n^th^ microbenchmark chunk in the file for that day.
+- I use `bench` a lot when attempting these puzzles to benchmark different solutions. These benchmarks are often included in the discussion page for a day to illustrate which methods are fastest. Because I'm broken inside I like these benchmarks to be as accurate as possible, which usually means passing `iterations = 1000L` to them. This creates a problem when rendering the site. If a solution takes 1s to run, benchmarking that 1000 times will take over 15 minutes. The solution is to set `cache: true` on code chunks that contain benchmarks. The one catch is that the code chunks need to be named (otherwise they can very easily be flagged as having their cache invalidated).
+- Each `20YY/` directory contains an `index_cache/` directory of all of the chunks that have been cached for that year. In general, these follow a standard naming pattern of `mb_DD_XX`, where `DD` is the day and `XX` is the n^th^ benchmark chunk in the file for that day.
 - There are two ways to force a chunk to re-render - either delete it's cache, or change the chunk.
-- Note that these caches are not commited to git (for now), so rendering the site on a fresh clone of the repository will take a while...
+- Note that these caches are not committed to git (for now), so rendering the site on a fresh clone of the repository will take a while...
 
 
 Workflow/folders/year pages

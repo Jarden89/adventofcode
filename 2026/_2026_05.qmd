@@ -42,14 +42,15 @@ get_input(2026, 5)
 #| echo: true
 ```
 
-```{r mb_05_01}
+```{r bm_05_00_p1}
 #| output: asis
 #| cache: true
 
-microbenchmark::microbenchmark(
+bench::mark(
   source(here::here("2026", "day-05", "1.R")),
-  times = 1000L
-) |> cat_benchmark_res()
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(short = TRUE)
 ```
 
 ### Part 2
@@ -60,14 +61,15 @@ microbenchmark::microbenchmark(
 #| echo: true
 ```
 
-```{r mb_05_02}
+```{r bm_05_00_p2}
 #| output: asis
 #| cache: true
 
-microbenchmark::microbenchmark(
+bench::mark(
   source(here::here("2026", "day-05", "2.R")),
-  times = 1000L
-) |> cat_benchmark_res()
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(short = TRUE)
 ```
 
 :::
@@ -77,6 +79,33 @@ microbenchmark::microbenchmark(
 
 
 ::: {.callout-note .no-style appearance=minimal collapse=true title="Click to see discussion"}
+
+### Solution Benchmarks
+
+Benchmarks for pre-compiled functions:
+
+```{r bm_05_00_pf}
+#| echo: true
+#| output: true
+#| cache: true
+
+source(here("2026", "day-05", "1-func.R"))
+source(here("2026", "day-05", "2-func.R"))
+
+original_input <- here("Inputs", "2026_05_input.txt") |>
+  readLines()
+
+bench::mark(
+  p1 = soln_2026_05_01(original_input),
+  p2 = soln_2026_05_02(original_input),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res()
+```
+
+
+
+
 
 ### Part 1 Tinkering
 
@@ -93,7 +122,7 @@ sample_01 <- c(
   "[bksp]"
 )
 
-input <- here::here("Inputs", "2026_05_input.txt") |>
+input <- here("Inputs", "2026_05_input.txt") |>
   readLines() |>
   strsplit(split = " ") |>
   unlist()
@@ -192,7 +221,7 @@ This initial attempt seems to work fine. Let's write a loop and see if we can re
 
 existing_values <- 0L
 
-for (i in 1:3) {
+for (i in seq_len(3)) {
   i_vals <- integer(0)
   for (inst in sample_01) {
     new_vals <- sapply(existing_values, parse_instruction_v1, instruction = inst)
@@ -224,16 +253,17 @@ Can we get an improvement by using `grepl` and avoiding splitting the instructio
 #| echo: true
 ```
 
-```{r mb_05_03}
+```{r bm_05_01}
 #| echo: true
 #| output: true
 #| cache: true
 
-microbenchmark::microbenchmark(
-  solution_01 = source(here::here("2026", "day-05", "1-01.R")),
-  solution_02 = source(here::here("2026", "day-05", "1-02.R")),
-  times = 1000L
-)
+bench::mark(
+  solution_01 = source(here("2026", "day-05", "1-01.R")),
+  solution_02 = source(here("2026", "day-05", "1-02.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 5)
 ```
 
 This is a slight improvement. I'll take it.
@@ -246,17 +276,17 @@ Can we get an improvement by using `sprintf` instead of `as.octmode`?
 #| echo: true
 ```
 
-```{r mb_05_04}
+```{r bm_05_02}
 #| echo: true
 #| output: true
 #| cache: true
 
-microbenchmark::microbenchmark(
-  solution_01 = source(here::here("2026", "day-05", "1-01.R")),
-  solution_02 = source(here::here("2026", "day-05", "1-02.R")),
-  solution_03 = source(here::here("2026", "day-05", "1-03.R")),
-  times = 1000L
-)
+bench::mark(
+  solution_02 = source(here("2026", "day-05", "1-02.R")),
+  solution_03 = source(here("2026", "day-05", "1-03.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 5)
 ```
 
 Can we improve on the final instruction by using `paste0`?
@@ -267,18 +297,17 @@ Can we improve on the final instruction by using `paste0`?
 #| echo: true
 ```
 
-```{r mb_05_05}
+```{r bm_05_03}
 #| echo: true
 #| output: true
 #| cache: true
 
-microbenchmark::microbenchmark(
-  solution_01 = source(here::here("2026", "day-05", "1-01.R")),
-  solution_02 = source(here::here("2026", "day-05", "1-02.R")),
-  solution_03 = source(here::here("2026", "day-05", "1-03.R")),
-  solution_04 = source(here::here("2026", "day-05", "1-04.R")),
-  times = 1000L
-)
+bench::mark(
+  solution_03 = source(here("2026", "day-05", "1-03.R")),
+  solution_04 = source(here("2026", "day-05", "1-04.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 5)
 ```
 
 Surprisingly, yes.
@@ -291,19 +320,17 @@ Maybe `startsWith` is better than `grepl`?
 #| echo: true
 ```
 
-```{r mb_05_06}
+```{r bm_05_04}
 #| echo: true
 #| output: true
 #| cache: true
 
-microbenchmark::microbenchmark(
-  solution_01 = source(here::here("2026", "day-05", "1-01.R")),
-  solution_02 = source(here::here("2026", "day-05", "1-02.R")),
-  solution_03 = source(here::here("2026", "day-05", "1-03.R")),
-  solution_04 = source(here::here("2026", "day-05", "1-04.R")),
-  solution_05 = source(here::here("2026", "day-05", "1-05.R")),
-  times = 1000L
-)
+bench::mark(
+  solution_04 = source(here("2026", "day-05", "1-04.R")),
+  solution_05 = source(here("2026", "day-05", "1-05.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 5)
 ```
 
 Can I just get rid of all these `else` statements?
@@ -314,16 +341,17 @@ Can I just get rid of all these `else` statements?
 #| echo: true
 ```
 
-```{r mb_05_07}
+```{r bm_05_05}
 #| echo: true
 #| output: true
 #| cache: true
 
-microbenchmark::microbenchmark(
-  solution_05 = source(here::here("2026", "day-05", "1-05.R")),
-  solution_06 = source(here::here("2026", "day-05", "1-06.R")),
-  times = 1000L
-)
+bench::mark(
+  solution_05 = source(here("2026", "day-05", "1-05.R")),
+  solution_06 = source(here("2026", "day-05", "1-06.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 6)
 ```
 
 Possibly faster - definitely looks nicer.
@@ -336,16 +364,17 @@ Is `substring` better than `stringi::stri_extract`?
 #| echo: true
 ```
 
-```{r mb_05_08}
+```{r bm_05_06}
 #| echo: true
 #| output: true
 #| cache: true
 
-microbenchmark::microbenchmark(
-  solution_06 = source(here::here("2026", "day-05", "1-06.R")),
-  solution_07 = source(here::here("2026", "day-05", "1-07.R")),
-  times = 1000L
-)
+bench::mark(
+  solution_06 = source(here("2026", "day-05", "1-06.R")),
+  solution_07 = source(here("2026", "day-05", "1-07.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 6)
 ```
 
 Much better. Can we improve the `[A->B]` instruction too?
@@ -356,16 +385,17 @@ Much better. Can we improve the `[A->B]` instruction too?
 #| echo: true
 ```
 
-```{r mb_05_09}
+```{r bm_05_07}
 #| echo: true
 #| output: true
 #| cache: true
 
-microbenchmark::microbenchmark(
-  solution_07 = source(here::here("2026", "day-05", "1-07.R")),
-  solution_08 = source(here::here("2026", "day-05", "1-08.R")),
-  times = 1000L
-)
+bench::mark(
+  solution_07 = source(here("2026", "day-05", "1-07.R")),
+  solution_08 = source(here("2026", "day-05", "1-08.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 6)
 ```
 
 You may have noticed that our function is now vectorised too, so we can simplify our `for` loop quite a bit.
@@ -376,16 +406,17 @@ You may have noticed that our function is now vectorised too, so we can simplify
 #| echo: true
 ```
 
-```{r mb_05_10}
+```{r bm_05_08}
 #| echo: true
 #| output: true
 #| cache: true
 
-microbenchmark::microbenchmark(
-  solution_08 = source(here::here("2026", "day-05", "1-08.R")),
-  solution_09 = source(here::here("2026", "day-05", "1-09.R")),
-  times = 1000L
-)
+bench::mark(
+  solution_08 = source(here("2026", "day-05", "1-08.R")),
+  solution_09 = source(here("2026", "day-05", "1-09.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 6)
 ```
 
 This is pretty good. We've improved quite a bit on our original solution. We probably couldn't do any better without doing something unhinged...
@@ -396,16 +427,17 @@ This is pretty good. We've improved quite a bit on our original solution. We pro
 #| echo: true
 ```
 
-```{r mb_05_11}
+```{r bm_05_09}
 #| echo: true
 #| output: true
 #| cache: true
 
-microbenchmark::microbenchmark(
-  solution_08 = source(here::here("2026", "day-05", "1-09.R")),
-  solution_09 = source(here::here("2026", "day-05", "1-10.R")),
-  times = 1000L
-)
+bench::mark(
+  solution_09 = source(here("2026", "day-05", "1-09.R")),
+  solution_10 = source(here("2026", "day-05", "1-10.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 6)
 ```
 
 That's unfortunate, I really thought that compiling the instructions to functions would be faster than parsing them each time.
@@ -418,18 +450,19 @@ The only other thing to check is if we can make any gains by only applying the i
 #| echo: true
 ```
 
-```{r mb_05_12}
+```{r bm_05_10}
 #| echo: true
 #| output: true
 #| cache: true
 
-microbenchmark::microbenchmark(
-  solution_09 = source(here::here("2026", "day-05", "1-09.R")),
-  solution_10 = source(here::here("2026", "day-05", "1-10.R")),
-  solution_11 = source(here::here("2026", "day-05", "1-11.R")),
-  solution_12 = source(here::here("2026", "day-05", "1-12.R")),
-  times = 1000L
-)
+bench::mark(
+  solution_09 = source(here("2026", "day-05", "1-09.R")),
+  solution_10 = source(here("2026", "day-05", "1-10.R")),
+  solution_11 = source(here("2026", "day-05", "1-11.R")),
+  solution_12 = source(here("2026", "day-05", "1-12.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 6)
 ```
 
 Looks like this doesn't really help - probably because we're only doing three iterations and not visiting that many values...
@@ -448,18 +481,19 @@ We can just modify the loops in our solutions for part 1 for this. We'll need to
 #| echo: true
 ```
 
-```{r mb_05_13}
+```{r bm_05_11}
 #| echo: true
 #| output: true
 #| cache: true
 
-microbenchmark::microbenchmark(
-  solution_01 = source(here::here("2026", "day-05", "2-01.R")),
-  solution_02 = source(here::here("2026", "day-05", "2-02.R")),
-  solution_03 = source(here::here("2026", "day-05", "2-03.R")),
-  solution_04 = source(here::here("2026", "day-05", "2-04.R")),
-  times = 1000L
-)
+bench::mark(
+  solution_01 = source(here("2026", "day-05", "2-01.R")),
+  solution_02 = source(here("2026", "day-05", "2-02.R")),
+  solution_03 = source(here("2026", "day-05", "2-03.R")),
+  solution_04 = source(here("2026", "day-05", "2-04.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 5)
 ```
 
 Unfortunately compiling our instructions in advance doesn't seem to help here either, but keeping track of numbers we have visited definitely does help.
@@ -472,17 +506,18 @@ I wonder if we can improve this a little.
 #| echo: true
 ```
 
-```{r mb_05_14}
+```{r bm_05_12}
 #| echo: true
 #| output: true
 #| cache: true
 
-microbenchmark::microbenchmark(
-  solution_03 = source(here::here("2026", "day-05", "2-03.R")),
-  solution_05 = source(here::here("2026", "day-05", "2-05.R")),
-  solution_06 = source(here::here("2026", "day-05", "2-06.R")),
-  times = 1000L
-)
+bench::mark(
+  solution_03 = source(here("2026", "day-05", "2-03.R")),
+  solution_05 = source(here("2026", "day-05", "2-05.R")),
+  solution_06 = source(here("2026", "day-05", "2-06.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 5)
 ```
 
 Looks like this is a slight improvement. I'll take it.
@@ -495,24 +530,25 @@ Looks like this is a slight improvement. I'll take it.
 
 Some `grepl` testing.
 
-```{r mb_05_15}
+```{r bm_05_13}
 #| echo: true
 #| output: true
 #| cache: true
 
 instruction <- "[oct]"
 
-microbenchmark::microbenchmark(
+bench::mark(
   comp = instruction == "[oct]",
   grepl_01 = grepl("oct", x = instruction),
   grepl_02 = grepl("o", x = instruction),
   grepl_03 = grepl("\\[oct\\]", x = instruction),
   startsWith = startsWith(instruction, "[o"),
-  times = 1000L
-)
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res()
 ```
 
-```{r mb_05_16}
+```{r bm_05_14}
 #| echo: true
 #| output: true
 #| cache: true
@@ -520,14 +556,14 @@ microbenchmark::microbenchmark(
 instruction <- "[*11]"
 instruction_chars <- instruction |> strsplit(split = "") |> unlist()
 
-
-microbenchmark::microbenchmark(
+bench::mark(
   in_bench = "*" %in% instruction_chars,
   grepl_01 = grepl("\\*", x = instruction),
   grepl_02 = grepl("\\[\\*\\d+\\]", x = instruction),
   startsWith = startsWith(instruction, "[*"),
-  times = 1000L
-)
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res()
 ```
 
 :::

@@ -42,14 +42,15 @@ get_input(2026, 2)
 #| echo: true
 ```
 
-```{r mb_02_01}
+```{r bm_02_00_p1}
 #| output: asis
 #| cache: true
 
-microbenchmark::microbenchmark(
+bench::mark(
   source(here::here("2026", "day-02", "1.R")),
-  times = 1000L
-) |> cat_benchmark_res()
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(short = TRUE)
 ```
 
 ### Part 2
@@ -60,14 +61,15 @@ microbenchmark::microbenchmark(
 #| echo: true
 ```
 
-```{r mb_02_02}
+```{r bm_02_00_p2}
 #| output: asis
 #| cache: true
 
-microbenchmark::microbenchmark(
+bench::mark(
   source(here::here("2026", "day-02", "2.R")),
-  times = 1000L
-) |> cat_benchmark_res()
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(short = TRUE)
 ```
 
 :::
@@ -78,16 +80,43 @@ microbenchmark::microbenchmark(
 
 ::: {.callout-note .no-style appearance=minimal collapse=true title="Click to see discussion"}
 
+### Solution Benchmarks
+
+Benchmarks for pre-compiled functions:
+
+```{r bm_02_00_pf}
+#| echo: true
+#| output: true
+#| cache: true
+
+source(here("2026", "day-02", "1-func.R"))
+source(here("2026", "day-02", "2-func.R"))
+
+original_input <- here("Inputs", "2026_02_input.txt") |>
+  readLines()
+
+bench::mark(
+  p1 = soln_2026_02_01(original_input),
+  p2 = soln_2026_02_02(original_input),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 6)
+```
+
+
+
+
+
 ### Part 1 Tinkering
 
-This smells like a modular arithmetic problem to me. We've got six positions that we might need to go to, and want to calculate the distance travelled for each instruction. I reckon we can solve this by just subtracting two vectors and taking a modulus somewhere.
+This smells like a modular arithmetic problem to me. We've got six positions that we might need to go to, and want to calculate the distance travelled for each instruction. I bet we can solve this by just subtracting two vectors and taking a modulus somewhere.
 
 Let's check what kind of scope we're dealing with first.
 
 ```{r}
 #| echo: true
 #| output: true
-here::here("Inputs", "2026_02_input.txt") |>
+here("Inputs", "2026_02_input.txt") |>
   readLines() |>
   nchar()
 ```
@@ -175,7 +204,9 @@ x_{5} &= 5 - 6 \mod{6} = 5
 \end{align}
 $$
 
-In simplified terms, $\mathbf{x_{n}} = \mathbf{p} - \mathbf{s} \pmod{6}$. There is a *slight* problem with this method - that the 0 solutions we get should actually count as a 6 (these are equivalent of going from `r` to `r`, `o` to `o`, etc.). In our code, we can just count the number of times that 0 appears in our vector of solutions, multiply this by six, and add it to a sum of the other values. We can write a function in R to do all this:
+In simplified terms, the equation we want to solve is $\mathbf{x_{n}} = \mathbf{p} - \mathbf{s} \pmod{6}$.
+
+There is a *slight* problem with this method - that the 0 solutions we get should actually count as a 6 (these are equivalent of going from `r` to `r`, `o` to `o`, etc.). In our code, we can just count the number of times that 0 appears in our vector of solutions, multiply this by six, and add it to a sum of the other values. We can write a function in R to do all this:
 
 ```{r}
 #| echo: true
@@ -222,7 +253,7 @@ Here we use `diff` to get the pairwise differences between the elements of `pos`
 #| echo: true
 ```
 
-I think the next step is to tackle the speed of parsing the input - how fast we can get to our `pos` vector? I think there's something else we can do instead of using a `key` and doing `strsplit |> unlist`.
+I think the next step is to tackle the speed of parsing the input - how fast we can get to our `pos` vector? I think there's something we can do instead of using a `key` and doing `strsplit |> unlist`.
 
 I seem to remember from one of the previous years problems that if your goal is to encode ASCII characters in to numbers - like we're doing here - there's a faster way in R.
 
@@ -305,7 +336,7 @@ Now, when we encode our input strings we get a vector of the indexes in `lookup`
 charToRaw("obbvb") |> as.integer()
 ```
 
-And when we query `lookup` vector we get the position values that we had earlier with our `key`.
+And when we query our `lookup` vector we get the position values that we had earlier with our `key`.
 
 ```{r}
 #| echo: true
@@ -316,7 +347,7 @@ lookup[charToRaw("obbvb") |> as.integer()]
 
 The only other optimisation that we *could* try is making `lookup` be a slightly smaller vector by checking what our maximum index is going to be first. I don't like doing this, as I think it counts as pre-processing the data, and should count towards the total time it takes to get a solution. Nevertheless, we can check if this saves any time. We can see above that our maximum index is `121` (for `y`), so we'll use that as our vector length.
 
-```{r mb_02_03}
+```{r bm_02_01}
 #| echo: true
 #| output: true
 #| cache: true
@@ -335,14 +366,18 @@ encode_v2 <- function(input) {
   pos <- lookup[charToRaw(input) |> as.integer()]
 }
 
-microbenchmark::microbenchmark(
-  without_preprocessing = here::here("Inputs", "2026_02_input.txt") |> readLines() |> encode_v1(),
-  with_preprocessing = here::here("Inputs", "2026_02_input.txt") |> readLines() |> encode_v2(),
-  times = 1000L
-)
+input_vector <- here("Inputs", "2026_02_input.txt") |>
+  readLines()
+
+bench::mark(
+  wo_preprocessing = encode_v1(input_vector),
+  w_preprocessing = encode_v2(input_vector),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 5)
 ```
 
-When I render this site it's a coin flip as to which is faster, so we'll just keep the `lookup` length at `256`.
+This seems to have a very small benefit but given that I generally don't like preprocessing if I can avoid it we'll just keep the `lookup` length at `256`.
 
 
 
@@ -364,7 +399,7 @@ There are two main reasons why this is faster than using a `key` in combination 
 
 We can check how much faster this is.
 
-```{r mb_02_04}
+```{r bm_02_02}
 #| echo: true
 #| output: true
 #| cache: true
@@ -395,20 +430,21 @@ get_pos_v3 <- function(input) {
   return(pos)
 }
 
-input <- here::here("Inputs", "2026_02_input.txt") |>
+input <- here("Inputs", "2026_02_input.txt") |>
   readLines()
 
-microbenchmark::microbenchmark(
+bench::mark(
   lookup = get_pos_v1(input),
   lookup_int = get_pos_v2(input),
   keys = get_pos_v3(input),
-  times = 1000L
-)
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 5)
 ```
 
 If we ignore the units then this method is a *lot* faster!
 
-This gives us a new solution to benchmark, as well as one that produces and uses integer values - because why not.
+This gives us a new solution to benchmark, as well as one that produces and uses only integer values - because why not.
 
 ```{r}
 #| file: !expr here::here("2026", "day-02", "1-03.R")
@@ -424,21 +460,24 @@ This gives us a new solution to benchmark, as well as one that produces and uses
 
 Four solutions feels like a reasonable time to start benchmarking.
 
-```{r mb_02_05}
+```{r bm_02_03}
 #| echo: true
 #| output: true
 #| cache: true
 
-microbenchmark::microbenchmark(
-  solution_01 = source(here::here("2026", "day-02", "1-01.R")),
-  solution_02 = source(here::here("2026", "day-02", "1-02.R")),
-  solution_03 = source(here::here("2026", "day-02", "1-03.R")),
-  solution_04 = source(here::here("2026", "day-02", "1-04.R")),
-  times = 1000L
-)
+bench::mark(
+  solution_01 = source(here("2026", "day-02", "1-01.R")),
+  solution_02 = source(here("2026", "day-02", "1-02.R")),
+  solution_03 = source(here("2026", "day-02", "1-03.R")),
+  solution_04 = source(here("2026", "day-02", "1-04.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 4)
 ```
 
-Solution `04` seems to be the fastest - though all of these are very close. The last thing I want to try is to see if there's any way to improve calculating the `res` vector. Maybe if we just do some indexing rather than calling `diff`?
+Solution `04` seems to be the fastest - though all of these are very close.
+
+The next thing I want to try is to see if there's any way to improve calculating the `res` vector. Maybe if we just do some indexing rather than calling `diff`?
 
 ```{r}
 #| file: !expr here::here("2026", "day-02", "1-05.R")
@@ -448,21 +487,22 @@ Solution `04` seems to be the fastest - though all of these are very close. The 
 
 Let's see if this is any improvement.
 
-```{r mb_02_06}
+```{r bm_02_04}
 #| echo: true
 #| output: true
 #| cache: true
 
-microbenchmark::microbenchmark(
-  solution_04 = source(here::here("2026", "day-02", "1-04.R")),
-  solution_05 = source(here::here("2026", "day-02", "1-05.R")),
-  times = 1000L
-)
+bench::mark(
+  solution_04 = source(here("2026", "day-02", "1-04.R")),
+  solution_05 = source(here("2026", "day-02", "1-05.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 4)
 ```
 
-This also seems to be a bit of a coin flip...
+This seems to be a bit of a coin flip...
 
-I'll try one more.
+Do we see any gains if we avoid negatives?
 
 ```{r}
 #| file: !expr here::here("2026", "day-02", "1-06.R")
@@ -470,19 +510,22 @@ I'll try one more.
 #| echo: true
 ```
 
-```{r mb_02_07}
+```{r bm_02_05}
 #| echo: true
 #| output: true
 #| cache: true
 
-microbenchmark::microbenchmark(
-  solution_04 = source(here::here("2026", "day-02", "1-04.R")),
-  solution_06 = source(here::here("2026", "day-02", "1-06.R")),
-  times = 1000L
-)
+bench::mark(
+  solution_04 = source(here("2026", "day-02", "1-04.R")),
+  solution_06 = source(here("2026", "day-02", "1-06.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 4)
 ```
 
-Not surprising that this is slower (it may be faster when this page is rendered), but I thought avoiding negatives for the modulus might improve things. Last one now - lets see if wrapping the code in a function is helping.
+This is also a bit of a coin flip...
+
+Let's see if wrapping the code in a function is helping.
 
 ```{r}
 #| file: !expr here::here("2026", "day-02", "1-07.R")
@@ -490,19 +533,45 @@ Not surprising that this is slower (it may be faster when this page is rendered)
 #| echo: true
 ```
 
-```{r mb_02_08}
+```{r bm_02_06}
 #| echo: true
 #| output: true
 #| cache: true
 
-microbenchmark::microbenchmark(
-  solution_04 = source(here::here("2026", "day-02", "1-04.R")),
-  solution_07 = source(here::here("2026", "day-02", "1-07.R")),
-  times = 1000L
-)
+bench::mark(
+  solution_04 = source(here("2026", "day-02", "1-04.R")),
+  solution_07 = source(here("2026", "day-02", "1-07.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 4)
 ```
 
-Again, this seems to be a coin flip. That's probably enough testing for part 1. I'll probably use the non-functionised version as my solution as it looks a bit cleaner.
+The function helps a little, but not much.
+
+Is there any improvement if we use `scan` instead of `readLines`?
+
+```{r}
+#| file: !expr here::here("2026", "day-02", "1-08.R")
+#| eval: false
+#| echo: true
+```
+
+```{r bm_02_07}
+#| echo: true
+#| output: true
+#| cache: true
+
+bench::mark(
+  solution_04 = source(here("2026", "day-02", "1-04.R")),
+  solution_08 = source(here("2026", "day-02", "1-08.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 4)
+```
+
+Doesn't look like it.
+
+That's probably enough testing for part 1. I'll probably use the version without a function as my solution as it looks a bit cleaner.
 
 
 
@@ -530,18 +599,19 @@ This is probably fast enough for now.
 
 Is `scan` slower than `readLines` for this type of input?
 
-```{r mb_02_09}
+```{r bm_02_08}
 #| echo: true
 #| output: true
 #| cache: true
 
-input_path <- here::here("Inputs", "2026_02_input.txt")
+input_path <- here("Inputs", "2026_02_input.txt")
 
-microbenchmark::microbenchmark(
+bench::mark(
   scan = scan(input_path, what = character(), quiet = TRUE),
   readLines = readLines(input_path),
-  times = 1000L
-)
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 5)
 ```
 
 Yep!

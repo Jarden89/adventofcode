@@ -42,14 +42,15 @@ get_input(2026, 6)
 #| echo: true
 ```
 
-```{r mb_06_01}
+```{r bm_06_00_p1}
 #| output: asis
 #| cache: true
 
-microbenchmark::microbenchmark(
+bench::mark(
   source(here::here("2026", "day-06", "1.R")),
-  times = 1000L
-) |> cat_benchmark_res()
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(short = TRUE)
 ```
 
 ### Part 2
@@ -60,14 +61,15 @@ microbenchmark::microbenchmark(
 #| echo: true
 ```
 
-```{r mb_06_02}
+```{r bm_06_00_p2}
 #| output: asis
 #| cache: true
 
-microbenchmark::microbenchmark(
+bench::mark(
   source(here::here("2026", "day-06", "2.R")),
-  times = 1000L
-) |> cat_benchmark_res()
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(short = TRUE)
 ```
 
 :::
@@ -77,6 +79,29 @@ microbenchmark::microbenchmark(
 
 
 ::: {.callout-note .no-style appearance=minimal collapse=true title="Click to see discussion"}
+
+### Solution Benchmarks
+
+Benchmarks for pre-compiled functions:
+
+```{r bm_06_00_pf}
+#| echo: true
+#| output: true
+#| cache: true
+
+source(here("2026", "day-06", "1-func.R"))
+source(here("2026", "day-06", "2-func.R"))
+
+original_input <- here("Inputs", "2026_06_input.txt") |>
+  readLines()
+
+bench::mark(
+  p1 = soln_2026_06_01(original_input),
+  p2 = soln_2026_06_02(original_input),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 6)
+```
 
 ### Part 1 Tinkering
 
@@ -97,7 +122,7 @@ sample_01 <- c(
   "8-3"
 )
 
-input <- here::here("Inputs", "2026_06_input.txt") |>
+input <- here("Inputs", "2026_06_input.txt") |>
   readLines()
 
 values <- lapply(input, strsplit, split = "-|,") |>
@@ -275,15 +300,16 @@ As a full solution, this would look like this:
 #| echo: true
 ```
 
-```{r mb_06_03}
+```{r bm_06_01}
 #| echo: true
 #| output: true
 #| cache: true
 
-microbenchmark::microbenchmark(
-  solution_01 = source(here::here("2026", "day-06", "1-01.R")),
-  times = 1000L
-)
+bench::mark(
+  solution_01 = source(here("2026", "day-06", "1-01.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 5)
 ```
 
 We can improve this slightly by not constructing the grid at the end - we can find the middle ID just from the distances to each corner.
@@ -294,16 +320,17 @@ We can improve this slightly by not constructing the grid at the end - we can fi
 #| echo: true
 ```
 
-```{r mb_06_04}
+```{r bm_06_02}
 #| echo: true
 #| output: true
 #| cache: true
 
-microbenchmark::microbenchmark(
-  solution_01 = source(here::here("2026", "day-06", "1-01.R")),
-  solution_02 = source(here::here("2026", "day-06", "1-02.R")),
-  times = 1000L
-)
+bench::mark(
+  solution_01 = source(here("2026", "day-06", "1-01.R")),
+  solution_02 = source(here("2026", "day-06", "1-02.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 5)
 ```
 
 A small gain. Can we improve our `bfs` implementation a little?
@@ -314,16 +341,17 @@ A small gain. Can we improve our `bfs` implementation a little?
 #| echo: true
 ```
 
-```{r mb_06_05}
+```{r bm_06_03}
 #| echo: true
 #| output: true
 #| cache: true
 
-microbenchmark::microbenchmark(
-  solution_02 = source(here::here("2026", "day-06", "1-02.R")),
-  solution_03 = source(here::here("2026", "day-06", "1-03.R")),
-  times = 1000L
-)
+bench::mark(
+  solution_02 = source(here("2026", "day-06", "1-02.R")),
+  solution_03 = source(here("2026", "day-06", "1-03.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 5)
 ```
 
 Doesn't look like it. We'll stick with solution `02` for now.
@@ -338,7 +366,7 @@ The orientation of our grid depends entirely on the IDs we pick to be at the cor
 
 If we compare the coordinates of IDs 1 and 2, $(47, 30)$ and $(29, 59)$, we know that the vector to get from 1 to 2 is $(-18, 29)$. If we get the coordinates of IDs 1 and 2 in our grid and find the vector between the two, we'll see something similar. Depending on how our grid is oriented our values might be reversed and one or both of them might be negative - these represent the rotations and flips that we would need to do to orient our grid the same as the solution.
 
-However, we can also calculate the vector to 2026 in our grid. Any numbers that need to be flipped or multiplied by -1 in our vector from 1 to 2 will also need to be flipped and multiplied in this vector. Then we can just apply this vector to the coordinate of light 1 in the solution - $(47, 30)$.
+We can also calculate the vector to 2026 in our grid. Any numbers that need to be flipped or multiplied by -1 in our vector from 1 to 2 will also need to be flipped and multiplied in this vector. Then we can just apply this vector to the coordinate of light 1 in the solution - $(47, 30)$.
 
 ```{r}
 #| file: !expr here::here("2026", "day-06", "2-01.R")
@@ -346,17 +374,18 @@ However, we can also calculate the vector to 2026 in our grid. Any numbers that 
 #| echo: true
 ```
 
-```{r mb_06_06}
+```{r bm_06_04}
 #| echo: true
 #| output: true
 #| cache: true
 
-microbenchmark::microbenchmark(
-  solution_02 = source(here::here("2026", "day-06", "2-01.R")),
-  times = 1000L
-)
+bench::mark(
+  solution_02 = source(here("2026", "day-06", "2-01.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 5)
 ```
 
-I may come back to this at some point and try to optimise it, but this will do for now.
+I may come back to this problem at some point and try to optimise these solutions, but this will do for now.
 
 :::

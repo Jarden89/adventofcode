@@ -31,7 +31,7 @@ parse_instruction <- function(values, instruction) {
   return(paste0(values, x) |> as.integer())
 }
 
-input <- here::here("Inputs", "2026_05_input.txt") |>
+input <- here("Inputs", "2026_05_input.txt") |>
   readLines() |>
   strsplit(split = " ") |>
   unlist()

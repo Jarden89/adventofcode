@@ -1,5 +1,5 @@
 # Solution 01
-input <- here::here("Inputs", "2026_03_input.txt") |>
+input <- here("Inputs", "2026_03_input.txt") |>
   readLines()
 
 nrows <- length(input)
@@ -33,7 +33,7 @@ for (n in seq_len(length(tree_rows))) {
   rows_to_check <- i + cols_to_check - j
   
   count <- count + sum(
-      logicalMat[rows_to_check + (j - 1L) * nrows] &
+      logicalMat[rows_to_check, j] &
       logicalMat[rows_to_check + (cols_to_check - 1L) * nrows]
   )
   

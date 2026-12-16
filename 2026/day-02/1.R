@@ -1,7 +1,7 @@
 lookup <- integer(256L)
 lookup[charToRaw("roygbv") |> as.integer()] <- 1L:6L
 
-input <- here::here("Inputs", "2026_02_input.txt") |>
+input <- here("Inputs", "2026_02_input.txt") |>
   readLines() |>
   charToRaw() |>
   as.integer()

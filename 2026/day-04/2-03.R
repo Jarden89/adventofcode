@@ -17,7 +17,8 @@ barcode_min <- function(input, damaged_int = 63L) {
   positions <- match(unique(non_damaged_ints), non_damaged_ints)
   
   for (p in positions) {
-    distances <- non_damaged_locs[non_damaged_ints != non_damaged_ints[p]] - non_damaged_locs[p] |>
+    distances <- non_damaged_locs[
+      non_damaged_ints != non_damaged_ints[p]] - non_damaged_locs[p] |>
       abs() |>
       unique()
     
@@ -37,7 +38,7 @@ barcode_min <- function(input, damaged_int = 63L) {
   return(max_res)
 }
 
-here::here("Inputs", "2026_04_input.txt") |>
+here("Inputs", "2026_04_input.txt") |>
   readLines() |>
   paste0(collapse = "") |>
   barcode_min()

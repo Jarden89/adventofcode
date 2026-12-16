@@ -64,6 +64,6 @@ get_middle_id <- function(input) {
   original_ids[which(d1 == square_n - 1L & d2 == square_n - 1L)]
 }
 
-here::here("Inputs", "2026_06_input.txt") |>
+here("Inputs", "2026_06_input.txt") |>
   readLines() |>
   get_middle_id()

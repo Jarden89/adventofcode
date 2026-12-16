@@ -1,4 +1,4 @@
-input <- here::here("Inputs", "2026_01_input.txt") |>
+input <- here("Inputs", "2026_01_input.txt") |>
   scan(what = integer(), quiet = TRUE)
 
 input |>

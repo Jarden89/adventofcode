@@ -9,6 +9,6 @@ count_dist_travelled <- function(input) {
   sum(res) + 6L * sum(res == 0L)
 }
 
-here::here("Inputs", "2026_02_input.txt") |>
+here("Inputs", "2026_02_input.txt") |>
   readLines() |>
   count_dist_travelled()

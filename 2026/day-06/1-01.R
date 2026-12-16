@@ -68,6 +68,6 @@ get_middle_id <- function(input) {
   grid[(square_n + 1L)/2, (square_n + 1L)/2]
 }
 
-here::here("Inputs", "2026_06_input.txt") |>
+here("Inputs", "2026_06_input.txt") |>
   readLines() |>
   get_middle_id()

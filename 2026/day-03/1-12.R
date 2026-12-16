@@ -1,5 +1,5 @@
 # Solution 12
-input <- here::here("Inputs", "2026_03_input.txt") |>
+input <- here("Inputs", "2026_03_input.txt") |>
   readLines()
 
 nrows <- length(input)

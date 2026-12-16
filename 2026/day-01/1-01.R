@@ -1,5 +1,5 @@
 # Solution 01
-input <- here::here("Inputs", "2026_01_input.txt") |> readLines()
+input <- here("Inputs", "2026_01_input.txt") |> readLines()
 
 input_df <- data.frame(ids = input |> unique()) |>
   dplyr::rowwise() |>
