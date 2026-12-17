@@ -1,0 +1,719 @@
+<!--
+Chunks are:
+  - evaluated by default
+  - not shown by default
+  - output hidden by default
+  - show warnings by default
+  - show errors by default
+  - have no folding by default
+  - not cached by default
+
+```{r Default Chunk Settings}
+#| eval: true
+#| echo: false
+#| output: false
+#| warning: true
+#| error: true
+#| code-fold: false
+#| code-summary: NA
+#| cache: false
+```
+-->
+
+## Lava Flows
+
+If you've not attempted this puzzle yet, do so [here](https://adventofcode.com/2026/day/7).
+
+```{r}
+get_input(2026, 7)
+```
+
+
+
+
+
+::: {.callout-note .no-style appearance=minimal collapse=true title="Click to see solutions"}
+
+### Part 1
+
+```{r}
+#| file: !expr here::here("2026", "day-07", "1.R")
+#| eval: false
+#| echo: true
+```
+
+```{r bm_07_00_p1}
+#| output: asis
+#| cache: true
+
+bench::mark(
+  source(here::here("2026", "day-07", "1.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(short = TRUE)
+```
+
+### Part 2
+
+```{r}
+#| file: !expr here::here("2026", "day-07", "2.R")
+#| eval: false
+#| echo: true
+```
+
+```{r bm_07_00_p2}
+#| output: asis
+#| cache: true
+
+bench::mark(
+  source(here::here("2026", "day-07", "2.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(short = TRUE)
+```
+
+:::
+
+
+
+
+
+::: {.callout-note .no-style appearance=minimal collapse=true title="Click to see discussion"}
+
+### Solution Benchmarks
+
+Benchmarks for pre-compiled functions:
+
+```{r bm_07_00_pf}
+#| echo: true
+#| output: true
+#| cache: true
+
+source(here("2026", "day-07", "1-func.R"))
+source(here("2026", "day-07", "2-func.R"))
+
+original_input <- here("Inputs", "2026_07_input.txt") |>
+  readLines()
+
+bench::mark(
+  p1 = soln_2026_07_01(original_input),
+  p2 = soln_2026_07_02(original_input),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 5)
+```
+
+
+
+
+
+### Part 1 Tinkering
+
+I know I'm not alone in this opinion, but I don't find linear algebra problems particularly fun - I'm just not going to write my own function to solve a system of equations unfortunately. Regardless, figuring out how to parse the input into those equations is fun? Maybe?
+
+```{r}
+#| echo: true
+#| output: true
+
+input <- here("Inputs", "2026_07_input.txt") |>
+  readLines()
+
+length(input)
+```
+
+The first thing we need to do is figure out which of our 788 instructions are relevant to the location of `SHOVEL`.
+
+```{r}
+#| echo: true
+#| output: true
+
+sample_01 <- c(
+  "A is at 10606,13707",
+  "B is +17,-161 from A",
+  "C is -91,+60 from D",
+  "E is at 10379,13888",
+  "G is +0,-0 from H",
+  "SHOVEL is between F and C",
+  "F is at 9960,13817",
+  "D is between E and B"
+)
+
+find_SHOVEL <- function(input) {
+  list_of_letters <- stringi::stri_extract_all(input, regex = "[A-Z]+")
+  
+  # Trim the input to only the relevant instructions first.
+  queue <- c("SHOVEL")
+  unique_letters <- c("SHOVEL")
+  
+  required_input <- rep(FALSE, length(list_of_letters))
+  
+  while (length(queue) > 0L) {
+    relavant <- which(sapply(list_of_letters, \(x) any(queue %in% x)))
+    required_input[relavant] <- TRUE
+    current <- list_of_letters[relavant] |> unlist() |> unique()
+    queue <- setdiff(current, unique_letters)
+    unique_letters <- c(unique_letters, queue)
+  }
+  input_trimmed <- input[required_input]
+  input_trimmed
+}
+
+find_SHOVEL(sample_01)
+```
+
+Now we can encode these instructions. We'll tackle each of the three kinds of instruction one at a time to get the coefficients and the x and y values from the strings.
+
+Then we just need to construct a matrix, two vectors, and use `solve`.
+
+```{r find_SHOVEL_v1}
+#| echo: true
+#| output: true
+
+find_SHOVEL_v1 <- function(input) {
+  list_of_letters <- stringi::stri_extract_all(input, regex = "[A-Z]+")
+  
+  # Trim the input to only the relevant instructions first.
+  queue <- c("SHOVEL")
+  unique_letters <- c("SHOVEL")
+  
+  required_input <- rep(FALSE, length(list_of_letters))
+  
+  while (length(queue) > 0L) {
+    relavant <- which(sapply(list_of_letters, \(x) any(queue %in% x)))
+    required_input[relavant] <- TRUE
+    current <- list_of_letters[relavant] |> unlist() |> unique()
+    queue <- setdiff(current, unique_letters)
+    unique_letters <- c(unique_letters, queue)
+  }
+  
+  input_trimmed <- input[required_input]
+  list_of_letters <- stringi::stri_extract_all(input_trimmed, regex = "[A-Z]+")
+  
+  # "At" equations only have one letter in the string.
+  at_equation_indexes <- which(lengths(list_of_letters) == 1)
+  at_equation_vectors <- lapply(at_equation_indexes, function(x) {
+    as.numeric(unique_letters == list_of_letters[[x]])
+  }) |> unlist()
+  
+  at_equation_strings <- input_trimmed[at_equation_indexes]
+  
+  at_equation_values <- gsub(
+    pattern = "\\s|[a-zA-Z]",
+    replacement = "",
+    at_equation_strings) |>
+    strsplit(split = ",")
+  at_equation_x_values <- lapply(at_equation_values, \(x) x[1]) |>
+    unlist() |>
+    as.numeric()
+  at_equation_y_values <- lapply(at_equation_values, \(x) x[2]) |>
+    unlist() |>
+    as.numeric()
+  
+  
+  # "From" equations have two letters in the string.
+  from_equation_indexes <- which(lengths(list_of_letters) == 2)
+  from_equation_vectors <- lapply(from_equation_indexes, function(x) {
+    (unique_letters == (list_of_letters[x] |> unlist())[1]) -
+    (unique_letters == (list_of_letters[x] |> unlist())[2])
+  }) |> unlist()
+  
+  from_equation_strings <- input_trimmed[from_equation_indexes]
+  
+  from_equation_values <- gsub(
+    pattern = "\\s|[a-zA-Z]|\\+",
+    replacement = "",
+    from_equation_strings) |>
+    strsplit(split = ",")
+  from_equation_x_values <- lapply(from_equation_values, \(x) x[1]) |>
+    unlist() |>
+    as.numeric()
+  from_equation_y_values <- lapply(from_equation_values, \(x) x[2]) |>
+    unlist() |>
+    as.numeric()
+  
+  
+  # "Between" equations have three letters in the string.
+  btwn_equation_indexes <- which(lengths(list_of_letters) == 3)
+  btwn_equation_vectors <- lapply(btwn_equation_indexes, function(x) {
+    (unique_letters == (list_of_letters[x] |> unlist())[1]) -
+    (0.5*(unique_letters == (list_of_letters[x] |> unlist())[2])) -
+    (0.5*(unique_letters == (list_of_letters[x] |> unlist())[3]))
+  }) |> unlist()
+  btwn_equation_values <- rep(0, length(btwn_equation_indexes))
+  
+  
+  # Construct and solve all linear equations.
+  all_equation_vectors <- c(
+    at_equation_vectors,
+    from_equation_vectors,
+    btwn_equation_vectors
+  )
+  
+  all_x_values <- c(
+    at_equation_x_values,
+    from_equation_x_values,
+    btwn_equation_values
+  )
+  
+  all_y_values <- c(
+    at_equation_y_values,
+    from_equation_y_values,
+    btwn_equation_values
+  )
+  
+  equation_mat <- matrix(
+    all_equation_vectors,
+    nrow = length(list_of_letters),
+    byrow = TRUE)
+  x_soln <- solve(equation_mat, all_x_values)
+  y_soln <- solve(equation_mat, all_y_values)
+  
+  
+  paste0(x_soln[1], ",", y_soln[1])
+}
+
+find_SHOVEL_v1(sample_01)
+```
+
+```{r find_SHOVEL_v1 - tests}
+all(
+  find_SHOVEL_v1(sample_01) == "10185,13797",
+  (here("Inputs", "2026_07_input.txt") |> readLines() |> find_SHOVEL_v1()) == "15589,12211"
+)
+```
+
+```{r find_SHOVEL_v1 - input}
+#| eval: false
+
+tictoc::tic()
+here("Inputs", "2026_07_input.txt") |>
+  readLines() |>
+  find_SHOVEL_v1() == "15589,12211"
+tictoc::toc()
+```
+
+It might not be the nicest code I've ever written but it gets the job done for now.
+
+There are, I'm sure, lots of ways to optimise or improve this. The first is going to be in finding the relevant instructions from the input. I'm thinking we want to give each location an integer reference. This will inevitably make the rest of the code a lot nicer as well.
+
+```{r}
+#| echo: true
+#| output: true
+
+sample_01 <- c(
+  "A is at 10606,13707",
+  "B is +17,-161 from A",
+  "C is -91,+60 from D",
+  "E is at 10379,13888",
+  "G is +0,-0 from H",
+  "SHOVEL is between F and C",
+  "F is at 9960,13817",
+  "D is between E and B"
+)
+
+list_of_letters <- stringi::stri_extract_all_regex(sample_01, "[A-Z]+")
+
+vect_of_letters <- unlist(list_of_letters)
+unique_letters <- unique(vect_of_letters)
+letter_ids <- match(vect_of_letters, unique_letters)
+
+vect_of_letters
+letter_ids
+```
+
+With the above we've encoded the location of every letter as an integer - e.g., `G` is 6, `H` is 7, `SHOVEL` is 8, etc.
+
+```{r}
+#| echo: true
+#| output: true
+
+rows <- rep(seq_along(sample_01), lengths(list_of_letters))
+rows
+letter_ids
+```
+
+`rows` tells us which equation in the input each index in `letter_ids` relates to. Now we can figure out which equations are relevant to the location of `SHOVEL`.
+
+```{r}
+#| echo: true
+#| output: true
+
+shovel <- match("SHOVEL", unique_letters)
+seen <- logical(length(unique_letters))
+required_input <- logical(length(list_of_letters))
+
+seen[shovel] <- TRUE
+queue <- shovel
+
+while (length(queue) > 0L) {
+  required_input[rows[letter_ids %in% queue]] <- TRUE
+  
+  current <- letter_ids[required_input[rows]] |> unique()
+  queue <- current[!seen[current]]
+  seen[queue] <- TRUE
+}
+
+sample_01 <- sample_01[required_input]
+unique_letters <- unique_letters[seen]
+shovel <- match("SHOVEL", unique_letters)
+
+sample_01
+unique_letters
+shovel
+```
+
+Let's see if this is any faster before we continue.
+
+```{r}
+#| file: !expr here::here("2026", "day-07", "1-02.R")
+#| eval: false
+#| echo: true
+```
+
+```{r bm_07_01}
+#| echo: true
+#| output: true
+#| cache: true
+
+bench::mark(
+  solution_01 = source(here("2026", "day-07", "1-01.R")),
+  solution_02 = source(here("2026", "day-07", "1-02.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 5)
+```
+
+A reasonable improvement to get us started. Now we can try and improve the matrix construction.
+
+I imagine that it'll be quicker to contsruct a matrix with only zero values, then replace the values of each row with the relevant coefficients.
+
+In the example below the `rows` vector is the row that each coefficient needs to be in, the `letter_ids` are the columns that each coefficient needs to be in.
+
+```{r}
+#| echo: true
+#| output: true
+
+sample_01 <- c(
+  "A is at 10606,13707",
+  "B is +17,-161 from A",
+  "C is -91,+60 from D",
+  "E is at 10379,13888",
+  "G is +0,-0 from H",
+  "SHOVEL is between F and C",
+  "F is at 9960,13817",
+  "D is between E and B"
+)
+
+input <- sample_01
+
+list_of_letters <- stringi::stri_extract_all_regex(input, "[A-Z]+")
+
+vect_of_letters <- unlist(list_of_letters)
+unique_letters <- unique(vect_of_letters)
+letter_ids <- match(vect_of_letters, unique_letters)
+rows <- rep(seq_along(input), lengths(list_of_letters))
+
+shovel <- match("SHOVEL", unique_letters)
+seen <- logical(length(unique_letters))
+required_input <- logical(length(list_of_letters))
+
+seen[shovel] <- TRUE
+queue <- shovel
+
+while (length(queue) > 0L) {
+  required_input[rows[letter_ids %in% queue]] <- TRUE
+  current <- letter_ids[required_input[rows]] |> unique()
+  queue <- current[!seen[current]]
+  seen[queue] <- TRUE
+}
+
+# Trim the input to only the rows that we require.
+input <- input[required_input]
+# Keep only the relevant rows.
+rows <- required_input[rows]
+# Re-label the remaining letters.
+letter_ids <- match(letter_ids[rows], which(seen))
+# How many letters are in each equation?
+n_letters <- lengths(list_of_letters)[required_input]
+# What is the new ID of `SHOVEL`?
+shovel <- match(shovel, which(seen))
+
+
+# How many rows and columns will our matrix have?
+nrows <- length(n_letters)
+ncols <- sum(seen)
+# Re-calculate the rows vector.
+rows <- rep(seq_len(nrows), n_letters)
+
+# Where does each equation start in `letter_ids`?
+eqn_starts <- cumsum(n_letters) - n_letters + 1L
+
+# By default we set the coefficients to 1 - this will be the case for the "at"
+# instructions in our input.
+mat_coefficients <- rep(1, length(letter_ids))
+
+# For equations with two letters, the second letter in the equation will be -1.
+mat_coefficients[eqn_starts[n_letters == 2L] + 1L] <- -1
+
+# For equations with three letters, the second and third letters will both have
+# coefficients of -0.5.
+between_eqns <- eqn_starts[n_letters == 3L]
+mat_coefficients[between_eqns + 1L] <- -0.5
+mat_coefficients[between_eqns + 2L] <- -0.5
+
+eqn_matrix <- matrix(0, nrow = nrows, ncol = ncols)
+eqn_matrix[cbind(rows, letter_ids)] <- mat_coefficients
+eqn_matrix
+```
+
+Now we have our matrix of equations, we need to get our matrix of the coordinate values.
+
+```{r}
+#| echo: true
+#| output: true
+
+coord_matrix <- matrix(0, nrow = nrows, ncol = 2)
+
+coord_strings <- stringi::stri_extract_all_regex(input, "[+-]?[0-9]+")
+
+non_zero_rows <- lapply(coord_strings, \(x) !is.na(x) |>all()) |>
+  unlist() |>
+  which()
+
+coord_matrix[non_zero_rows, ] <- matrix(
+  coord_strings |> unlist() |> na.omit() |> as.numeric(),
+  ncol = 2,
+  byrow = TRUE
+)
+
+coord_matrix
+```
+
+Now we can just use `solve` and return the `SHOVEL` row.
+
+```{r}
+#| echo: true
+#| output: true
+
+solve(eqn_matrix, coord_matrix)[shovel,]
+```
+
+Let's see how this compares to solution `02`.
+
+```{r}
+#| file: !expr here::here("2026", "day-07", "1-03.R")
+#| eval: false
+#| echo: true
+```
+
+```{r bm_07_02}
+#| echo: true
+#| output: true
+#| cache: true
+
+bench::mark(
+  solution_02 = source(here("2026", "day-07", "1-02.R")),
+  solution_03 = source(here("2026", "day-07", "1-03.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 6)
+```
+
+A small improvement. We might be able to improve on this a little by modifying the loop to find relevant instructions?
+
+```{r}
+#| file: !expr here::here("2026", "day-07", "1-04.R")
+#| eval: false
+#| echo: true
+```
+
+```{r bm_07_03}
+#| echo: true
+#| output: true
+#| cache: true
+
+bench::mark(
+  solution_03 = source(here("2026", "day-07", "1-03.R")),
+  solution_04 = source(here("2026", "day-07", "1-04.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 6)
+```
+
+This doesn't seem to help much, but I do prefer it. Maybe using a sparse matrix will help?
+
+```{r}
+#| file: !expr here::here("2026", "day-07", "1-05.R")
+#| eval: false
+#| echo: true
+```
+
+```{r bm_07_04}
+#| echo: true
+#| output: true
+#| cache: true
+
+bench::mark(
+  solution_04 = source(here("2026", "day-07", "1-04.R")),
+  solution_05 = source(here("2026", "day-07", "1-05.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 6)
+```
+
+Doesn't look like it. Can we do some linear algebra to solve for the coordinates of just `SHOVEL`?
+
+```{r}
+#| file: !expr here::here("2026", "day-07", "1-06.R")
+#| eval: false
+#| echo: true
+```
+
+```{r bm_07_05}
+#| echo: true
+#| output: true
+#| cache: true
+
+bench::mark(
+  solution_04 = source(here("2026", "day-07", "1-04.R")),
+  solution_06 = source(here("2026", "day-07", "1-06.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 6)
+```
+
+This doesn't seem to improve things much either, and is probably going to be more difficult for me to understand when I come back to it next time there's a linear algebra problem. I'll probably just stick with solution `04` for now.
+
+
+
+
+
+### Part 2 Tinkering
+
+Easy, we can just change two lines in our function! Right Eric? Right?
+
+```{r}
+#| echo: true
+#| output: true
+
+find_X <- function(input) {
+  list_of_letters <- stringi::stri_extract_all_regex(input, "[A-Z]+")
+  vect_of_letters <- unlist(list_of_letters)
+  unique_letters <- unique(vect_of_letters)
+  letter_ids <- match(vect_of_letters, unique_letters)
+  rows <- rep(seq_along(input), lengths(list_of_letters))
+  
+  x_loc <- match("X", unique_letters)
+  seen <- logical(length(unique_letters))
+  required_input <- logical(length(list_of_letters))
+  
+  seen[x_loc] <- TRUE
+  
+  repeat {
+    new <- seen[letter_ids] & !required_input[rows]
+    if (!any(new)) break
+    required_input[rows[new]] <- TRUE
+    seen[letter_ids[required_input[rows]]] <- TRUE
+  }
+  
+  input <- input[required_input]
+  rows <- required_input[rows]
+  letter_ids <- match(letter_ids[rows], which(seen))
+  n_letters <- lengths(list_of_letters)[required_input]
+  x_loc <- match(x_loc, which(seen))
+  
+  
+  nrows <- length(n_letters)
+  ncols <- sum(seen)
+  rows <- rep(seq_len(nrows), n_letters)
+  
+  
+  eqn_starts <- cumsum(n_letters) - n_letters + 1L
+  
+  mat_coefficients <- rep(1, length(letter_ids))
+  
+  mat_coefficients[eqn_starts[n_letters == 2L] + 1L] <- -1
+  
+  between_eqns <- eqn_starts[n_letters == 3L]
+  mat_coefficients[between_eqns + 1L] <- -0.5
+  mat_coefficients[between_eqns + 2L] <- -0.5
+  
+  eqn_matrix <- matrix(0, nrow = nrows, ncol = ncols)
+  eqn_matrix[cbind(rows, letter_ids)] <- mat_coefficients
+  
+  
+  coord_matrix <- matrix(0, nrow = nrows, ncol = 2)
+  coord_strings <- stringi::stri_extract_all_regex(input, "[+-]?[0-9]+")
+  non_zero_rows <- lapply(coord_strings, \(x) !is.na(x) |> all()) |>
+    unlist() |>
+    which()
+  coord_matrix[non_zero_rows, ] <- matrix(
+    coord_strings |> unlist() |> na.omit() |> as.numeric(),
+    ncol = 2,
+    byrow = TRUE
+  )
+  
+  solve(eqn_matrix, coord_matrix)[x_loc,] |>
+    paste0(collapse = ",")
+}
+
+here("Inputs", "2026_07_input.txt") |>
+  readLines() |>
+  find_X()
+```
+
+Uh oh! I see what's going on here. We probably have enough information to be able to find a unique solution for `X`, but not enough to find solutions for all of the locations. It looks like we have 742 unique letters that are relevant to finding `X` but only 639 equations, which is short by almost 100 equations. There's various ways to get around this in R. One method is to use the `MASS` package.
+
+```{r}
+#| file: !expr here::here("2026", "day-07", "2-01.R")
+#| eval: false
+#| echo: true
+```
+
+We could also use base `qr` functions.
+
+```{r}
+#| file: !expr here::here("2026", "day-07", "2-02.R")
+#| eval: false
+#| echo: true
+```
+
+```{r bm_07_06}
+#| echo: true
+#| output: true
+#| cache: true
+
+bench::mark(
+  solution_01 = source(here("2026", "day-07", "2-01.R")),
+  solution_02 = source(here("2026", "day-07", "2-02.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 4)
+```
+
+Both of these are pretty slow. We might be able to slightly improve the second one though?
+
+```{r}
+#| file: !expr here::here("2026", "day-07", "2-03.R")
+#| eval: false
+#| echo: true
+```
+
+```{r bm_07_07}
+#| echo: true
+#| output: true
+#| cache: true
+
+bench::mark(
+  solution_02 = source(here("2026", "day-07", "2-02.R")),
+  solution_03 = source(here("2026", "day-07", "2-03.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 4)
+```
+
+Sure.
+
+Neither of these solutions spark much joy but like I said I don't find these linear algebra problems particularly fun. I doubt I'll come back to this any time soon.
+
+:::
