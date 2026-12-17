@@ -1,0 +1,25 @@
+# Solution 06
+get_password <- function(input) {
+  password_start <- substring(input[2L], 17L) |>
+    as.numeric()
+  password_len <- substring(input[3L], 18L) |>
+    as.integer()
+  
+  seed_str <- substring(input[1L], 7L)
+  seed_len <- nchar(seed_str)
+  
+  indices <- seq.int(from = password_start, by = 1L, length.out = password_len)
+  current <- which(indices > seed_len)
+  
+  while (length(current)) {
+    n_vals <- ((sqrt((8 * (indices[current] - seed_len)) + 1) - 1)/2) |> ceiling()
+    indices[current] <- ((n_vals * (n_vals + 3))/2) + seed_len - indices[current]
+    current <- which(indices > seed_len)
+  }
+  substring(seed_str, indices, indices) |>
+    paste0(collapse = "")
+}
+
+here("Inputs", "2026_08_input.txt") |>
+  readLines() |>
+  get_password()

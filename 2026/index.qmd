@@ -41,47 +41,47 @@ Chunks are:
 
 ::: {.panel-tabset .tabs-12}
 
-# Day 1
+# Day 01
 
 {{< include _2026_01.qmd >}}
 
 
-# Day 2
+# Day 02
 
 {{< include _2026_02.qmd >}}
 
 
-# Day 3
+# Day 03
 
 {{< include _2026_03.qmd >}}
 
 
-# Day 4
+# Day 04
 
 {{< include _2026_04.qmd >}}
 
 
-# Day 5
+# Day 05
 
 {{< include _2026_05.qmd >}}
 
 
-# Day 6
+# Day 06
 
 {{< include _2026_06.qmd >}}
 
 
-# Day 7
+# Day 07
 
 {{< include _2026_07.qmd >}}
 
 
-# Day 8
+# Day 08
 
-Day 8 placeholder.
+{{< include _2026_08.qmd >}}
 
 
-# Day 9
+# Day 09
 
 Day 9 placeholder.
 

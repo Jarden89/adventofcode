@@ -1,0 +1,282 @@
+<!--
+Chunks are:
+  - evaluated by default
+  - not shown by default
+  - output hidden by default
+  - show warnings by default
+  - show errors by default
+  - have no folding by default
+  - not cached by default
+
+```{r Default Chunk Settings}
+#| eval: true
+#| echo: false
+#| output: false
+#| warning: true
+#| error: true
+#| code-fold: false
+#| code-summary: NA
+#| cache: false
+```
+-->
+
+## Word Pass
+
+If you've not attempted this puzzle yet, do so [here](https://adventofcode.com/2026/day/8).
+
+```{r}
+get_input(2026, 8)
+```
+
+
+
+
+
+::: {.callout-note .no-style appearance=minimal collapse=true title="Click to see solutions"}
+
+### Part 1
+
+```{r}
+#| file: !expr here::here("2026", "day-08", "1.R")
+#| eval: false
+#| echo: true
+```
+
+```{r bm_08_00_p1}
+#| output: asis
+#| cache: true
+
+bench::mark(
+  source(here::here("2026", "day-08", "1.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(short = TRUE)
+```
+
+### Part 2
+
+```{r}
+#| file: !expr here::here("2026", "day-08", "2.R")
+#| eval: false
+#| echo: true
+```
+
+```{r bm_08_00_p2}
+#| output: asis
+#| cache: true
+
+bench::mark(
+  source(here::here("2026", "day-08", "2.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(short = TRUE)
+```
+
+:::
+
+
+
+
+
+::: {.callout-note .no-style appearance=minimal collapse=true title="Click to see discussion"}
+
+### Solution Benchmarks
+
+Benchmarks for pre-compiled functions:
+
+```{r bm_08_00_pf}
+#| echo: true
+#| output: true
+#| cache: true
+
+source(here("2026", "day-08", "1-func.R"))
+source(here("2026", "day-08", "2-func.R"))
+
+original_input <- here("Inputs", "2026_08_input.txt") |>
+  readLines()
+
+bench::mark(
+  p1 = soln_2026_08_01(original_input),
+  p2 = soln_2026_08_02(original_input),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 6)
+```
+
+
+
+
+
+### Part 1 Tinkering
+
+What a deceptively simple problem! On the face of it, this seems pretty easy - we can just implement the algorithm that the problem describes to create the string we're interested in and then subset it at the required index to get the password. However, I suspect that this kind of implementation will fall down against whatever part 2 has in store. We'll try to do something clever shortly, but let's first implement the naïve solution.
+
+```{r}
+#| echo: true
+#| output: true
+
+sample_01 <- c(
+  "Seed: abcde",
+  "Password start: 60",
+  "Password length: 8"
+)
+
+get_password_v1 <- function(input) {
+  input_strings <- input |> strsplit(split = " ") |> unlist()
+  password_start <- input_strings[5] |> as.integer()
+  password_len <- input_strings[8] |> as.integer()
+  min_str_len <- password_start + password_len - 1L
+  
+  full_str <- input_strings[2]
+  string_len <- nchar(full_str)
+  i <- 1L
+  
+  while (string_len < min_str_len) {
+    full_str <- stringi::stri_join(
+      full_str,
+      stringi::stri_sub(full_str, from = i, length = i) |> stringi::stri_reverse()
+    )
+    string_len <- string_len + i
+    i <- i + 1L
+  }
+  stringi::stri_sub(full_str, from = password_start, length = password_len)
+}
+
+sample_01 |> get_password_v1() == "dceacbed"
+```
+
+Great, this works and gets us the correct solution to part 1. Now let's try and find a better way to solve it. First, let's see if we can figure out at what step in the algorithm our string will be long enough.
+
+At step $n$, we will be adding $n$ characters to the length of the string. That is, and step 1 we add 1 character, at step 2 we add 2 characters, and so on. The sum of the integers from 1 to $n$ is given by:
+
+$$
+\sum_{k=1}^{n} k=\frac{n\left(n+1\right)}{2}
+$$
+
+If our original seed has $l$ characters, then the length of the string at step $n$ is just:
+
+$$
+l + \frac{n\left(n+1\right)}{2}
+$$
+
+Let's ignore the password for a moment and try to find a single character - say, the 64^th^ character in the sequence from the example. First: at what step will our string be long enough to have a 64^th^ character? For integer values of $n$, that will occur when
+
+$$
+\begin{align}
+5 + \frac{n\left(n+1\right)}{2} &\geq 64 \\
+\frac{n\left(n+1\right)}{2} &\geq 59 \\
+n\left(n+1\right) &\geq 118 \\
+n^{2} + n - 118 &\geq 0
+\end{align}
+$$
+$$
+\begin{align}
+n \lt -11 && n \gt 10
+\end{align}
+$$
+
+So we would need 11 iterations to find the 64^th^ character. Let's consider what happens at the 11^th^ iteration.
+
+- We start with a string with 60 characters, then we add 11 characters to it and get a string with 71 characters.
+- The 11 characters we append are the 11^th^ character of the string to the 21^st^ character of the string, reversed.
+- The character we're interested in - at index 64 - will be one of the 11^th^ to 21^st^ characters that we added. Specifically, it will be the 8^th^ ($11 - (64 - 60) + 1$) character in the string of 11 characters that are added.
+- The original index of this character is 18 ($11 + (11 - (64 - 60))$)
+- The character we're interested in at index 64 is the same character at index 18.
+
+In general, if a character at index $m$ first appears in the $n$^th^ step, then the character at index $m$ will be the same as the character at index
+
+$$
+l + 2n + \frac{n(n-1)}{2} - m
+$$
+
+E.g., the 64^th^ character in the example first occurs at step $n=11$, meaning that the 64^th^ character is the same as the one at
+
+$$
+5 + 2(11) + \frac{11 \times(11-1)}{2} - 64 = 18
+$$
+
+We can keep doing this process until we get indices for each character in the password that are less than or equal to the length of the original seed.
+
+```{r}
+#| echo: true
+#| output: true
+
+sample_01 <- c(
+  "Seed: abcde",
+  "Password start: 60",
+  "Password length: 8"
+)
+
+get_password_v2 <- function(input) {
+  input_strings <- input |> strsplit(split = " ") |> unlist()
+  password_start <- input_strings[5] |> as.integer()
+  password_len <- input_strings[8] |> as.integer()
+  
+  seed_str <- input_strings[2] |>
+    strsplit(split = "") |>
+    unlist()
+  seed_len <- length(seed_str)
+  
+  indices <- seq.int(from = password_start, by = 1L, length.out = password_len)
+  current <- which(indices > seed_len)
+  
+  while (length(current) > 0L) {
+    n_vals <- ((sqrt((8 * (indices[current] - seed_len)) + 1) - 1)/2) |> ceiling()
+    
+    indices[current] <- (2 * n_vals) + 
+      ((n_vals * (n_vals - 1))/2) +
+      seed_len - indices[current]
+    
+    current <- which(indices > seed_len)
+  }
+  seed_str[indices] |> paste0(collapse = "")
+}
+
+sample_01 |> get_password_v2() == "dceacbed"
+```
+
+```{r bm_08_01}
+#| echo: true
+#| output: true
+#| cache: true
+
+bench::mark(
+  solution_01 = source(here("2026", "day-08", "1-01.R")),
+  solution_02 = source(here("2026", "day-08", "1-02.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 4)
+```
+
+Nice - this is already faster. Let's see if we can improve it a bit more.
+
+```{r bm_08_02}
+#| echo: true
+#| output: true
+#| cache: true
+
+bench::mark(
+  solution_01 = source(here("2026", "day-08", "1-01.R")),
+  solution_02 = source(here("2026", "day-08", "1-02.R")),
+  solution_03 = source(here("2026", "day-08", "1-03.R")),
+  solution_04 = source(here("2026", "day-08", "1-04.R")),
+  solution_05 = source(here("2026", "day-08", "1-05.R")),
+  solution_06 = source(here("2026", "day-08", "1-06.R")),
+  solution_07 = source(here("2026", "day-08", "1-07.R")),
+  solution_08 = source(here("2026", "day-08", "1-08.R")),
+  iterations = 1000L,
+  check = FALSE
+) |> cat_benchmark_res(dp = 4)
+```
+
+Looks like our best solution here is going to be solution `08`.
+
+
+
+
+
+### Part 2 Tinkering
+
+I am very glad I took the time to figure out how to optimise my part 1 solution. Out of curiosity I tried to run my first implementation on the problem for part 2 but gave up after an hour and 25 GB of RAM was being eaten up.
+
+:::

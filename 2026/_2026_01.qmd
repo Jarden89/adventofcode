@@ -120,7 +120,7 @@ input |> length()
 
 So we have 500 unique IDs and need to count how often each appears in a vector of 2,012 values. Both of these numbers are a lot lower than I expected.
 
-We could make a data frame, then use `dplyr::mutate` and `stringr::str_count` to count the number of times each appears in the input? Feels like a slow and naive approach but probably unlikely to get the incorrect answer. Let's try it with the sample input first.
+We could make a data frame, then use `dplyr::mutate` and `stringr::str_count` to count the number of times each appears in the input? Feels like a slow and naïve approach but probably unlikely to get the incorrect answer. Let's try it with the sample input first.
 
 ```{r Load Sample}
 #| echo: true

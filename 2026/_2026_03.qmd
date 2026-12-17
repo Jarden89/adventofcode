@@ -664,7 +664,7 @@ bench::mark(
 ) |> cat_benchmark_res(dp = 5)
 ```
 
-Somewhat unsurprisingly this naive implementation is slower than the solution that checks all possible squares, but I think we can speed it up in a couple of ways.
+Somewhat unsurprisingly this naïve implementation is slower than the solution that checks all possible squares, but I think we can speed it up in a couple of ways.
 
 First, we can improve the way we find relevant columns by querying the original matrix instead.
 
